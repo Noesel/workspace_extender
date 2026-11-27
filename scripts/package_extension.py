@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,7 +52,8 @@ def validate_archive(path, expected_metadata=None):
             if not javascript.strip():
                 raise PackageError('Empty extension entry point')
             return metadata, javascript
-    except (OSError, zipfile.BadZipFile, UnicodeError, json.JSONDecodeError, RuntimeError) as error:
+    except (OSError, zipfile.BadZipFile, zlib.error, UnicodeError,
+            json.JSONDecodeError, RuntimeError) as error:
         raise PackageError(f'Cannot validate archive: {error}') from error
 
 

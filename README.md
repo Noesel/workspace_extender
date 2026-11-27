@@ -17,7 +17,7 @@ npm ci --ignore-scripts
 npm run check
 ```
 
-`check` führt strenge Typprüfung, 13 Pakettests, die sieben vorhandenen M0-Launcher-Tests, den Build und die Paketprüfung aus. Dafür wird keine laufende GNOME-Sitzung benötigt. Es werden keine Workspaces oder Desktop-Einstellungen verändert und keine Erweiterung installiert.
+`check` führt strenge Typprüfung, 15 Pakettests, die sieben vorhandenen M0-Launcher-Tests, den Build und die Paketprüfung aus. Dafür wird keine laufende GNOME-Sitzung benötigt. Es werden keine Workspaces oder Desktop-Einstellungen verändert und keine Erweiterung installiert.
 
 Weitere Befehle:
 

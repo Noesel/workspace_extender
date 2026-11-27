@@ -45,7 +45,7 @@ Herkunft, Lizenzangaben, Plattformpakete und Wartungsfolgen sind in der [Archite
 | --- | --- |
 | `npm run typecheck` | TypeScript ohne Ausgabe; `strict`, zusätzliche Zustands-/Override-Prüfungen und `skipLibCheck: false` |
 | `npm run build` | gültige TypeScript-Quellen aus `src/` als ES2022-Module nach `dist/` übersetzen; keine Ausgabe bei Compilerfehlern |
-| `npm test` | 13 Paket-/Fehlerpfadtests mit Python `unittest`, ohne laufende Shell |
+| `npm test` | 15 Paket-/Fehlerpfadtests mit Python `unittest`, ohne laufende Shell |
 | `npm run test:m0` | sieben bestehende Isolations-/Launcher-Tests; startet den realen M0-PoC nicht |
 | `npm run package` | frisch bauen, mit `gnome-extensions pack` paketieren und Inhalt/GJS-Syntax prüfen |
 | `npm run check:package` | vorhandenes Standard-ZIP erneut prüfen, ohne neu zu bauen oder zu installieren |
@@ -54,6 +54,8 @@ Herkunft, Lizenzangaben, Plattformpakete und Wartungsfolgen sind in der [Archite
 Fehlschläge stoppen die Gesamtkette mit einem Fehlerstatus. `npm run package` ist der reguläre Paketierungsweg: Der vorgeschaltete Build verhindert, dass nach einem Compilerfehler stillschweigend ältere Ausgabe paketiert wird. `check:package` prüft ein vorhandenes Artefakt und ersetzt diesen Build nicht. Kein lokaler Befehl installiert die Erweiterung, aktiviert sie oder schreibt Desktop-Einstellungen.
 
 Die Paketprüfung fordert genau `metadata.json` und `extension.js`, prüft Metadaten gegen den Quellstand, lehnt unerwartete oder doppelte ZIP-Einträge und Symlinks ab und prüft ZIP-Integrität, Textkodierung und einen nicht leeren Einstieg. GJS parst anschließend das ES-Modul, ohne seine Imports oder seinen Code auszuführen. Die CLI-Tests zeigen sowohl den erfolgreichen Parserlauf mit einem Shell-Import als auch Exitstatus 1 bei beschädigtem Archiv und ungültiger JavaScript-Syntax.
+
+Beschädigte DEFLATE-Daten werden ebenfalls als Paketfehler mit Exitstatus 1 gemeldet. Die beiden Regressionstests verwenden ein echtes komprimiertes ZIP mit ungültigem DEFLATE-Blocktyp: Der direkte Validator muss `PackageError` melden, die CLI `Package check failed` ohne Python-Traceback. Vor der Korrektur scheiterten beide Tests am unbehandelten `zlib.error`.
 
 Der [M1-Einstieg](../src/extension.ts) besitzt keine eigenen Signale, Timer, UI-Objekte, Einstellungen oder Workspace-Operationen. Deshalb werden keine Ressourcen nur für ein Testbeispiel eingeführt und keine leeren Lifecycle-Methoden über künstliche Shell-Mocks als GNOME-Nachweis getestet. Sobald eigene Ressourcen oder Logik hinzukommen, sind ihre Verantwortlichkeiten, Teilfehler und Freigabe mit geeigneten Tests abzusichern. Laden und realer Lifecycle bleiben Teil der VM-Abnahme.
 
@@ -149,6 +151,10 @@ Zum Abschluss das unveränderte Originalartefakt ohne Marker installieren und de
 Die saubere Quellkopie wurde aus den erforderlichen Dateien für Compiler, Paketierung, Tests und M0-Launcher angelegt. Sie enthielt anfangs weder `node_modules/` noch `dist/`, `build/` oder `.git/`. In ihr wurden Installation und Prüfungen ausgeführt, danach wurde sie entfernt. **Dies war kein frischer Git-Checkout.** Im Repository existierte zum Prüfzeitpunkt noch kein Commit (`git rev-parse --verify HEAD` schlug fehl). Es wurde deshalb kein Commit, Branch oder Checkout für diesen Nachweis erzeugt.
 
 Der M0-PoC wurde in diesem M1-Arbeitsstrang nicht erneut auf GNOME ausgeführt; seine vorhandenen sieben Launcher-Tests wurden als lokale Regressionen ausgeführt. Kein M0-Ergebnis und kein Parser-/Pakettest wird zur M1-VM-Abnahme umgedeutet. Es wurden keine M2-Funktionen implementiert.
+
+## Paketfehler-Korrektur am 2026-11-27
+
+Nach Sicherung der unveränderten M1-Basis wurden zwei Regressionstests ergänzt. Vor der Korrektur: ein Testfehler durch `zlib.error`, ein fehlgeschlagener CLI-Test wegen des Tracebacks; die übrigen 13 Tests bestanden. Nach spezifischer Übersetzung von `zlib.error` in `PackageError` bestand `npm run check` im Arbeitsbaum mit 15 Paket-/CLI-Tests, sieben M0-Launcher-Tests, strenger Typprüfung, Build und ZIP-/GJS-Syntaxprüfung. Dieser lokale Nachweis umfasst weder Laden noch Lifecycle in GNOME.
 
 ## Offene Abnahme und Testprotokoll
 

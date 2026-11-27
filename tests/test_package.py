@@ -2,6 +2,7 @@ import importlib.util
 import json
 from pathlib import Path
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -99,6 +100,30 @@ class PackageTests(unittest.TestCase):
         self.write_archive(javascript=b'\xff')
         with self.assertRaises(package.PackageError):
             package.validate_archive(self.path)
+
+    def write_corrupt_deflate_archive(self):
+        metadata = json.loads((package.ROOT / 'metadata.json').read_text())
+        with zipfile.ZipFile(self.path, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr('metadata.json', json.dumps(metadata))
+            archive.writestr('extension.js', 'export default class Test {}')
+        data = bytearray(self.path.read_bytes())
+        name_length, extra_length = struct.unpack_from('<HH', data, 26)
+        # Keep ZIP headers intact; use the reserved DEFLATE block type (BTYPE=3).
+        data[30 + name_length + extra_length] = 0xff
+        self.path.write_bytes(data)
+
+    def test_corrupt_deflate_stream_rejected_as_package_error(self):
+        self.write_corrupt_deflate_archive()
+        with self.assertRaisesRegex(package.PackageError, 'Cannot validate archive'):
+            package.validate_archive(self.path)
+
+    def test_cli_reports_corrupt_deflate_stream_without_traceback(self):
+        self.write_corrupt_deflate_archive()
+        result = subprocess.run([sys.executable, SPEC.origin, '--check', str(self.path)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Package check failed: Cannot validate archive', result.stderr)
+        self.assertNotIn('Traceback', result.stderr)
 
     def test_cli_returns_failure_for_corrupt_archive(self):
         self.path.write_bytes(b'not a zip')
