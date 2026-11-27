@@ -75,7 +75,7 @@ Quellcode, Entwicklerwerkzeuge, Tests und Dokumentation liegen in getrennten Ber
 
 ## Annahme und Nachweis
 
-Der M0-Integrationsnachweis liegt vor und die technische Grundlage TypeScript/GJS wurde ausdrücklich abgestimmt. Die lokalen M1-Prüfungen, Paketierung und Installation der Entwicklerwerkzeuge in einer sauberen temporären Quellkopie sind erfolgreich; Befehle und Ergebnisse stehen in der [Testanleitung](../testing.md). Diese Kopie ist kein Git-Checkout. Der tatsächliche frische Checkout sowie Laden, Lifecycle, Fehlerbereinigung und Deinstallation in der separaten VM bleiben offen. Die Strategie für native dynamische Workspace-Einstellungen bleibt außerhalb dieser M1-Änderung.
+Der M0-Integrationsnachweis liegt vor und die technische Grundlage TypeScript/GJS wurde ausdrücklich abgestimmt. Die lokalen M1-Prüfungen, Paketierung und Installation der Entwicklerwerkzeuge in einer sauberen temporären Quellkopie sind erfolgreich; Befehle und Ergebnisse stehen in der [Testanleitung](../testing.md). Diese frühere Kopie ist kein Git-Checkout. Zusätzlich wurden Installation und lokale Prüfkette nach dem Paketfehlerfix aus einem echten frischen lokalen Clone von `0f28943f27d00c9d7600156968c5f27c603f680e` nachgewiesen. Laden, Lifecycle, Fehlerbereinigung und Deinstallation in der separaten VM bleiben offen. Die Strategie für native dynamische Workspace-Einstellungen bleibt außerhalb dieser M1-Änderung.
 
 ## Eingesehene Quellen
 

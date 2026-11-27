@@ -1,6 +1,6 @@
 # Entwicklung, Tests und M1-Abnahme
 
-Stand: 2026-11-27. Die lokale TypeScript-Basis einschließlich Tests, Build und Paketprüfung ist implementiert und geprüft. Ein tatsächlicher frischer Git-Checkout und sämtliche M1-VM-Tests bleiben offen. Der [M0-Nachweis](m0-feasibility.md) gilt für den isolierten PoC, nicht für das M1-Artefakt. [VM-Voraussetzungen und Blocker E1–E6](vm-readiness.md) werden gesondert geführt; hier wurde keine VM gestartet und der aktive Desktop nicht verändert.
+Stand: 2026-11-27. Die lokale TypeScript-Basis einschließlich Tests, Build und Paketprüfung ist implementiert und geprüft. Ein echter frischer lokaler Clone wurde nach dem Paketfehlerfix geprüft; sämtliche M1-VM-Tests bleiben offen. Der [M0-Nachweis](m0-feasibility.md) gilt für den isolierten PoC, nicht für das M1-Artefakt. [VM-Voraussetzungen und Blocker E1–E6](vm-readiness.md) werden gesondert geführt; hier wurde keine VM gestartet und der aktive Desktop nicht verändert.
 
 ## Voraussetzungen und Installation der Entwicklerwerkzeuge
 
@@ -156,9 +156,26 @@ Der M0-PoC wurde in diesem M1-Arbeitsstrang nicht erneut auf GNOME ausgeführt; 
 
 Nach Sicherung der unveränderten M1-Basis wurden zwei Regressionstests ergänzt. Vor der Korrektur: ein Testfehler durch `zlib.error`, ein fehlgeschlagener CLI-Test wegen des Tracebacks; die übrigen 13 Tests bestanden. Nach spezifischer Übersetzung von `zlib.error` in `PackageError` bestand `npm run check` im Arbeitsbaum mit 15 Paket-/CLI-Tests, sieben M0-Launcher-Tests, strenger Typprüfung, Build und ZIP-/GJS-Syntaxprüfung. Dieser lokale Nachweis umfasst weder Laden noch Lifecycle in GNOME.
 
+## Frischer lokaler Clone nach dem Paketfehlerfix
+
+Am 2026-11-27 wurde nach den getrennten Basis- und Fehlerfix-Commits ein echter lokaler Git-Clone mit `git clone --no-local` aus diesem Repository erstellt. Geprüfter Quellstand: `0f28943f27d00c9d7600156968c5f27c603f680e`. Der Clone enthielt anfangs weder `node_modules/` noch `dist/` oder `build/`; Quelltexte wurden nicht aus dem Arbeitsbaum kopiert. Ein eigener anfangs leerer npm-Cache lag außerhalb des Clone-Verzeichnisses. Der Cache enthält heruntergeladene Entwicklungsabhängigkeiten und ist keine Quellkopie.
+
+Ausgeführt wurden `npm ci --ignore-scripts --no-audit --no-fund` mit diesem Cache sowie `--fetch-retries=0 --fetch-timeout=15000`, danach im Clone `npm run check`, `npm run check:package`, `git status --short` und die SHA-256-Prüfung des erzeugten ZIPs. Der erste Installationsversuch in der Netzwerksandbox schlug fehl: npm meldete „Exit handler never called“, das Protokoll enthielt DNS-Fehler `EAI_AGAIN` beim npm-Registry. Derselbe Installationsbefehl mit freigegebenem Netzwerkzugriff bestand und installierte 44 Pakete. Keine Installationsskripte wurden ausgeführt.
+
+| Prüfung im frischen Clone | Tatsächliches Ergebnis |
+| --- | --- |
+| `git rev-parse HEAD` | `0f28943f27d00c9d7600156968c5f27c603f680e` |
+| Installation mit eigenem Cache | bestanden nach Netzwerkfreigabe; 44 Pakete |
+| `npm run check` | bestanden: strenge Typprüfung, 15 Paket-/CLI-Tests, sieben M0-Launcher-Tests, Build und ZIP-/GJS-Syntaxprüfung |
+| `npm run check:package` | bestanden |
+| `git status --short` nach den Prüfungen | leer; keine versionierten Quellen verändert |
+| SHA-256 des ZIPs | `5bd268787c5635ea9c4302947ab9829558c815f73d81c7707f3a742a5053419f` |
+
+Der ZIP-Hash identifiziert dieses konkrete Testartefakt; bytegleiche ZIPs über mehrere Builds wurden nicht zugesichert oder geprüft. Der Clone lag unter einem temporären Verzeichnis und wurde anschließend einschließlich Abhängigkeiten und eigenem Cache entfernt. Es wurde keine GNOME-Sitzung gestartet und keine Erweiterung installiert. Die damaligen noch unversionierten Plan-/VM-Dokumente waren nicht Bestandteil dieses Clone-Quellstands; ihre spätere Dokumentationsprüfung ist ein eigener Aspekt. Dieser Nachweis bestätigt den lokalen Build-/Test-Einstieg, keine vollständige Bereitstellung, Lifecycle-Prüfung oder GNOME-Kompatibilität. M1.3/M1.4/M1.7 bleiben bis zur erforderlichen weiteren Abnahme offen.
+
 ## Offene Abnahme und Testprotokoll
 
-Offen bleiben der echte frische Checkout nach einem gesondert autorisierten Commit sowie sämtliche realen M1-Tests in der separaten VM. Die [VM-Vorbereitung](vm-readiness.md) führt Host, KVM, Ressourcen, Medium, Transfer, Rücksetzen und die Entscheidungen E1–E6. Eine Entscheidung allein ersetzt keinen tatsächlichen Lauf.
+Der lokale Checkout-Nachweis liegt vor; offen bleiben sämtliche realen M1-Tests in der separaten VM und damit die vollständige M1-Abnahme. Die [VM-Vorbereitung](vm-readiness.md) führt Host, KVM, Ressourcen, Medium, Transfer, Rücksetzen und die Entscheidungen E1–E6. Eine Entscheidung allein ersetzt keinen tatsächlichen Lauf.
 
 Für den späteren tatsächlichen VM-Nachweis mindestens erfassen:
 

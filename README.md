@@ -6,7 +6,7 @@ Geplant ist eine GNOME-Erweiterung für horizontale Arbeitsbereiche mit unabhän
 
 M0 ist abgeschlossen. Der [isolierte PoC](experiments/m0/README.md) hat native Workspace-Operationen auf einer echten GNOME-51.1-Headless-Wayland-Sitzung nachgewiesen. Die [M1-Entwicklungsbasis](docs/decisions/0001-m1-entwicklungsbasis.md) verwendet nach ausdrücklicher Entscheidung TypeScript mit strenger Typprüfung und erzeugt JavaScript-ES-Module für GJS.
 
-Die minimale Erweiterung besitzt noch keine Workspace-Funktionen, Einstellungen, Gesten oder UI-Elemente. Sie belegt keine eigenen Signale oder laufenden Arbeiten. Lokale Typprüfung, Tests, Build und Paketprüfung sind eingerichtet. GNOME 51 unter Wayland ist das initiale Testziel; die separate VM-Abnahme und ein echter frischer Git-Checkout stehen aus. Eine produktive Kompatibilitätsfreigabe ist damit noch nicht gegeben.
+Die minimale Erweiterung besitzt noch keine Workspace-Funktionen, Einstellungen, Gesten oder UI-Elemente. Sie belegt keine eigenen Signale oder laufenden Arbeiten. Lokale Typprüfung, Tests, Build und Paketprüfung sind eingerichtet. GNOME 51 unter Wayland ist das initiale Testziel; die lokalen Prüfungen aus einem echten frischen lokalen Clone sind nachgewiesen, die separate VM-Abnahme steht aus. Eine produktive Kompatibilitätsfreigabe ist damit noch nicht gegeben.
 
 ## Lokal entwickeln und prüfen
 
