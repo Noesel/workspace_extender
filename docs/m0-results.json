@@ -1,0 +1,167 @@
+{
+  "shell": "51.1",
+  "checks": [
+    {
+      "name": "real Wayland compositor",
+      "passed": true
+    },
+    {
+      "name": "GNOME Shell 51",
+      "passed": true
+    },
+    {
+      "name": "isolated static initial setting",
+      "passed": true
+    },
+    {
+      "name": "owned GTK Wayland window mapped",
+      "passed": true
+    },
+    {
+      "name": "test window belongs to one workspace",
+      "passed": true
+    },
+    {
+      "name": "one initial native workspace",
+      "passed": true
+    },
+    {
+      "name": "only workspace removal refused",
+      "passed": true
+    },
+    {
+      "name": "ragged 4/2/1 mapping covers seven native workspaces",
+      "passed": true
+    },
+    {
+      "name": "activate native workspace 0",
+      "passed": true
+    },
+    {
+      "name": "activate native workspace 1",
+      "passed": true
+    },
+    {
+      "name": "activate native workspace 2",
+      "passed": true
+    },
+    {
+      "name": "activate native workspace 3",
+      "passed": true
+    },
+    {
+      "name": "activate native workspace 4",
+      "passed": true
+    },
+    {
+      "name": "activate native workspace 5",
+      "passed": true
+    },
+    {
+      "name": "activate native workspace 6",
+      "passed": true
+    },
+    {
+      "name": "native reorder preserves identity",
+      "passed": true
+    },
+    {
+      "name": "original order restored by references",
+      "passed": true
+    },
+    {
+      "name": "grow middle column independently",
+      "passed": true
+    },
+    {
+      "name": "move real window to newly created workspace",
+      "passed": true
+    },
+    {
+      "name": "occupied workspace removal refused",
+      "passed": true
+    },
+    {
+      "name": "refusal preserves workspace and window",
+      "passed": true
+    },
+    {
+      "name": "external reorder detected by identity mapping",
+      "passed": true
+    },
+    {
+      "name": "identity mapping valid after explicit reconciliation",
+      "passed": true
+    },
+    {
+      "name": "mapping reconciles removal without fixed indices",
+      "passed": true
+    },
+    {
+      "name": "stale workspace removal refused",
+      "passed": true
+    },
+    {
+      "name": "remove empty active workspace and select native neighbour",
+      "passed": true
+    },
+    {
+      "name": "return owned window to initial workspace",
+      "passed": true
+    },
+    {
+      "name": "remove empty experiment workspaces",
+      "passed": true
+    },
+    {
+      "name": "native dynamic mode adds spare workspace",
+      "passed": true
+    },
+    {
+      "name": "native dynamic mode removes requested empty workspaces",
+      "passed": true
+    },
+    {
+      "name": "native cleanup preserves occupied workspace and real window",
+      "passed": true
+    },
+    {
+      "name": "static baseline restored after conflict experiment",
+      "passed": true
+    },
+    {
+      "name": "native add/remove/reorder/activation signals observed",
+      "passed": true
+    }
+  ],
+  "signals": {
+    "workspace-added": 12,
+    "workspace-removed": 12,
+    "workspaces-reordered": 9,
+    "active-workspace-changed": 16
+  },
+  "wayland": true,
+  "dynamicRemaining": 2,
+  "passed": true,
+  "pendingSources": 0,
+  "connectedSignals": 0,
+  "clientAliveAtCompletion": true,
+  "runtime": {
+    "completedUtc": "2026-11-26T23:48:29.600520+00:00",
+    "shell": "GNOME Shell 51.1",
+    "gjs": "gjs 1.90.1",
+    "packages": [
+      "mutter-51.1-1.fc45.x86_64",
+      "gjs-1.90.1-2.fc45.x86_64"
+    ],
+    "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
+    "vm": false,
+    "sessionExitCode": 0
+  },
+  "sourceSha256": {
+    "run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
+    "window.js": "123814151d5095ff8a3d24a8b8b45e8bda6ff52d7d308446dcddd8860b4cc5b2",
+    "extension/extension.js": "64ebe9f8589c10ba0ebb684f3a6db3b0f3222f6c32d742364ff5b4f12741903a",
+    "extension/metadata.json": "b087b4aeac50ca1d0ee4a6fd49e548b2f917e02cc0d8c17460a81c8aa8d68fd6"
+  }
+}

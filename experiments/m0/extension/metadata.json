@@ -1,0 +1,6 @@
+{
+  "uuid": "m0-workspace-probe@workspace-extender.invalid",
+  "name": "M0 Workspace Probe",
+  "description": "Isolierter Machbarkeitsversuch; keine produktive Erweiterung.",
+  "shell-version": ["51"]
+}
