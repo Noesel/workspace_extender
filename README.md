@@ -1,0 +1,44 @@
+# Dynamische GNOME-Workspaces
+
+Geplant ist eine GNOME-Erweiterung für horizontale Arbeitsbereiche mit unabhängig langen vertikalen Workspace-Spalten. Ziele und offene Produktentscheidungen stehen in der [Projektvision](PROJECT_VISION.md), die Arbeitspakete im [Implementierungsplan](IMPLEMENTATION_PLAN.md).
+
+## Aktueller Stand
+
+M0 ist abgeschlossen. Der [isolierte PoC](experiments/m0/README.md) hat native Workspace-Operationen auf einer echten GNOME-51.1-Headless-Wayland-Sitzung nachgewiesen. Die [M1-Entwicklungsbasis](docs/decisions/0001-m1-entwicklungsbasis.md) verwendet nach ausdrücklicher Entscheidung TypeScript mit strenger Typprüfung und erzeugt JavaScript-ES-Module für GJS.
+
+Die minimale Erweiterung besitzt noch keine Workspace-Funktionen, Einstellungen, Gesten oder UI-Elemente. Sie belegt keine eigenen Signale oder laufenden Arbeiten. Lokale Typprüfung, Tests, Build und Paketprüfung sind eingerichtet. GNOME 51 unter Wayland ist das initiale Testziel; die separate VM-Abnahme und ein echter frischer Git-Checkout stehen aus. Eine produktive Kompatibilitätsfreigabe ist damit noch nicht gegeben.
+
+## Lokal entwickeln und prüfen
+
+Benötigt werden Node.js ab 22.18, npm, Python 3 mit Standardbibliothek, GJS und das Paketierungswerkzeug `gnome-extensions`. Erprobt wurden Node.js 22.23.1, npm 10.9.8, Python 3.15.2 und GJS 1.90.1 auf Fedora 45. Die festgeschriebenen npm-Pakete sind ausschließlich Entwicklungsabhängigkeiten.
+
+```sh
+npm ci --ignore-scripts
+npm run check
+```
+
+`check` führt strenge Typprüfung, 13 Pakettests, die sieben vorhandenen M0-Launcher-Tests, den Build und die Paketprüfung aus. Dafür wird keine laufende GNOME-Sitzung benötigt. Es werden keine Workspaces oder Desktop-Einstellungen verändert und keine Erweiterung installiert.
+
+Weitere Befehle:
+
+| Befehl | Wirkung |
+| --- | --- |
+| `npm run typecheck` | TypeScript einschließlich importierter Typdefinitionen ohne Ausgabe prüfen |
+| `npm run build` | Quellen aus `src/` nach `dist/` übersetzen |
+| `npm test` | Paket- und Fehlerpfadtests ohne Shell ausführen |
+| `npm run test:m0` | vorhandene Isolations-/Launcher-Tests des M0-PoC ausführen |
+| `npm run package` | frisch bauen und das GNOME-ZIP erzeugen sowie prüfen |
+| `npm run check:package` | vorhandenes ZIP einschließlich GJS-Syntax erneut prüfen |
+
+Das erzeugte Artefakt heißt `build/workspace-extender@local.invalid.shell-extension.zip`. Es enthält ausschließlich `metadata.json` und den kompilierten Einstieg `extension.js`. `workspace-extender@local.invalid` ist eine technische Entwicklungskennung; öffentliche Identität und Projektlizenz bleiben offen. Das npm-Projekt ist entsprechend als privat und `UNLICENSED` markiert.
+
+Die [Test- und Installationsanleitung](docs/testing.md) beschreibt die noch ausstehende Bereitstellung ausschließlich in der separaten Test-VM. Den M0-PoC nicht manuell im aktiven Desktop installieren.
+
+## Einstieg
+
+- [Mitwirkung und Entwicklungsworkflow](CONTRIBUTING.md)
+- [M0-Machbarkeitsbericht](docs/m0-feasibility.md) und [Versuchsprogramm mit Testbefehlen](experiments/m0/README.md)
+- [Angenommene Technologie und lokale Architektur für M1](docs/decisions/0001-m1-entwicklungsbasis.md)
+- [Teststrategie, VM-Vorbereitung und Prüfstand](docs/testing.md)
+
+Die [M0-Ergebnisse](docs/m0-feasibility.md) bleiben von der M1-Abnahme getrennt. Workspace-Kern, optionale zweiachsige Drei-Finger-Gesten, Anwendungszuordnung, Session-Wiederherstellung, CI-Anbieter und öffentliche Veröffentlichung gehören zu ihren späteren Milestones.

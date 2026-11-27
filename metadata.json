@@ -1,0 +1,6 @@
+{
+  "uuid": "workspace-extender@local.invalid",
+  "name": "Workspace Extender (Development)",
+  "description": "Minimale Entwicklungsbasis; Workspace-Funktionen folgen in M2.",
+  "shell-version": ["51"]
+}

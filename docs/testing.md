@@ -1,0 +1,178 @@
+# Entwicklung, Tests und M1-Abnahme
+
+Stand: 2026-11-27. Die lokale TypeScript-Basis einschließlich Tests, Build und Paketprüfung ist implementiert und geprüft. Ein tatsächlicher frischer Git-Checkout und sämtliche M1-VM-Tests bleiben offen. Der [M0-Nachweis](m0-feasibility.md) gilt für den isolierten PoC, nicht für das M1-Artefakt. [VM-Voraussetzungen und Blocker E1–E6](vm-readiness.md) werden gesondert geführt; hier wurde keine VM gestartet und der aktive Desktop nicht verändert.
+
+## Voraussetzungen und Installation der Entwicklerwerkzeuge
+
+Benötigt werden Node.js ab 22.18 gemäß Paketmanifest, npm, Python 3 mit Standardbibliothek, GJS sowie `gnome-extensions` mit dem Unterbefehl `pack`. Es wird keine laufende Shell für lokale Prüfungen benötigt. Tatsächlich geprüft auf Fedora 45:
+
+| Werkzeug | Erhobene Version |
+| --- | --- |
+| Node.js / npm | 22.23.1 / 10.9.8 |
+| Python | 3.15.2 |
+| GJS | 1.90.1 |
+| GNOME Shell / Mutter | 51.1 / 51.1 |
+| GLib | 2.90.1 |
+| TypeScript | 7.0.2, exakt als Entwicklungsabhängigkeit gesperrt |
+| GNOME-/GJS-Typdefinitionen | `@girs/gnome-shell` 51.0.1, `@girs/gjs` 5.6.0 |
+
+Versionen und Paketierungsfunktion lesend ermitteln:
+
+```sh
+node --version
+npm --version
+python3 --version
+gjs --version
+gnome-shell --version
+rpm -q gnome-shell mutter gjs glib2
+gnome-extensions help pack
+```
+
+Danach im Repository-Stamm:
+
+```sh
+npm ci --ignore-scripts
+npm run check
+```
+
+`npm ci` nutzt die exakten direkten Versionen und die transitive Auflösung aus [package-lock.json](../package-lock.json). Dafür ist normalerweise Netzwerkzugang zum npm-Registry erforderlich; die Erweiterung selbst verwendet kein Netzwerk. Installationsskripte bleiben deaktiviert. Keine Pakete global installieren, keine neue TypeScript-Initialisierung ausführen und keinen Bundler hinzufügen. Fehlende Systemwerkzeuge zunächst passend zur Entwicklungsumgebung bereitstellen; hier wurden keine Systempakete installiert.
+
+Herkunft, Lizenzangaben, Plattformpakete und Wartungsfolgen sind in der [Architekturentscheidung](decisions/0001-m1-entwicklungsbasis.md) dokumentiert. Die private npm-Kennung und `UNLICENSED` legen keine öffentliche Projektlizenz fest.
+
+## Lokale Befehle und ihre Aussage
+
+| Befehl | Prüfung / Ausgabe |
+| --- | --- |
+| `npm run typecheck` | TypeScript ohne Ausgabe; `strict`, zusätzliche Zustands-/Override-Prüfungen und `skipLibCheck: false` |
+| `npm run build` | gültige TypeScript-Quellen aus `src/` als ES2022-Module nach `dist/` übersetzen; keine Ausgabe bei Compilerfehlern |
+| `npm test` | 13 Paket-/Fehlerpfadtests mit Python `unittest`, ohne laufende Shell |
+| `npm run test:m0` | sieben bestehende Isolations-/Launcher-Tests; startet den realen M0-PoC nicht |
+| `npm run package` | frisch bauen, mit `gnome-extensions pack` paketieren und Inhalt/GJS-Syntax prüfen |
+| `npm run check:package` | vorhandenes Standard-ZIP erneut prüfen, ohne neu zu bauen oder zu installieren |
+| `npm run check` | Typprüfung, beide lokalen Testsuiten, Build und Paketprüfung nacheinander ausführen |
+
+Fehlschläge stoppen die Gesamtkette mit einem Fehlerstatus. `npm run package` ist der reguläre Paketierungsweg: Der vorgeschaltete Build verhindert, dass nach einem Compilerfehler stillschweigend ältere Ausgabe paketiert wird. `check:package` prüft ein vorhandenes Artefakt und ersetzt diesen Build nicht. Kein lokaler Befehl installiert die Erweiterung, aktiviert sie oder schreibt Desktop-Einstellungen.
+
+Die Paketprüfung fordert genau `metadata.json` und `extension.js`, prüft Metadaten gegen den Quellstand, lehnt unerwartete oder doppelte ZIP-Einträge und Symlinks ab und prüft ZIP-Integrität, Textkodierung und einen nicht leeren Einstieg. GJS parst anschließend das ES-Modul, ohne seine Imports oder seinen Code auszuführen. Die CLI-Tests zeigen sowohl den erfolgreichen Parserlauf mit einem Shell-Import als auch Exitstatus 1 bei beschädigtem Archiv und ungültiger JavaScript-Syntax.
+
+Der [M1-Einstieg](../src/extension.ts) besitzt keine eigenen Signale, Timer, UI-Objekte, Einstellungen oder Workspace-Operationen. Deshalb werden keine Ressourcen nur für ein Testbeispiel eingeführt und keine leeren Lifecycle-Methoden über künstliche Shell-Mocks als GNOME-Nachweis getestet. Sobald eigene Ressourcen oder Logik hinzukommen, sind ihre Verantwortlichkeiten, Teilfehler und Freigabe mit geeigneten Tests abzusichern. Laden und realer Lifecycle bleiben Teil der VM-Abnahme.
+
+Es gibt keinen Coverage-Grenzwert, kein zusätzliches Testframework und keine CI-Konfiguration. Die lokalen Befehle können später unverändert in CI aufgerufen werden. Die TypeScript-Prüfung und GJS-Syntaxprüfung sind kein umfassender Linter oder Kompatibilitätsbeweis.
+
+## Paket und Bereitstellung in der späteren Test-VM
+
+Das geprüfte Artefakt ist `build/workspace-extender@local.invalid.shell-extension.zip`. `workspace-extender@local.invalid` ist die technische Entwicklungs-UUID. Das ZIP enthält keine npm-Pakete, Typdefinitionen, TypeScript-Quellen, Tests oder Compiler. Änderungen an der Zahl der Laufzeitdateien erfordern eine entsprechende bewusste Aktualisierung der Paketierung und ihrer Tests.
+
+Die folgenden VM-Schritte sind **Anleitung, noch kein ausgeführter Nachweis**. Voraussetzung sind die abgestimmte neue GNOME-51-Wayland-VM, ein tatsächlich geprüftes Rücksetzverfahren und die Klärung der [VM-Blocker](vm-readiness.md#gesammelte-entscheidungen-und-blocker-für-den-hauptchat). Der [VM-Ablauf](vm-readiness.md#m1-lifecycle-und-deinstallation-im-gast) beschreibt Ausgangszustand, Installation, Enable/Disable/Enable, Fenstererhalt, Neustart, Deinstallation, Wiederinstallation und Rücksetzen.
+
+Vor der Übertragung auf dem freigegebenen Quellstand ausführen und Ergebnis samt Artefaktidentität notieren:
+
+```sh
+npm run check
+npm run check:package
+sha256sum build/workspace-extender@local.invalid.shell-extension.zip
+```
+
+Das Übertragungsverfahren wird mit dem VM-Aufbau festgelegt. Nur das geprüfte ZIP und gegebenenfalls eine bereinigte Test-Quellkopie übertragen, keine privaten Hostdateien oder impliziten Home-Freigaben. Im Gast die Prüfsumme vergleichen und Shell/Mutter/GJS sowie die echte grafische Wayland-Sitzung prüfen. Die Versionsliste in den Metadaten ist lediglich das Testziel.
+
+Ausschließlich im Gast und nach dessen sauberer Baseline mit dem übertragenen ZIP beginnen:
+
+```sh
+gnome-extensions install ./workspace-extender@local.invalid.shell-extension.zip
+```
+
+Bei erforderlicher neuer Anmeldung ausschließlich den Gast ab-/anmelden; anschließend synthetische Testfenster neu öffnen. Den vollständigen Aktivierungs- und Deinstallationsablauf aus der VM-Anleitung ausführen. Keine bestehende Installation mit `--force` übergehen und niemals den aktiven Hostdesktop für diesen Test verwenden. CLI-Erfolg allein beweist keine erfolgreiche Aktivierung.
+
+### Kontrollierter Initialisierungsfehler – vorbereitet, noch nicht ausgeführt
+
+Für E6 ist im aktuellen ressourcenfreien Einstieg die folgende genaue Änderung vorgesehen: **nur in einer separaten wegwerfbaren Gast-Quellkopie** den Inhalt von `enable()` ersetzen durch:
+
+```ts
+override enable(): void {
+    throw new Error('M1_INIT_PROBE');
+}
+```
+
+Keinen Schalter und keine Fehleroption in den normalen Produktcode aufnehmen. Original- und geänderten Quell-/Paket-Hash festhalten, die Testvariante dort mit `npm run package` bauen und ausschließlich auf einem zurückgesetzten Gaststand ohne vorhandene UUID installieren. Durch eine neue Gastanmeldung das geänderte ES-Modul laden; bloßes Disable/Enable lädt einen bereits importierten Modulstand nicht neu.
+
+Aktivierung muss den absichtlichen Fehler sichtbar melden. Danach Desktop-Nutzbarkeit, Testfenster und Zustand nach Deaktivierung prüfen. Der aktuelle Einstieg hat keine zuvor angelegten eigenen Ressourcen; dieser Fehlerfall belegt daher Fehlerdiagnose und Wiederanlauf, keinen noch nicht vorhandenen Teilinitialisierungs-Cleanup. Wenn Ressourcen hinzukommen, Fehler zusätzlich nach ihrer Anlage auslösen und deren Freigabe wirklich beobachten.
+
+Anschließend zum sauberen Gast-Baseline-Stand zurückkehren, unverändertes geprüftes Original installieren, erneut anmelden und Enable/Disable/Enable nachweisen. Fenstererhalt wird innerhalb der laufenden Sitzung bei Deaktivierung/Deinstallation geprüft; reguläre Gastabmeldung und Neustart sind davon getrennte Installationsprüfungen und keine Session-Wiederherstellung.
+
+Diagnosen auf die Test-UUID und den betreffenden Zeitraum im Gast beschränken. Keine privaten Fenstertitel, Tokens oder vollständigen Journale ins Repository übernehmen. Nachweise für Fehler, Erfolg, Deinstallation und Rücksetzen bleiben bis zum echten Lauf ausdrücklich offen.
+
+### Messpunkte für den VM-Lifecycle – nur in der Gast-Testkopie
+
+Vor dem Lauf Original-ZIP und beide Quell-/Paketvarianten per Hash identifizieren. Eine erfolgreiche Aktivierung, den absichtlichen Fehler und die Wiederherstellung jeweils auf einem definierten Gaststand prüfen. Zwei synthetische Testfenster mit bekannter Zuordnung vorbereiten; relevante Einstellungen und Beginn/Ende des Messzeitraums notieren. Nach jeder angeforderten Zustandsänderung Exitstatus, Ausgabe von `gnome-extensions info workspace-extender@local.invalid`, tatsächlich sichtbaren Shell-Zustand und Fensterzustand festhalten.
+
+Für einen beobachtbaren erfolgreichen Durchlauf darf ausschließlich die wegwerfbare Gast-Quellkopie vorübergehend diese Marker enthalten:
+
+```ts
+override enable(): void {
+    log('M1_PROBE_ENABLE_ENTER');
+    log('M1_PROBE_ENABLE_RETURN');
+}
+
+override disable(): void {
+    log('M1_PROBE_DISABLE_ENTER');
+    log('M1_PROBE_DISABLE_RETURN');
+}
+```
+
+Die GJS-Funktion `log()` ist in den vorhandenen Typdefinitionen deklariert; dafür keine Browser-DOM-Typen, zusätzlichen Abhängigkeiten oder Änderungen an der normalen Typkonfiguration einführen. Diese Variante im Gast bauen und nach neuer Gastanmeldung untersuchen. Die Marker dienen nur dazu, tatsächliche Methodenaufrufe und ihr normales Ende im zeitlich begrenzten Gastprotokoll zu erkennen; sie messen keine Ressourcenfreigabe. Bereits aktive beziehungsweise bereits inaktive Zustände können einen erneuten CLI-Aufruf ohne neuen Lifecycle-Aufruf beantworten. Deshalb Beobachtungen an tatsächlichen Statuswechseln ausrichten und automatisch beim Anmelden erfolgte Aktivierungen gesondert erfassen.
+
+In einer getrennten Fehlerkopie `M1_PROBE_ENABLE_RETURN` durch `throw new Error('M1_INIT_PROBE')` ersetzen. Erwartet werden ein Eintrittsmarker, der absichtliche Fehler und kein normaler Rückkehrmarker für diesen Aktivierungsversuch. **Nicht voraussetzen, dass GNOME nach einem fehlgeschlagenen `enable()` automatisch `disable()` aufruft.** Tatsächliches Verhalten protokollieren. Sobald eine spätere Erweiterung selbst Ressourcen anlegt, muss ihr Aktivierungspfad Teilfehler selbst bereinigen; der ressourcenfreie M1-Einstieg hat solche Ressourcen noch nicht.
+
+| Messpunkt | Erforderliche Beobachtung / Aussagegrenze |
+| --- | --- |
+| Enable/Disable/Enable mit Erfolgsvariante | passende Eintritts-/Rückkehrmarker und übereinstimmender tatsächlicher Shell-Status; keine Änderung der Testfenster, Zuordnung oder relevanten Einstellungen |
+| Fehleraktivierung | `M1_INIT_PROBE` sichtbar, fehlende normale Rückkehr, Fehlerzustand erfasst; Desktop und Testfenster bleiben nutzbar |
+| Eigene Ressourcen | aktuellen Code gegenprüfen: keine Signalverbindungen, GLib-Quellen, UI-Objekte oder Einstellungsänderungen; keine erfundenen Null-Zähler als Messung verwenden |
+| Wiederanlauf | saubere Baseline und unverändertes Original-ZIP wiederherstellen, Hash vergleichen, neue Gastanmeldung und erneuten fehlerfreien Lifecycle nachweisen |
+| Deaktivierung/Deinstallation | bestehende synthetische Fenster erhalten; Paketdateien und tatsächlich eigene Ressourcen entsprechend VM-Anleitung prüfen |
+
+Zum Abschluss das unveränderte Originalartefakt ohne Marker installieren und dessen Lifecycle ebenfalls prüfen. Die instrumentierten Kopien und ihre Pakete anschließend aus der Testumgebung entfernen beziehungsweise auf die Baseline zurücksetzen. Kein Marker, Testschalter, Zähler oder Fehlerzweig wird dafür in den normalen Produktcode übernommen. Bei geänderten Ressourcen im finalen Artefakt diese Messanleitung vor dem Lauf konkret erweitern; die aktuelle Anleitung belegt keine zukünftigen Cleanup-Pfade.
+
+## Tatsächlich ausgeführte lokale Prüfungen am 2026-11-27
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `npm run check` im Arbeitsbaum | bestanden: strenge Typprüfung, 13 Pakettests, sieben M0-Launcher-Tests, Build und Paketprüfung |
+| `npm ci --ignore-scripts --no-audit --no-fund` in temporärer sauberer Quellkopie mit eigenem npm-Cache | bestanden; 44 Pakete auf dieser Plattform installiert, keine Installationsskripte ausgeführt |
+| `npm run check` in derselben Quellkopie | bestanden; dieselben 20 lokalen Tests, Build und Paketprüfung |
+| `npm run check:package` in derselben Quellkopie | bestanden; vorhandenes Artefakt erneut geprüft |
+| Negative Compilerprobe mit falscher Typzuweisung und projektgleichen Compileroptionen | Fehlerstatus; kein JavaScript erzeugt |
+| Dokumentierte Fehler-/Marker-Varianten für den VM-Lifecycle | drei temporäre TypeScript-Varianten mit der vorhandenen strengen Konfiguration und `noEmit` geprüft; GJS-Verfügbarkeit von `log()` lesend bestätigt; keine Variante ausgeführt oder installiert |
+| ZIP-/CLI-Fehlerpfade | erwartete Ablehnung unter anderem bei falschem Archiv, unpassenden Metadaten, doppelten/unerwarteten Einträgen und ungültiger JavaScript-Syntax; Tests bestanden |
+| Herkunft/Lizenzen | direkte Metadaten, installierte Manifeste, Lizenztexte und Lockfile geprüft; 63 gesperrte Paket-/Plattformvarianten, ausschließlich npm-Registry-Adressen mit Integritätswerten, MIT-/Apache-2.0-Deklarationen, keine `hasInstallScript`-Einträge |
+
+Die saubere Quellkopie wurde aus den erforderlichen Dateien für Compiler, Paketierung, Tests und M0-Launcher angelegt. Sie enthielt anfangs weder `node_modules/` noch `dist/`, `build/` oder `.git/`. In ihr wurden Installation und Prüfungen ausgeführt, danach wurde sie entfernt. **Dies war kein frischer Git-Checkout.** Im Repository existierte zum Prüfzeitpunkt noch kein Commit (`git rev-parse --verify HEAD` schlug fehl). Es wurde deshalb kein Commit, Branch oder Checkout für diesen Nachweis erzeugt.
+
+Der M0-PoC wurde in diesem M1-Arbeitsstrang nicht erneut auf GNOME ausgeführt; seine vorhandenen sieben Launcher-Tests wurden als lokale Regressionen ausgeführt. Kein M0-Ergebnis und kein Parser-/Pakettest wird zur M1-VM-Abnahme umgedeutet. Es wurden keine M2-Funktionen implementiert.
+
+## Offene Abnahme und Testprotokoll
+
+Offen bleiben der echte frische Checkout nach einem gesondert autorisierten Commit sowie sämtliche realen M1-Tests in der separaten VM. Die [VM-Vorbereitung](vm-readiness.md) führt Host, KVM, Ressourcen, Medium, Transfer, Rücksetzen und die Entscheidungen E1–E6. Eine Entscheidung allein ersetzt keinen tatsächlichen Lauf.
+
+Für den späteren tatsächlichen VM-Nachweis mindestens erfassen:
+
+```text
+Datum / Prüfer / Task-IDs:
+Quellstand und Artefakt-Hash:
+Gast-OS / Medium / authentifizierte Prüfsumme:
+Virtualisierung / CPU / RAM / Disk / Rücksetzbaseline:
+Shell / Mutter / GJS / tatsächlicher Sitzungstyp:
+Weitere aktive Erweiterungen:
+Installations-/Prüfbefehle und Exitstatus:
+Aktivieren / Deaktivieren / Wiederaktivieren:
+Fehlerinjektion: genaue Änderung, Hash, beobachteter Fehler:
+Cleanup entsprechend tatsächlich eigener Ressourcen:
+Testfenster während Deaktivierung und Deinstallation:
+Gast-Neustart / erneutes Laden:
+Deinstallation / Neuanmeldung / Wiederinstallation:
+Rücksetzen und überprüftes Ergebnis:
+Frischer Git-Checkout: tatsächliche Befehle und Ergebnisse:
+Offene Prüfungen / Fehler / Grenzen:
+```
+
+Initial GNOME 51 unter Wayland untersuchen. Weitere Hauptversionen erst nach Quellenprüfung, lokalen Prüfungen und echter wiederholter VM-Abnahme als unterstützt ausweisen. Multi-Monitor-Betrieb, Custom Hot Corners, optionale zweiachsige Gesten, Anwendungskonfiguration und Session-Wiederherstellung gehören nicht zu dieser minimalen M1-Abnahme.

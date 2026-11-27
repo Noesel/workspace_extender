@@ -1,0 +1,130 @@
+import importlib.util
+import json
+from pathlib import Path
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+
+SPEC = importlib.util.spec_from_file_location('package_extension',
+    Path(__file__).resolve().parents[1] / 'scripts' / 'package_extension.py')
+package = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(package)
+
+
+class PackageTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.path = Path(self.directory.name) / 'extension.zip'
+        self.metadata = {'uuid': 'test@local.invalid', 'name': 'Test',
+                         'description': 'Test fixture', 'shell-version': ['51']}
+
+    def write_archive(self, entries=None, metadata=None, javascript='export default class Test {}'):
+        with zipfile.ZipFile(self.path, 'w') as archive:
+            archive.writestr('metadata.json', json.dumps(metadata or self.metadata))
+            if javascript is not None:
+                archive.writestr('extension.js', javascript)
+            for name, value in entries or []:
+                archive.writestr(name, value)
+
+    def test_valid_archive_and_source_metadata(self):
+        self.write_archive()
+        metadata, source = package.validate_archive(self.path, self.metadata)
+        self.assertEqual(metadata, self.metadata)
+        self.assertIn('export default', source)
+
+    def test_missing_entry_point_rejected(self):
+        self.write_archive(javascript=None)
+        with self.assertRaises(package.PackageError):
+            package.validate_archive(self.path)
+
+    def test_unexpected_or_unsafe_entries_rejected(self):
+        for name in ('../outside.js', '/absolute.js', 'node_modules/secret', 'extension.ts'):
+            with self.subTest(name=name):
+                self.write_archive(entries=[(name, 'unexpected')])
+                with self.assertRaises(package.PackageError):
+                    package.validate_archive(self.path)
+
+    def test_duplicate_entries_rejected(self):
+        with self.assertWarnsRegex(UserWarning, 'Duplicate name'):
+            self.write_archive(entries=[('extension.js', 'duplicate')])
+        with self.assertRaisesRegex(package.PackageError, 'Duplicate'):
+            package.validate_archive(self.path)
+
+    def test_symlink_rejected(self):
+        self.write_archive(javascript=None)
+        info = zipfile.ZipInfo('extension.js')
+        info.create_system = 3
+        info.external_attr = (stat.S_IFLNK | 0o777) << 16
+        with zipfile.ZipFile(self.path, 'a') as archive:
+            archive.writestr(info, '/unrelated/file')
+        with self.assertRaisesRegex(package.PackageError, 'Symbolic'):
+            package.validate_archive(self.path)
+
+    def test_invalid_or_missing_metadata_rejected(self):
+        for field, value in (('uuid', '../bad@uuid'), ('name', ''), ('description', None),
+                             ('shell-version', ['51', '52'])):
+            with self.subTest(field=field):
+                metadata = dict(self.metadata, **{field: value})
+                self.write_archive(metadata=metadata)
+                with self.assertRaises(package.PackageError):
+                    package.validate_archive(self.path)
+
+    def test_mismatching_source_metadata_rejected(self):
+        self.write_archive(metadata=dict(self.metadata, name='Changed'))
+        with self.assertRaisesRegex(package.PackageError, 'differs'):
+            package.validate_archive(self.path, self.metadata)
+
+    def test_corrupt_zip_and_empty_source_rejected(self):
+        self.path.write_bytes(b'not a zip')
+        with self.assertRaises(package.PackageError):
+            package.validate_archive(self.path)
+        self.write_archive(javascript=' ')
+        with self.assertRaises(package.PackageError):
+            package.validate_archive(self.path)
+
+    def test_invalid_metadata_json_and_non_object_rejected(self):
+        for metadata in ('{invalid', 'null', '[]'):
+            with self.subTest(metadata=metadata):
+                with zipfile.ZipFile(self.path, 'w') as archive:
+                    archive.writestr('metadata.json', metadata)
+                    archive.writestr('extension.js', 'export default class Test {}')
+                with self.assertRaises(package.PackageError):
+                    package.validate_archive(self.path)
+
+    def test_non_utf8_entry_point_rejected(self):
+        self.write_archive(javascript=b'\xff')
+        with self.assertRaises(package.PackageError):
+            package.validate_archive(self.path)
+
+    def test_cli_returns_failure_for_corrupt_archive(self):
+        self.path.write_bytes(b'not a zip')
+        result = subprocess.run([sys.executable, SPEC.origin, '--check', str(self.path)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Package check failed', result.stderr)
+
+    def test_cli_parses_valid_source_without_loading_shell_imports(self):
+        metadata = json.loads((package.ROOT / 'metadata.json').read_text())
+        self.write_archive(metadata=metadata, javascript=(
+            "import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';\n"
+            'export default class Test extends Extension {}'))
+        result = subprocess.run([sys.executable, SPEC.origin, '--check', str(self.path)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Package validated', result.stdout)
+
+    def test_cli_returns_failure_for_invalid_javascript(self):
+        metadata = json.loads((package.ROOT / 'metadata.json').read_text())
+        self.write_archive(metadata=metadata, javascript='export default class Test {')
+        result = subprocess.run([sys.executable, SPEC.origin, '--check', str(self.path)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Package check failed', result.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()
