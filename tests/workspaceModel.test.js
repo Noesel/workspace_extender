@@ -22,6 +22,7 @@ test('adopts all IDs in the supplied order as exactly one column', () => {
             lastActiveWorkspaceId: 'workspace-a',
         }],
         activeWorkspaceId: 'workspace-a',
+        newColumnSlotId: null,
     });
     for (const [rowIndex, id] of initial().workspaceIds.entries()) {
         assert.deepEqual(model.positionOf(id), {
@@ -59,6 +60,7 @@ test('updates active ID and memory only on confirmation, preserving structure', 
         assert.deepEqual(model.snapshot, {
             columns: [{...before.columns[0], lastActiveWorkspaceId: id}],
             activeWorkspaceId: id,
+            newColumnSlotId: null,
         });
         assert.deepEqual(model.activePosition, model.positionOf(id));
     }

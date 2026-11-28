@@ -1,69 +1,70 @@
-# Workspace-Modell: erster M2.1-Schnitt
+# Workspace-Modell (M2.1)
 
-Stand: 2026-11-27. Der ausdrücklich autorisierte parallele Arbeitsauftrag erlaubt diesen GNOME-unabhängigen Schnitt während der M1-VM-Vorbereitung. M1s Acceptance bleibt offen. M2.1 ist **teilweise umgesetzt**, nicht insgesamt abgeschlossen. Die [Planung](m2-plan.md) und [Modellspezifikation](m2-model.md) bleiben unverändert; deren weitergehende Operationsverträge sind keine bereits vorhandenen Funktionen.
+Stand: 2026-11-28. [`WorkspaceModel`](../src/workspaceModel.ts) ist das GNOME-unabhängige Modell nach der [Modellspezifikation](m2-model.md) und den Entscheidungen [0002](decisions/0002-m2-native-dynamic-workspaces.md) und [0003](decisions/0003-m2-input-configuration-model.md). Es ist **noch nicht an GNOME angebunden** (M2.2). M2.1 ist weitgehend umgesetzt; offene Punkte stehen unten.
 
-## Vorhandene Interface
+## Zustand und Besitz
 
-[WorkspaceModel](../src/workspaceModel.ts) besitzt ausschließlich logische IDs, ihre Reihenfolge, den expliziten Reservierungswert und bestätigte Positionsmerker. Der Konstruktor übernimmt einen vollständigen Erstbestand als genau eine Spalte:
+Das Modell hält ausschließlich logische IDs:
+- geordnete Spalten, jede mit geordneter Workspace-ID-Liste, Reservierung und letzter bestätigter Position (`lastActiveWorkspaceId`, `null` = nie besucht oder entfernt),
+- die bestätigte aktive ID (`null`, nachdem sie extern entfernt wurde, bis eine Aktivierung bestätigt ist),
+- die ID von GNOMEs leerem End-Workspace als **Neue-Spalte-Platz** (`newColumnSlotId`),
+- die Navigationseinstellung (Standard: `lastPosition`/`stop`).
 
-```ts
-import {WorkspaceModel} from './workspaceModel.js';
+IDs vergibt der Aufrufer; das Modell erzeugt, normalisiert oder archiviert keine. Spalten- und Workspace-IDs sind getrennte Bereiche. `snapshot`, `navigation`, `positionOf()` und `nativeOrder` liefern losgelöste Kopien. Ungültige Eingaben werfen `TypeError` oder `RangeError`, ohne Teiländerung. Das Modell hat keine Laufzeitimporte, GNOME-Objekte, Shell-Globals, Signale, Timer oder Persistenz.
 
-const model = new WorkspaceModel({
-    columnId: 'column-1',
-    workspaceIds: ['workspace-8', 'workspace-3', 'workspace-5'],
-    activeWorkspaceId: 'workspace-3',
-    reserved: false, // bewusste Eingabe dieses Aufrufers, kein Produktdefault
-});
+## Operationen
 
-model.activePosition; // {columnId: 'column-1', columnIndex: 0, rowIndex: 1}
-model.positionOf('workspace-5'); // Zeile 2, keine Aktivierung
-model.confirmActiveWorkspace('workspace-5'); // erst nach beobachteter Aktivierung
-model.snapshot; // geordnete Spalten, Reservierung, Merker und aktive ID
-```
+| Methode | Wirkung |
+| --- | --- |
+| `new WorkspaceModel({columnId, workspaceIds, activeWorkspaceId, reserved})` | Erstübernahme als genau eine Spalte; Reservierung muss explizit angegeben sein. |
+| `insertColumn(columnId, firstWorkspaceId, index, reserved)` | bestätigt erzeugte neue Spalte mit erstem Workspace an Spaltenposition `index` einfügen, etwa „neue Spalte direkt rechts“. |
+| `insertWorkspace(columnId, workspaceId, index)` | bestätigt erzeugten Workspace in eine Spalte einfügen; `0` erweitert nach oben. |
+| `setReserved(columnId, reserved)` | nur den Reservierungswert ändern. |
+| `moveColumn(columnId, index)` | ganze Spalte umordnen; IDs, Reservierung und Merker bleiben. |
+| `configureNavigation({horizontalMode, edgeMode})` | `lastPosition` \| `sameRowClamped` \| `sameRowStrict`, `stop` \| `cycle`. |
+| `confirmActiveWorkspace(id)` | beobachtete Aktivierung übernehmen; auch der Neue-Spalte-Platz ist zulässig. |
+| `setNewColumnSlot(id \| null)` | GNOMEs aktuellen leeren End-Workspace melden. |
+| `promoteNewColumnSlot(columnId, reserved)` | ein Fenster liegt auf dem Neue-Spalte-Platz: er wird neue Spalte am rechten Ende. |
+| `removeWorkspace(id)` | eine von GNOME gemeldete Entfernung abgleichen. Eine unreservierte, leer gewordene Spalte entfällt; eine reservierte und die letzte verbleibende Spalte bleiben als logische Spalte. Eine unbekannte ID liefert `{kind: 'unknown'}`. |
+| `navigationTarget(direction, occupancy)` | Ziel berechnen, ohne etwas zu ändern (siehe unten). |
+| `nativeOrder` | alle IDs spaltenweise plus Neue-Spalte-Platz; nach dieser Reihenfolge sortiert die Anbindung die native Liste. |
 
-Die IDs werden vom Aufrufer vergeben. Er gewährleistet Frische und Nichtwiederverwendung über ihre Lebensdauer; das Modell generiert keine IDs und führt kein Archiv. Spalten- und Workspace-IDs gehören zu getrennten Identitätsbereichen. Nichtleere Strings werden unverändert und unter Beachtung der Groß-/Kleinschreibung verglichen; reine Leerzeichen sind ungültig. Es gibt keine Normalisierung oder Ableitung einer ID aus einem Listenindex.
+Das Modell liefert nie Entfernungsaufträge, denn leere Workspaces entfernt GNOME.
 
-Die Erstliste muss mindestens einen Workspace enthalten, ihre IDs müssen eindeutig sein und die aktive ID muss darin vorkommen. Die Reihenfolge bleibt erhalten. Die übernommene Spalte merkt sich die bestätigte aktive ID. Es gibt keinen Reservierungsdefault: `true` und `false` sind zulässig, ein fehlender oder anders typisierter Wert ist ungültig. Die Reservierung wird hier nur gehalten; automatische Bereinigung existiert noch nicht.
+## Navigation
 
-`positionOf()` und `activePosition` liefern aus der aktuellen Reihenfolge abgeleitete Koordinaten ab null. `confirmActiveWorkspace()` übernimmt eine vorhandene ID und aktualisiert den Merker ihrer Spalte. Der Aufrufer verantwortet, dass die Aktivierung tatsächlich beobachtet wurde; eine Zielberechnung oder ein fehlgeschlagener Aktivierungsversuch rechtfertigt den Aufruf nicht. Wiederholte Bestätigung derselben ID ist wirkungslos. Reine Positionsabfragen verändern weder aktive ID noch Merker.
+`navigationTarget()` liefert:
+- `{kind: 'workspace', workspaceId}`: ein vorhandener Workspace.
+- `{kind: 'newColumnSlot', workspaceId}`: GNOMEs leerer End-Workspace rechts der letzten Spalte.
+- `{kind: 'createInColumn', columnId, index}`: der virtuelle leere Platz unter einem belegten letzten Workspace, oder eine reservierte leere Spalte. Die Anbindung erzeugt, sortiert und aktiviert dann im selben synchronen Schritt und bestätigt danach mit `insertWorkspace()` und `confirmActiveWorkspace()`.
+- `{kind: 'none', reason}` mit `edge`, `noSameRow`, `alreadyActive` oder `activeUnknown`.
 
-Ungültige Typen, leere IDs und eine leere Erstliste führen zu `TypeError`; doppelte Workspace-IDs sowie nicht vorhandene aktive oder abgefragte IDs zu `RangeError`. Die Prüfung erfolgt vor der Zustandsänderung. Eine abgelehnte Bestätigung lässt den bisherigen Zustand vollständig erhalten. Es gibt keine zusätzliche Fehlerklassen- oder Result-Hierarchie.
+`occupancy(id)` liefert `'empty'`, `'occupied'` oder `'unknown'` nach GNOMEs Regel. Unbekannte Belegung erzeugt nie einen Workspace. Der Neue-Spalte-Platz zählt horizontal als leere rechteste Spalte mit Zeile 0; hoch und runter haben dort kein Ziel.
 
-Eingabelisten werden kopiert. Jeder Snapshot einschließlich seiner Spalten und Workspace-Listen sowie jede Position sind abgetrennte Werte; Änderungen daran können den Modellzustand nicht verändern. Die TypeScript-Interfaces kennzeichnen Leseergebnisse zusätzlich als `readonly`. Ein älterer Snapshot bleibt auch nach einer späteren Bestätigung unverändert.
+**Annahme zu E4 (noch zu bestätigen):** Ein entfernter Merker wird wie „nie besucht“ behandelt, also oberster Workspace. Im strikten Zeilenmodus ergibt eine zu kurze Nachbarspalte `noSameRow`; weitere Spalten werden nicht durchsucht.
 
 ## Lokale Prüfung
 
-Voraussetzung sind die vorhandenen gesperrten Entwicklungswerkzeuge; keine neue Abhängigkeit ist nötig. Im Repository-Stamm:
-
-```sh
+```bash
 npm run test:model
 npm run check
 ```
 
-`test:model` kompiliert mit [tsconfig.model.json](../tsconfig.model.json) und führt die [Modelltests](../tests/workspaceModel.test.js) gegen das erzeugte JavaScript mit Nodes eingebautem `node:test` aus. Der direkte Aufruf der Testdatei gibt alle acht Fälle aus und liefert bei fehlgeschlagenen Assertions einen Fehlerstatus. `node --test` meldete in der verwendeten Umgebung nur einen Dateieintrag; deshalb verwendet der verifizierte npm-Befehl den direkten Aufruf. Die JavaScript-Testdatei benötigt keine zusätzlichen Node-Typdefinitionen im Produktcompiler.
+`test:model` kompiliert mit [tsconfig.model.json](../tsconfig.model.json) (strenge Optionen, ohne [Shell-Ambient-Typen](../src/ambient.d.ts)) und führt mit `node:test` aus:
+- [Grundtests](../tests/workspaceModel.test.js): 8 Fälle zu Erstübernahme, Validierung, Bestätigung und losgelösten Kopien.
+- [Struktur- und Navigationstests](../tests/workspaceModelStructure.test.js): 25 Fälle nach der Testmatrix der Spezifikation, T02–T16 und N01–N13.
 
-Die Modellkonfiguration erbt die strengen Optionen einschließlich `skipLibCheck: false`, erfasst aber ausschließlich das Modell, ohne [Shell-Ambient-Importe](../src/ambient.d.ts). `npm run typecheck` prüft sowohl das Gesamtprojekt als auch separat diese Grenze. `npm run check` führt zusätzlich zu den bisherigen Paket-/CLI- und M0-Launcher-Tests nun die Modelltests vor Build und Paketprüfung aus. Die Ausgabe des Modellbuilds liegt wie die übrige generierte Ausgabe unter `dist/`.
+Am 2026-11-28 geprüft: `npm run typecheck` und alle 33 Modelltests bestanden. Zwei absichtlich eingebaute Fehler im kompilierten Modell wurden jeweils von einem Test erkannt (Exitstatus 1): virtueller Platz bei unbekannter Belegung (N09) und Entfernen der letzten Spalte (T13). Danach wurde neu gebaut.
 
-Am 2026-11-27 tatsächlich geprüft:
+Diese Prüfungen belegen keine Ausführung unter GJS und keine GNOME-Kompatibilität.
 
-| Prüfung | Ergebnis und Aussagegrenze |
-| --- | --- |
-| Acht Modelltests unter Node.js 22.23.1 | Erstübernahme, unsortierte ID-Reihenfolge, Einzelworkspace, beide Reservierungswerte, Positionsableitung, bestätigte aktive/gemerkte ID, ungültige Eingaben ohne Teiländerung, eingefrorene Eingaben und Schutz vor externer Mutation bestanden. |
-| Absichtlich falsche Modellerwartung in temporärer Testkopie | Alle acht Fälle ausgeführt, genau ein Fehler, Exitstatus 1; Testkopie anschließend entfernt. |
-| Separate Modelltypprüfung in temporärer ES-Modul-Quellkopie ohne Ambient-Datei und Abhängigkeiten | Bestanden mit dem vorhandenen Compiler. Negative Probe mit `global.workspace_manager` und `process.cwd()` lieferte einen Fehlerstatus und die jeweiligen Diagnosen für unbekannte Namen; Kopie anschließend entfernt. |
-| `npm run check` im Working Tree | Strenge Gesamt-/Modelltypprüfung, 15 Paket-/CLI-Tests, sieben M0-Launcher-Tests, acht Modelltests, Build und ZIP-/GJS-Syntaxprüfung bestanden. |
+## Offen
 
-Diese Prüfungen sind weder ein frischer Git-Checkout-Nachweis noch ein Nachweis der Modellausführung unter GJS oder der GNOME-Kompatibilität. Es wurde keine GNOME-Sitzung gestartet, keine Extension installiert und keine Desktop-Einstellung verändert.
+- Bestätigung der E4-Annahme oben.
+- Schutz programmgebundener Spalten (M4-Vorbereitung) als eigener Prüffall; das Modell kennt bisher nur Reservierung.
+- Abgleich extern erzeugter oder umsortierter Workspaces (E6). Es gibt noch keine Operation „bestätigte Bestandsänderung übernehmen“.
+- Zuordnung bei kurzer Deaktivierung im Speicher (E7, M2.7).
 
-## Gewählte Modellbasis
+## Integrationsgrenze
 
-Am 2026-11-28 wurde dieses Modell als alleinige Basis gewählt; der parallele funktionale Ansatz `src/workspace/model.ts` wurde entfernt ([Entscheidung 0003](decisions/0003-m2-input-configuration-model.md)). Seine Operationen werden nach Spezifikation hier ergänzt.
-
-## Integrationsgrenze und nächster Schnitt
-
-Der [Extension-Einstieg](../src/extension.ts) importiert das Modell noch nicht. Die [Packaging](../scripts/package_extension.py) bleibt unverändert und liefert genau `metadata.json` und `extension.js`; das separat kompilierte Modell wird noch nicht ausgeliefert. Das Modell hat keine Laufzeitimporte, GNOME-Objekte, Shell-Globals, Signale, Timer, Persistenz oder Anwendungserkennung.
-
-Weitere Spalten, ungleiche Spaltenlängen, Einfügen/Entfernen, nachträgliche Reservierungsänderungen, Spaltenumordnung, Navigation, Bereinigung, native Synchronisierung und Fensterbewegung gehören nicht zu diesem Schnitt. Für neu angelegte, noch nie besuchte Spalten und entfernte Merker wird hier noch keine Zustandsdarstellung vorweggenommen. Offene Produktentscheidungen, native Dynamik und Befehls-/Konfigurationszugang bleiben unberührt.
-
-Als nächster kleiner Schnitt bieten sich explizite Strukturänderungen mit Tests für ungleiche Spalten und identitätserhaltende Positionsverschiebung an, begrenzt auf die dafür bestätigten Operationsverträge. Native Integration bleibt bis zur M1-VM-Acceptance zurückgestellt. Für eine spätere, gesondert autorisierte Übergabe lassen sich Modell samt Verhaltenstests und die Anbindung der Check-Pipeline samt Nutzungsdokumentation als kleine Commit-Aspekte betrachten. In diesem Auftrag erfolgen keine Git-Schreiboperationen; Planungsdateien dürfen nicht mitcommittet werden.
+Der [Extension-Einstieg](../src/extension.ts) importiert das Modell noch nicht, und die [Paketierung](../scripts/package_extension.py) liefert weiterhin nur `metadata.json` und `extension.js`. Nächster Schritt ist M2.2: native Anbindung, Kürzelübernahme und GSettings-Schema.

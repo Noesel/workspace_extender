@@ -1,3 +1,8 @@
+// GNOME-independent workspace model (M2.1). See docs/m2-model.md and
+// docs/decisions/0002-m2-native-dynamic-workspaces.md for the rules it encodes.
+// The model only holds logical IDs; the caller owns ID allocation, native
+// references and the confirmation of native facts.
+
 export interface InitialWorkspaceState {
     readonly columnId: string;
     readonly workspaceIds: readonly string[];
@@ -9,12 +14,16 @@ export interface WorkspaceColumn {
     readonly id: string;
     readonly workspaceIds: readonly string[];
     readonly reserved: boolean;
-    readonly lastActiveWorkspaceId: string;
+    /** Last confirmed active workspace of this column; null if never visited or removed. */
+    readonly lastActiveWorkspaceId: string | null;
 }
 
 export interface WorkspaceSnapshot {
     readonly columns: readonly WorkspaceColumn[];
-    readonly activeWorkspaceId: string;
+    /** Null after the confirmed active workspace was removed externally, until a new activation is confirmed. */
+    readonly activeWorkspaceId: string | null;
+    /** GNOME's trailing empty workspace, shown as the "new column" slot right of the last column. */
+    readonly newColumnSlotId: string | null;
 }
 
 export interface WorkspacePosition {
@@ -23,15 +32,73 @@ export interface WorkspacePosition {
     readonly rowIndex: number;
 }
 
+export type HorizontalMode = 'lastPosition' | 'sameRowClamped' | 'sameRowStrict';
+export type EdgeMode = 'stop' | 'cycle';
+export type Direction = 'left' | 'right' | 'up' | 'down';
+export type Occupancy = 'empty' | 'occupied' | 'unknown';
+
+export interface NavigationSettings {
+    readonly horizontalMode: HorizontalMode;
+    readonly edgeMode: EdgeMode;
+}
+
+/**
+ * Result of a navigation request. Nothing is changed by computing it:
+ * - `workspace`: switch to an existing workspace.
+ * - `newColumnSlot`: switch to GNOME's existing trailing empty workspace.
+ * - `createInColumn`: the target is the column's virtual empty place; the caller
+ *   creates a native workspace at `index`, activates it in the same step and
+ *   confirms both (GNOME removes inactive empty workspaces immediately).
+ * - `none`: no switch, with the reason.
+ */
+export type NavigationTarget =
+    | {readonly kind: 'workspace'; readonly workspaceId: string}
+    | {readonly kind: 'newColumnSlot'; readonly workspaceId: string}
+    | {readonly kind: 'createInColumn'; readonly columnId: string; readonly index: number}
+    | {readonly kind: 'none'; readonly reason: 'edge' | 'noSameRow' | 'alreadyActive' | 'activeUnknown'};
+
+export type RemovalResult =
+    | {readonly kind: 'removed'; readonly columnRemoved: boolean; readonly activeLost: boolean}
+    | {readonly kind: 'newColumnSlotRemoved'; readonly activeLost: boolean}
+    | {readonly kind: 'unknown'};
+
+/** Tells the model whether a workspace holds windows that GNOME counts. */
+export type OccupancyLookup = (workspaceId: string) => Occupancy;
+
+const HORIZONTAL_MODES: readonly string[] = ['lastPosition', 'sameRowClamped', 'sameRowStrict'];
+const EDGE_MODES: readonly string[] = ['stop', 'cycle'];
+const DIRECTIONS: readonly string[] = ['left', 'right', 'up', 'down'];
+
+interface MutableColumn {
+    id: string;
+    workspaceIds: string[];
+    reserved: boolean;
+    lastActiveWorkspaceId: string | null;
+}
+
 function requireId(value: unknown, name: string): asserts value is string {
     if (typeof value !== 'string' || value.trim().length === 0)
         throw new TypeError(`${name} must be a non-empty string`);
 }
 
+function requireBoolean(value: unknown, name: string): asserts value is boolean {
+    if (typeof value !== 'boolean')
+        throw new TypeError(`${name} must be an explicit boolean`);
+}
+
+function requireIndex(value: unknown, max: number, name: string): asserts value is number {
+    if (typeof value !== 'number' || !Number.isInteger(value))
+        throw new TypeError(`${name} must be an integer`);
+    if (value < 0 || value > max)
+        throw new RangeError(`${name} must be between 0 and ${max}`);
+}
+
 /** Owns confirmed logical IDs only; callers own ID allocation and native facts. */
 export class WorkspaceModel {
-    #columns: WorkspaceColumn[];
-    #activeWorkspaceId: string;
+    #columns: MutableColumn[];
+    #activeWorkspaceId: string | null;
+    #newColumnSlotId: string | null = null;
+    #navigation: NavigationSettings = {horizontalMode: 'lastPosition', edgeMode: 'stop'};
 
     /** Adopt the initial ordered inventory as one column, without cleanup. */
     constructor(initial: InitialWorkspaceState) {
@@ -40,8 +107,7 @@ export class WorkspaceModel {
         requireId(initial.columnId, 'Column ID');
         if (!Array.isArray(initial.workspaceIds) || initial.workspaceIds.length === 0)
             throw new TypeError('Workspace IDs must be a non-empty array');
-        if (typeof initial.reserved !== 'boolean')
-            throw new TypeError('Reservation must be an explicit boolean');
+        requireBoolean(initial.reserved, 'Reservation');
         const workspaceIds = [...initial.workspaceIds];
         const seen = new Set<string>();
         for (const id of workspaceIds) {
@@ -71,31 +137,257 @@ export class WorkspaceModel {
                 workspaceIds: [...column.workspaceIds],
             })),
             activeWorkspaceId: this.#activeWorkspaceId,
+            newColumnSlotId: this.#newColumnSlotId,
         };
+    }
+
+    get navigation(): NavigationSettings {
+        return {...this.#navigation};
+    }
+
+    /** All logical workspace IDs in the native order the caller should maintain. */
+    get nativeOrder(): string[] {
+        const ids = this.#columns.flatMap(column => column.workspaceIds);
+        return this.#newColumnSlotId === null ? ids : [...ids, this.#newColumnSlotId];
     }
 
     /** Zero-based coordinates are derived from order, never used as identity. */
     positionOf(workspaceId: string): WorkspacePosition {
         requireId(workspaceId, 'Workspace ID');
-        for (const [columnIndex, column] of this.#columns.entries()) {
-            const rowIndex = column.workspaceIds.indexOf(workspaceId);
-            if (rowIndex !== -1)
-                return {columnId: column.id, columnIndex, rowIndex};
-        }
-        throw new RangeError('Workspace ID is not in the inventory');
+        const position = this.#find(workspaceId);
+        if (!position)
+            throw new RangeError('Workspace ID is not in the inventory');
+        return {columnId: position.column.id, columnIndex: position.columnIndex, rowIndex: position.rowIndex};
     }
 
+    /** Position of the active workspace; throws if it is the new-column slot or unknown. */
     get activePosition(): WorkspacePosition {
+        if (this.#activeWorkspaceId === null)
+            throw new RangeError('Active workspace is unknown');
         return this.positionOf(this.#activeWorkspaceId);
+    }
+
+    get activeIsNewColumnSlot(): boolean {
+        return this.#activeWorkspaceId !== null && this.#activeWorkspaceId === this.#newColumnSlotId;
     }
 
     /** Record an observed activation, not a requested or calculated target. */
     confirmActiveWorkspace(workspaceId: string): void {
-        const {columnIndex} = this.positionOf(workspaceId);
-        // positionOf validates membership before any state is changed.
-        this.#columns = this.#columns.map((column, index) => index === columnIndex
-            ? {...column, lastActiveWorkspaceId: workspaceId}
-            : column);
+        requireId(workspaceId, 'Workspace ID');
+        if (workspaceId === this.#newColumnSlotId) {
+            this.#activeWorkspaceId = workspaceId;
+            return;
+        }
+        const position = this.#find(workspaceId);
+        if (!position)
+            throw new RangeError('Workspace ID is not in the inventory');
+        position.column.lastActiveWorkspaceId = workspaceId;
         this.#activeWorkspaceId = workspaceId;
+    }
+
+    /** Insert a confirmed new column with its first, already created workspace. */
+    insertColumn(columnId: string, firstWorkspaceId: string, index: number, reserved: boolean): void {
+        requireId(columnId, 'Column ID');
+        requireId(firstWorkspaceId, 'Workspace ID');
+        requireIndex(index, this.#columns.length, 'Column index');
+        requireBoolean(reserved, 'Reservation');
+        this.#requireFreshColumnId(columnId);
+        this.#requireFreshWorkspaceId(firstWorkspaceId);
+        this.#columns.splice(index, 0,
+            {id: columnId, workspaceIds: [firstWorkspaceId], reserved, lastActiveWorkspaceId: null});
+    }
+
+    /** Insert a confirmed, already created workspace into an existing column. */
+    insertWorkspace(columnId: string, workspaceId: string, index: number): void {
+        requireId(columnId, 'Column ID');
+        requireId(workspaceId, 'Workspace ID');
+        const column = this.#column(columnId);
+        requireIndex(index, column.workspaceIds.length, 'Workspace index');
+        this.#requireFreshWorkspaceId(workspaceId);
+        column.workspaceIds.splice(index, 0, workspaceId);
+    }
+
+    setReserved(columnId: string, reserved: boolean): void {
+        requireId(columnId, 'Column ID');
+        requireBoolean(reserved, 'Reservation');
+        this.#column(columnId).reserved = reserved;
+    }
+
+    /** Move a whole column; `index` is its position in the resulting column list. */
+    moveColumn(columnId: string, index: number): void {
+        requireId(columnId, 'Column ID');
+        const column = this.#column(columnId);
+        requireIndex(index, this.#columns.length - 1, 'Column index');
+        const from = this.#columns.indexOf(column);
+        this.#columns.splice(from, 1);
+        this.#columns.splice(index, 0, column);
+    }
+
+    configureNavigation(settings: NavigationSettings): void {
+        if (settings === null || typeof settings !== 'object')
+            throw new TypeError('Navigation settings must be an object');
+        if (!HORIZONTAL_MODES.includes(settings.horizontalMode))
+            throw new RangeError('Unknown horizontal mode');
+        if (!EDGE_MODES.includes(settings.edgeMode))
+            throw new RangeError('Unknown edge mode');
+        this.#navigation = {horizontalMode: settings.horizontalMode, edgeMode: settings.edgeMode};
+    }
+
+    /** Set or clear GNOME's trailing empty workspace (the new-column slot). */
+    setNewColumnSlot(workspaceId: string | null): void {
+        if (workspaceId !== null) {
+            requireId(workspaceId, 'Workspace ID');
+            if (this.#find(workspaceId))
+                throw new RangeError('Workspace ID already belongs to a column');
+        }
+        if (this.#activeWorkspaceId !== null && this.#activeWorkspaceId === this.#newColumnSlotId &&
+                workspaceId !== this.#newColumnSlotId)
+            this.#activeWorkspaceId = null;
+        this.#newColumnSlotId = workspaceId;
+    }
+
+    /**
+     * A window landed on the new-column slot: it becomes a new column at the right
+     * end. GNOME then appends a new trailing workspace, reported via setNewColumnSlot.
+     */
+    promoteNewColumnSlot(columnId: string, reserved: boolean): void {
+        requireId(columnId, 'Column ID');
+        requireBoolean(reserved, 'Reservation');
+        const slot = this.#newColumnSlotId;
+        if (slot === null)
+            throw new RangeError('No new-column slot is known');
+        this.#requireFreshColumnId(columnId);
+        this.#columns.push({id: columnId, workspaceIds: [slot], reserved,
+            lastActiveWorkspaceId: this.#activeWorkspaceId === slot ? slot : null});
+        this.#newColumnSlotId = null;
+    }
+
+    /**
+     * Reconcile a workspace that GNOME removed. The model never asks for removals.
+     * An unreserved column without workspaces disappears; a reserved one, or the
+     * last remaining column, stays as a logical column without native workspace.
+     */
+    removeWorkspace(workspaceId: string): RemovalResult {
+        requireId(workspaceId, 'Workspace ID');
+        const activeLost = this.#activeWorkspaceId === workspaceId;
+        if (workspaceId === this.#newColumnSlotId) {
+            this.#newColumnSlotId = null;
+            if (activeLost)
+                this.#activeWorkspaceId = null;
+            return {kind: 'newColumnSlotRemoved', activeLost};
+        }
+        const position = this.#find(workspaceId);
+        if (!position)
+            return {kind: 'unknown'};
+        const {column} = position;
+        column.workspaceIds.splice(position.rowIndex, 1);
+        if (column.lastActiveWorkspaceId === workspaceId)
+            column.lastActiveWorkspaceId = null;
+        if (activeLost)
+            this.#activeWorkspaceId = null;
+        const columnRemoved = column.workspaceIds.length === 0 && !column.reserved && this.#columns.length > 1;
+        if (columnRemoved)
+            this.#columns.splice(position.columnIndex, 1);
+        return {kind: 'removed', columnRemoved, activeLost};
+    }
+
+    /** Compute where a direction leads. Changes nothing; see NavigationTarget. */
+    navigationTarget(direction: Direction, occupancy: OccupancyLookup): NavigationTarget {
+        if (!DIRECTIONS.includes(direction))
+            throw new RangeError('Unknown direction');
+        if (typeof occupancy !== 'function')
+            throw new TypeError('Occupancy lookup must be a function');
+        if (this.#activeWorkspaceId === null)
+            return {kind: 'none', reason: 'activeUnknown'};
+        const inSlot = this.activeIsNewColumnSlot;
+        const source = inSlot ? null : this.#find(this.#activeWorkspaceId);
+        if (!inSlot && !source)
+            return {kind: 'none', reason: 'activeUnknown'};
+        if (direction === 'up' || direction === 'down')
+            return source ? this.#vertical(source.column, source.rowIndex, direction, occupancy)
+                : {kind: 'none', reason: 'edge'};
+        const sourceIndex = source ? source.columnIndex : this.#columns.length;
+        return this.#horizontal(sourceIndex, source ? source.rowIndex : 0, direction);
+    }
+
+    #vertical(column: MutableColumn, row: number, direction: 'up' | 'down',
+        occupancy: OccupancyLookup): NavigationTarget {
+        const ids = column.workspaceIds;
+        const cycle = this.#navigation.edgeMode === 'cycle';
+        if (direction === 'up') {
+            if (row > 0)
+                return this.#workspace(ids[row - 1]);
+            return cycle ? this.#workspace(ids[ids.length - 1]) : {kind: 'none', reason: 'edge'};
+        }
+        if (row < ids.length - 1)
+            return this.#workspace(ids[row + 1]);
+        // Below an occupied last workspace lies the column's virtual empty place.
+        // Unknown occupancy never creates a workspace.
+        const last = ids[row];
+        if (last !== undefined && occupancy(last) === 'occupied')
+            return {kind: 'createInColumn', columnId: column.id, index: ids.length};
+        return cycle ? this.#workspace(ids[0]) : {kind: 'none', reason: 'edge'};
+    }
+
+    #horizontal(sourceIndex: number, sourceRow: number, direction: 'left' | 'right'): NavigationTarget {
+        // The new-column slot counts as an empty rightmost column with row 0.
+        const count = this.#columns.length + (this.#newColumnSlotId === null ? 0 : 1);
+        let target = sourceIndex + (direction === 'right' ? 1 : -1);
+        if (target < 0 || target >= count) {
+            if (this.#navigation.edgeMode === 'stop')
+                return {kind: 'none', reason: 'edge'};
+            target = (target + count) % count;
+        }
+        if (target === this.#columns.length && this.#newColumnSlotId !== null)
+            return this.#workspace(this.#newColumnSlotId, 'newColumnSlot');
+        const column = this.#columns[target];
+        if (!column)
+            return {kind: 'none', reason: 'edge'};
+        const ids = column.workspaceIds;
+        if (ids.length === 0)
+            return {kind: 'createInColumn', columnId: column.id, index: 0};
+        switch (this.#navigation.horizontalMode) {
+        case 'lastPosition':
+            // A never-visited or removed memory falls back to the topmost workspace (E4 proposal).
+            return this.#workspace(column.lastActiveWorkspaceId ?? ids[0]);
+        case 'sameRowClamped':
+            return this.#workspace(ids[Math.min(sourceRow, ids.length - 1)]);
+        case 'sameRowStrict':
+            return sourceRow < ids.length ? this.#workspace(ids[sourceRow]) : {kind: 'none', reason: 'noSameRow'};
+        }
+    }
+
+    #workspace(workspaceId: string | undefined, kind: 'workspace' | 'newColumnSlot' = 'workspace'): NavigationTarget {
+        if (workspaceId === undefined)
+            return {kind: 'none', reason: 'edge'};
+        if (workspaceId === this.#activeWorkspaceId)
+            return {kind: 'none', reason: 'alreadyActive'};
+        return {kind, workspaceId};
+    }
+
+    #find(workspaceId: string): {column: MutableColumn; columnIndex: number; rowIndex: number} | null {
+        for (const [columnIndex, column] of this.#columns.entries()) {
+            const rowIndex = column.workspaceIds.indexOf(workspaceId);
+            if (rowIndex !== -1)
+                return {column, columnIndex, rowIndex};
+        }
+        return null;
+    }
+
+    #column(columnId: string): MutableColumn {
+        const column = this.#columns.find(candidate => candidate.id === columnId);
+        if (!column)
+            throw new RangeError('Column ID is not in the model');
+        return column;
+    }
+
+    #requireFreshColumnId(columnId: string): void {
+        if (this.#columns.some(column => column.id === columnId))
+            throw new RangeError('Duplicate column ID');
+    }
+
+    #requireFreshWorkspaceId(workspaceId: string): void {
+        if (this.#find(workspaceId) || workspaceId === this.#newColumnSlotId)
+            throw new RangeError('Duplicate workspace ID');
     }
 }
