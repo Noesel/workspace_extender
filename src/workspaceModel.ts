@@ -29,6 +29,7 @@ export interface WorkspaceSnapshot {
 export interface WorkspacePosition {
     readonly columnId: string;
     readonly columnIndex: number;
+    /** Height in the stack: 0 is the base at the bottom (decision 0004). */
     readonly rowIndex: number;
 }
 
@@ -151,7 +152,7 @@ export class WorkspaceModel {
         return this.#newColumnSlotId === null ? ids : [...ids, this.#newColumnSlotId];
     }
 
-    /** Zero-based coordinates are derived from order, never used as identity. */
+    /** Zero-based coordinates are derived from order, never used as identity; row 0 is the base. */
     positionOf(workspaceId: string): WorkspacePosition {
         requireId(workspaceId, 'Workspace ID');
         const position = this.#find(workspaceId);
@@ -314,17 +315,19 @@ export class WorkspaceModel {
         occupancy: OccupancyLookup): NavigationTarget {
         const ids = column.workspaceIds;
         const cycle = this.#navigation.edgeMode === 'cycle';
-        if (direction === 'up') {
+        // Columns are stacks with gravity (decision 0004): index 0 is the base at the
+        // bottom, higher indexes lie above it.
+        if (direction === 'down') {
             if (row > 0)
                 return this.#workspace(ids[row - 1]);
             return cycle ? this.#workspace(ids[ids.length - 1]) : {kind: 'none', reason: 'edge'};
         }
         if (row < ids.length - 1)
             return this.#workspace(ids[row + 1]);
-        // Below an occupied last workspace lies the column's virtual empty place.
+        // On top of an occupied top workspace lies the column's virtual empty place.
         // Unknown occupancy never creates a workspace.
-        const last = ids[row];
-        if (last !== undefined && occupancy(last) === 'occupied')
+        const top = ids[row];
+        if (top !== undefined && occupancy(top) === 'occupied')
             return {kind: 'createInColumn', columnId: column.id, index: ids.length};
         return cycle ? this.#workspace(ids[0]) : {kind: 'none', reason: 'edge'};
     }
@@ -348,7 +351,7 @@ export class WorkspaceModel {
             return {kind: 'createInColumn', columnId: column.id, index: 0};
         switch (this.#navigation.horizontalMode) {
         case 'lastPosition':
-            // A never-visited or removed memory falls back to the topmost workspace (E4).
+            // A never-visited or removed memory falls back to the base workspace (E4, decision 0004).
             return this.#workspace(column.lastActiveWorkspaceId ?? ids[0]);
         case 'sameRowClamped':
             return this.#workspace(ids[Math.min(sourceRow, ids.length - 1)]);

@@ -15,7 +15,7 @@ Solange die Extension aktiv ist, bekommen GNOMEs eigene Workspace-Kürzel die zw
 | GNOME-Aktion (Schema `org.gnome.desktop.wm.keybindings`) | Standard in GNOME 51 (im Test-VM-Gast gelesen) | Neue Bedeutung |
 | --- | --- | --- |
 | `switch-to-workspace-left`/`-right` | Super+Bild↑/↓, Super+Alt+Links/Rechts, Ctrl+Alt+Links/Rechts | vorige/nächste Spalte nach Horizontalmodus; rechts der letzten Spalte liegt der Neue-Spalte-Platz |
-| `switch-to-workspace-up`/`-down` | Ctrl+Alt+Hoch/Runter | innerhalb der Spalte; unter belegtem letztem Workspace der virtuelle Platz |
+| `switch-to-workspace-up`/`-down` | Ctrl+Alt+Hoch/Runter | innerhalb der Spalte; über belegtem obersten Workspace der virtuelle Platz ([Entscheidung 0004](0004-m2-stacks-with-gravity.md)) |
 | `move-to-workspace-left`/`-right`/`-up`/`-down` | dieselben Kürzel mit Shift | Fenster mitnehmen und folgen |
 
 Die Belegung selbst bleibt die des Nutzers. Die Extension ändert keine Kürzel-Einstellungen, sondern nur, was die Aktionen tun. Beim Deaktivieren gilt wieder GNOMEs Originalverhalten.

@@ -9,7 +9,7 @@ Solange die Extension aktiv ist, bekommen GNOMEs eigene Workspace-Kürzel die zw
 | Kürzel (GNOME-51-Standard) | Wirkung |
 | --- | --- |
 | Ctrl+Alt+Links/Rechts, Super+Bild↑/↓, Super+Alt+Links/Rechts | vorige/nächste Spalte; rechts der letzten Spalte liegt der Neue-Spalte-Platz (GNOMEs leerer End-Workspace) |
-| Ctrl+Alt+Hoch/Runter | innerhalb der Spalte; unter einem belegten untersten Workspace entsteht beim Hineinwechseln ein neuer leerer |
+| Ctrl+Alt+Hoch/Runter | im Stapel hoch/runter ([Entscheidung 0004](decisions/0004-m2-stacks-with-gravity.md)); über einem belegten obersten Workspace entsteht beim Hineinwechseln ein neuer leerer, runter endet an der Basis |
 | dieselben Kürzel mit Shift | Fenster mitnehmen und folgen; „Fenster nach rechts“ aus der letzten Spalte erzeugt eine neue Spalte |
 
 - Leere Workspaces entfernt GNOME selbst, sobald man sie verlässt ([Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Die Extension ändert keine Desktop-Einstellungen und löscht keine Workspaces.
@@ -38,7 +38,7 @@ gsettings --schemadir ~/.local/share/gnome-shell/extensions/workspace-extender@l
 Wichtige Abgleichsregeln der Anbindung:
 - Eigene native Änderungen (Erzeugen, Umsortieren, Aktivieren) laufen in einem synchronen Schritt und werden nicht als externe Ereignisse fehlgedeutet.
 - Ein Fenster auf dem Neue-Spalte-Platz macht ihn zur neuen Spalte. GNOME legt dann selbst einen neuen leeren End-Workspace an.
-- GNOME behält am Ende der Liste genau einen leeren Workspace. Ein leerer Platz unter der letzten Spalte ersetzt deshalb den Neue-Spalte-Platz, solange er aktiv ist. Danach wird er wieder zum Neue-Spalte-Platz.
+- GNOME behält am Ende der Liste genau einen leeren Workspace. Ein leerer Platz oben auf der letzten Spalte ersetzt deshalb den Neue-Spalte-Platz, solange er aktiv ist. Danach wird er wieder zum Neue-Spalte-Platz.
 - Fenster „auf allen Workspaces“ werden nicht verschoben und zählen nicht als Belegung.
 - **Vorläufige E6-Regel:** Ein extern entstandener Workspace mitten in der Liste wird der Spalte seines nativen Vorgängers zugeordnet.
 
@@ -50,18 +50,18 @@ Wichtige Abgleichsregeln der Anbindung:
 
 [experiments/m2-integration](../experiments/m2-integration/README.md) startet im Test-VM-Gast eine isolierte GNOME-Shell-51-Sitzung mit dem gebauten Paket und einem Probe-Helper. Der Helper drückt die Kürzel über eine virtuelle Tastatur und prüft nach jedem Schritt die native Anordnung.
 
-Ergebnis vom 2026-11-28 ([m2-integration-results.json](m2-integration-results.json), `passed: true`, getestetes ZIP SHA-256 `25e49efcc08b3846784875a33a5bf3782efcf49bd78dc236cff058605ef56429`, Quellhashes im Bericht). Die Spalte „Anordnung“ nutzt diese Schreibweise: `|` trennt Workspaces, `*` markiert den aktiven, `_` steht für leer.
+Ergebnis vom 2026-11-28 ([m2-integration-results.json](m2-integration-results.json), `passed: true`, getestetes ZIP SHA-256 `7e0e6a31e5a57656917ab6658c3bdb7a886d8cec425aa1fd8286f25a41299af0`, Quellhashes im Bericht). Die Spalte „Anordnung“ nutzt diese Schreibweise: `|` trennt Workspaces, `*` markiert den aktiven, `_` steht für leer.
 
 | Schritt | Anordnung danach |
 | --- | --- |
 | Start: eine Spalte mit den Fenstern A–D, GNOMEs End-Workspace | `ABCD*\|_` |
 | rechts, links | `ABCD\|_*`, `ABCD*\|_` |
 | B fokussieren, Fenster nach rechts | `ACD\|B*\|_` (neue Spalte) |
-| runter (unter B), hoch, rechts, links | `ACD\|B\|_*`, `ACD\|B*\|_`, `ACD\|B\|_*`, `ACD\|B*\|_` |
-| links, runter (unter Spalte 1, an Spaltenposition) | `ACD*\|B\|_`, `ACD\|_*\|B\|_` |
+| hoch (auf B), runter, rechts, links | `ACD\|B\|_*`, `ACD\|B*\|_`, `ACD\|B\|_*`, `ACD\|B*\|_` |
+| links, hoch (auf Spalte 1, an Spaltenposition) | `ACD*\|B\|_`, `ACD\|_*\|B\|_` |
 | rechts (letzte Position in Spalte 2) | `ACD\|B*\|_` |
-| Deaktivieren, dann runter/rechts/links | unverändert; GNOMEs Originalverhalten |
-| Wiederaktivieren, runter, hoch | `ACD\|B*\|_`, `ACD*\|B\|_` |
+| Deaktivieren, dann hoch/rechts/links | unverändert; GNOMEs Originalverhalten |
+| Wiederaktivieren, hoch, runter | `ACD\|B*\|_`, `ACD*\|B\|_` |
 | `edge-mode=cycle` live, links | `ACD\|B\|_*` |
 
 Keine Fehlermeldungen der Extension im Sitzungsprotokoll, alle Fenster erhalten. Grenzen: headless, virtuelle Tastatur, ein Monitor, keine Animationen, keine anderen Extensions.
@@ -71,8 +71,8 @@ Keine Fehlermeldungen der Extension im Sitzungsprotokoll, alle Fenster erhalten.
 - **Wiederaktivieren übernimmt alle Workspaces wieder als eine Spalte.** Die vereinbarte Erhaltung der Spaltenaufteilung innerhalb derselben Sitzung (M2.7/E7) fehlt noch. Weil GNOME Extensions beim Sperren des Bildschirms deaktiviert, gehen Spalten auch beim Sperren verloren.
 - Das Kürzel „Fenster in neue Spalte direkt rechts“ (E1) fehlt; seine Standardbelegung ist offen.
 - Reservierte Spalten sind noch nicht einstellbar, weil ihre Identifikation im Schema offen ist. Die erste übernommene Spalte ist unreserviert; die letzte verbleibende Spalte bleibt immer erhalten.
-- Solange man auf dem leeren Platz unter der letzten Spalte steht, gibt es rechts keinen Neue-Spalte-Platz.
-- Die Übersicht zeigt die Workspaces linear, eine Spaltendarstellung ist M3.
+- Solange man auf dem leeren Platz oben auf der letzten Spalte steht, gibt es rechts keinen Neue-Spalte-Platz.
+- Die Übersicht, die Workspace-Punkte oben links und der Wechsel-Übergang sind linear beziehungsweise seitlich; Stapeldarstellung, vertikale Übergänge und eine 2D-Anzeige sind M3 (M3.3, M3.8, M3.9).
 - Nicht geprüft: mehrere Monitore, echte Hardware-Tastatur, Zusammenspiel mit anderen Extensions.
 
 ## In der Test-VM ausprobieren

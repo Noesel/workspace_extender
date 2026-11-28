@@ -1,5 +1,7 @@
 # M2.1 – Spezifikation des GNOME-unabhängigen Workspace-Modells
 
+> **Ausrichtung seit [Entscheidung 0004](decisions/0004-m2-stacks-with-gravity.md):** Spalten sind Stapel mit Schwerkraft. Index 0 ist die Basis unten, „hoch“ geht im Stapel nach oben, der virtuelle Platz liegt oben, Zeilen zählen vom Boden. Ältere Formulierungen wie „unten/Ende der Spalte“ meinen die Oberseite des Stapels, „oberster Workspace“ meint die Basis.
+
 Stand: 2026-11-27. **Vorbereitende Spezifikation; weder implementiert noch als Architektur angenommen.** M1s VM-Acceptance bleibt offen; der lokale frische Clone ist separat nachgewiesen. Dieses Dokument schließt M2.1 nicht ab. Der [M2-Detailplan](m2-plan.md) führt die noch offenen Entscheidungen und Abhängigkeiten.
 
 Grundlagen: [Arbeitsregeln](../AGENTS.md), [Projektvision](../PROJECT_VISION.md), [Implementierungsplan](../IMPLEMENTATION_PLAN.md), [M2-Detailplan](m2-plan.md), [M0-Machbarkeitsbericht](m0-feasibility.md) und [TypeScript-Entscheidung](decisions/0001-m1-development-baseline.md). Die ausdrücklichen Nutzerentscheidungen bleiben maßgeblich. Offene Teile von E1–E7 und ergänzende technische Optionen werden hier nicht zu Beschlüssen.
@@ -21,7 +23,7 @@ Eine spätere M2.1-Acceptance verlangt implementierte, GNOME-unabhängige Tests 
 | Dynamik | GNOMEs native Dynamik bleibt aktiv ([Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Jede Spalte hat unten genau einen virtuellen leeren Platz, der nicht als native ID geführt wird. Beim Betreten entsteht dort synchron ein nativer Workspace. Leere, nicht aktive Workspaces entfernt GNOME; das Modell gleicht nur ab und liefert keine Entfernungsaufträge. |
 | Ganze Spalten umordnen | Spaltenidentität, Reservierung und zugehörige Workspaces bleiben zusammen. |
 | Gezieltes neues Ziel rechts | Für ein ausdrücklich ausgewähltes Fenster eine neue dynamische Spalte rechts erzeugen, Fenster dorthin bewegen und nach Erfolg folgen. Einfügeposition bei vorhandenem rechten Nachbarn bleibt offen. |
-| Nach oben erweitern | Oberhalb vorhandener Workspaces derselben Spalte gezielt ergänzen können. Der virtuelle untere Platz bleibt; eine automatische obere Reserve ist nicht vereinbart. |
+| Stapeln | Neue Workspaces kommen oben auf den Stapel. Einfügen unter die Basis ist gestrichen ([Entscheidung 0004](decisions/0004-m2-stacks-with-gravity.md)). |
 | Horizontal navigieren | Drei Modi: letzte Position der Zielspalte; gleiche Zeile mit Begrenzung; nur vorhandene gleiche Zeile. Standard: letzte Position, beim ersten Besuch oberster Workspace. |
 | Randverhalten | Stoppen oder zyklisch, Standard stoppen. Rechter Rand ist der Neue-Spalte-Platz (GNOMEs leerer End-Workspace, [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Richtungsnavigation erzeugt keine Spalten; das Betreten des virtuellen unteren Platzes erzeugt dort just-in-time einen nativen Workspace. |
 | Erstübernahme | Beim allerersten Einschalten vorhandene native Workspaces in ihrer Reihenfolge als eine Spalte übernehmen; Fenster bleiben auf ihren Workspaces. |
@@ -98,13 +100,13 @@ Ein allgemeines Ereignisprotokoll, ein Command-Bus, Repository-Interfaces oder e
 
 ### Navigation im Detail
 
-Zeilen werden für die Zielberechnung von oben ab 0 gezählt; diese Nummern sind keine IDs. Vertikal wird ausschließlich in der aktuellen Spalte zwischen bestehenden Einträgen gewechselt. Unter einem belegten letzten Eintrag ist der virtuelle Platz das untere Ende. Am oberen/unteren Ende gilt Stoppen oder zyklisch erster/letzter Eintrag.
+Zeilen werden für die Zielberechnung vom Boden ab 0 gezählt ([Entscheidung 0004](decisions/0004-m2-stacks-with-gravity.md)); diese Nummern sind keine IDs. Vertikal wird ausschließlich in der aktuellen Spalte zwischen bestehenden Einträgen gewechselt. Über einem belegten obersten Eintrag ist der virtuelle Platz das obere Ende. Am oberen/unteren Ende gilt Stoppen oder zyklisch erster/letzter Eintrag.
 
 Horizontal wird entsprechend der Richtung eine Zielspalte bestimmt. Der Neue-Spalte-Platz zählt horizontal als leere rechteste Spalte mit Zeile 0. An der äußeren Grenze gilt Stoppen oder zyklisch gegenüberliegende Spalte. In der Zielspalte gilt:
 
 | Modus | Zielregel |
 | --- | --- |
-| Letzte Position, Standard | Gültigen Merker verwenden; bei noch nie besuchter Spalte deren obersten Workspace. Ein entfernter Merker wird wie „nie besucht“ behandelt (E4). |
+| Letzte Position, Standard | Gültigen Merker verwenden; bei noch nie besuchter Spalte deren Basis. Ein entfernter Merker wird wie „nie besucht“ behandelt (E4). |
 | Gleiche Zeile, begrenzen | Zeile `min(Quellzeile, Zielhöhe − 1)`. |
 | Nur vorhandene gleiche Zeile | Quellzeile muss in der Zielspalte existieren. Fehlt sie, ist dort kein Ziel vorhanden; weitere Spalten werden nicht durchsucht (E4). |
 
@@ -223,7 +225,7 @@ Keine Option dieser Tabelle ist durch ihre Erwähnung angenommen. Vor der jeweil
 | E1 | Allgemeines Einfügen/Erzeugen und Aktivierung | Position relativ zum aktiven Ziel oder explizit gewählter Position; beim Erzeugen aktivieren oder erst durch separaten Befehl. Primitive bekommen deshalb zunächst eine explizite Position und keine implizite Aktivierung. Besonders leeres neues oberes Ziel muss bis zur Nutzbarkeit geschützt sein. |
 | E1/E2 | Reservierung der allerersten übernommenen Spalte | Dynamisch übernehmen oder unmittelbar reservieren. Aktive Fläche/Mindeststruktur bleiben bei beiden sicher; späterer Leerstand kann verschieden behandelt werden. Kein Default dafür vereinbart. |
 | E3 | Zeitpunkt vollständig leerer dynamischer Spaltenbereinigung | Gelöst durch [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md): GNOME entfernt nach dem Verlassen. |
-| E4 | Merker wurde entfernt | Entschieden: obersten verbleibenden Workspace wählen, wie bei einer nie besuchten Spalte. |
+| E4 | Merker wurde entfernt | Entschieden: Basis wählen, wie bei einer nie besuchten Spalte ([Entscheidung 0004](decisions/0004-m2-stacks-with-gravity.md)). |
 | E4 | Strikter Zeilenmodus trifft zu kurze Nachbarspalte | Entschieden: Wechsel unterlassen, keine Spalten überspringen. |
 | E5 | Welche Fenster belegen eine Fläche? | Gelöst durch [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md) (GNOMEs Regel). Offen nur Nebenmonitore. |
 | E6 | Extern erzeugte Workspaces zuordnen | Einer bestimmten bestehenden Spalte nach klarer Positionsregel zuordnen; oder eigene Spalte erzeugen. Ohne vereinbarte Regel Konflikt melden, keine automatische Erstübernahme wiederholen. |

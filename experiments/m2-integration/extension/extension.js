@@ -128,16 +128,16 @@ export default class IntegrationProbe extends Extension {
         windows.get('B').activate(global.get_current_time());
         await this._wait(300);
         await this._step('moveRight', 'ACD|B*|_');
-        // Down below an occupied last workspace: created just in time inside column 2.
+        // Up on top of an occupied top workspace (stacks with gravity): created just in time in column 2.
         // GNOME keeps only one empty workspace at the end, so it replaces the slot while active.
-        await this._step('down', 'ACD|B|_*');
+        await this._step('up', 'ACD|B|_*');
         // Leaving it: it stays as GNOME's end workspace and is the new-column slot again.
-        await this._step('up', 'ACD|B*|_');
+        await this._step('down', 'ACD|B*|_');
         await this._step('right', 'ACD|B|_*');
         await this._step('left', 'ACD|B*|_');
         await this._step('left', 'ACD*|B|_');
-        // Down in column 1 creates the new workspace at the column position, not at the end.
-        await this._step('down', 'ACD|_*|B|_');
+        // Up in column 1 creates the new workspace at the column position, not at the end.
+        await this._step('up', 'ACD|_*|B|_');
         // Right from the new empty workspace goes to column 2 (last position B); the empty one goes.
         await this._step('right', 'ACD|B*|_');
 
@@ -146,7 +146,7 @@ export default class IntegrationProbe extends Extension {
         Main.extensionManager.disableExtension(PRODUCT);
         await this._until(() => this._productState() === ExtensionState.INACTIVE, 'product disabled');
         this._check(this._layout() === 'ACD*|B|_', 'disable keeps workspaces and windows', this._layout());
-        await this._step('down', 'ACD*|B|_');
+        await this._step('up', 'ACD*|B|_');
         await this._step('right', 'ACD|B*|_');
         await this._step('left', 'ACD*|B|_');
 
@@ -154,8 +154,8 @@ export default class IntegrationProbe extends Extension {
         Main.extensionManager.enableExtension(PRODUCT);
         await this._until(() => this._productState() === ExtensionState.ACTIVE, 'product re-enabled');
         await this._wait(300);
-        await this._step('down', 'ACD|B*|_');
-        await this._step('up', 'ACD*|B|_');
+        await this._step('up', 'ACD|B*|_');
+        await this._step('down', 'ACD*|B|_');
 
         // Settings: cyclic edges via GSettings, applied live.
         const settings = new Gio.Settings({

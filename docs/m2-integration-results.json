@@ -17,12 +17,12 @@
       "layout": "ACD|B*|_"
     },
     {
-      "combo": "down",
+      "combo": "up",
       "expected": "ACD|B|_*",
       "layout": "ACD|B|_*"
     },
     {
-      "combo": "up",
+      "combo": "down",
       "expected": "ACD|B*|_",
       "layout": "ACD|B*|_"
     },
@@ -42,7 +42,7 @@
       "layout": "ACD*|B|_"
     },
     {
-      "combo": "down",
+      "combo": "up",
       "expected": "ACD|_*|B|_",
       "layout": "ACD|_*|B|_"
     },
@@ -57,7 +57,7 @@
       "layout": "ACD*|B|_"
     },
     {
-      "combo": "down",
+      "combo": "up",
       "expected": "ACD*|B|_",
       "layout": "ACD*|B|_"
     },
@@ -72,12 +72,12 @@
       "layout": "ACD*|B|_"
     },
     {
-      "combo": "down",
+      "combo": "up",
       "expected": "ACD|B*|_",
       "layout": "ACD|B*|_"
     },
     {
-      "combo": "up",
+      "combo": "down",
       "expected": "ACD*|B|_",
       "layout": "ACD*|B|_"
     },
@@ -113,12 +113,12 @@
       "detail": "ACD|B*|_"
     },
     {
-      "name": "down -> ACD|B|_*",
+      "name": "up -> ACD|B|_*",
       "passed": true,
       "detail": "ACD|B|_*"
     },
     {
-      "name": "up -> ACD|B*|_",
+      "name": "down -> ACD|B*|_",
       "passed": true,
       "detail": "ACD|B*|_"
     },
@@ -138,7 +138,7 @@
       "detail": "ACD*|B|_"
     },
     {
-      "name": "down -> ACD|_*|B|_",
+      "name": "up -> ACD|_*|B|_",
       "passed": true,
       "detail": "ACD|_*|B|_"
     },
@@ -158,7 +158,7 @@
       "detail": "ACD*|B|_"
     },
     {
-      "name": "down -> ACD*|B|_",
+      "name": "up -> ACD*|B|_",
       "passed": true,
       "detail": "ACD*|B|_"
     },
@@ -173,12 +173,12 @@
       "detail": "ACD*|B|_"
     },
     {
-      "name": "down -> ACD|B*|_",
+      "name": "up -> ACD|B*|_",
       "passed": true,
       "detail": "ACD|B*|_"
     },
     {
-      "name": "up -> ACD*|B|_",
+      "name": "down -> ACD*|B|_",
       "passed": true,
       "detail": "ACD*|B|_"
     },
@@ -198,7 +198,7 @@
   "clientAliveAtCompletion": true,
   "productLog": [],
   "runtime": {
-    "completedUtc": "2026-11-28T22:05:45.077886+00:00",
+    "completedUtc": "2026-11-28T22:27:38.514788+00:00",
     "shell": "GNOME Shell 51.0",
     "gjs": "gjs 1.90.0",
     "packages": [
@@ -212,8 +212,8 @@
     "experiments/m2-integration/run.py": "e42983d1cd70d6aa77170a810164e9931c402fb4ea1bdee8d91375ef2f8976e8",
     "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
     "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
-    "build/workspace-extender@local.invalid.shell-extension.zip": "25e49efcc08b3846784875a33a5bf3782efcf49bd78dc236cff058605ef56429",
-    "experiments/m2-integration/extension/extension.js": "1fbd5362d3196664394f6b6e8a9f202671d4d497d7487b8596eb0d9e40486a8a",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "7e0e6a31e5a57656917ab6658c3bdb7a886d8cec425aa1fd8286f25a41299af0",
+    "experiments/m2-integration/extension/extension.js": "8b63904781de8e2ef7fdd3d638647b3728e061a7e6d2ed04f0329616330115c9",
     "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
   }
 }

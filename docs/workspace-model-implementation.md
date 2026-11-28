@@ -36,12 +36,12 @@ Das Modell liefert nie Entfernungsaufträge, denn leere Workspaces entfernt GNOM
 `navigationTarget()` liefert:
 - `{kind: 'workspace', workspaceId}`: ein vorhandener Workspace.
 - `{kind: 'newColumnSlot', workspaceId}`: GNOMEs leerer End-Workspace rechts der letzten Spalte.
-- `{kind: 'createInColumn', columnId, index}`: der virtuelle leere Platz unter einem belegten letzten Workspace, oder eine reservierte leere Spalte. Die Anbindung erzeugt, sortiert und aktiviert dann im selben synchronen Schritt und bestätigt danach mit `insertWorkspace()` und `confirmActiveWorkspace()`.
+- `{kind: 'createInColumn', columnId, index}`: der virtuelle leere Platz oben auf einem Stapel mit belegtem obersten Workspace, oder eine reservierte leere Spalte. Die Anbindung erzeugt, sortiert und aktiviert dann im selben synchronen Schritt und bestätigt danach mit `insertWorkspace()` und `confirmActiveWorkspace()`.
 - `{kind: 'none', reason}` mit `edge`, `noSameRow`, `alreadyActive` oder `activeUnknown`.
 
 `occupancy(id)` liefert `'empty'`, `'occupied'` oder `'unknown'` nach GNOMEs Regel. Unbekannte Belegung erzeugt nie einen Workspace. Der Neue-Spalte-Platz zählt horizontal als leere rechteste Spalte mit Zeile 0; hoch und runter haben dort kein Ziel.
 
-**E4 (entschieden 2026-11-28):** Ein entfernter Merker wird wie „nie besucht“ behandelt, also oberster Workspace. Im strikten Zeilenmodus ergibt eine zu kurze Nachbarspalte `noSameRow`; weitere Spalten werden nicht durchsucht.
+**E4 (entschieden 2026-11-28):** Ein entfernter Merker wird wie „nie besucht“ behandelt, also Basis. Spalten sind Stapel mit Schwerkraft ([Entscheidung 0004](decisions/0004-m2-stacks-with-gravity.md)): Index 0 ist die Basis unten, „hoch“ geht nach oben, Zeilen zählen vom Boden. Im strikten Zeilenmodus ergibt eine zu kurze Nachbarspalte `noSameRow`; weitere Spalten werden nicht durchsucht.
 
 ## Lokale Prüfung
 

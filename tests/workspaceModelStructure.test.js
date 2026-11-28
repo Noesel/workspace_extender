@@ -26,7 +26,7 @@ function ids(model) {
     return model.snapshot.columns.map(column => `${column.id}=[${column.workspaceIds.join(',')}]`).join(' ');
 }
 
-test('T03: uneven columns grow independently at top and bottom', () => {
+test('T03: uneven columns grow independently (stack index 0 is the base)', () => {
     const model = fixture();
     model.insertWorkspace('B', 'bTop', 0);
     model.insertWorkspace('B', 'bEnd', 3);
@@ -97,18 +97,18 @@ test('T06/T07: reservation keeps an emptied column; unreserved column disappears
     assert.equal(ids(model), 'A=[a0,a1,a2,a3] B=[]', 'unreserving removes nothing');
 });
 
-test('T08: entering the virtual place yields a creation request; confirmation adds it', () => {
+test('T08: going up onto the virtual place on top yields a creation request; confirmation adds it', () => {
     const model = fixture({active: 'c0'});
     const before = model.snapshot;
-    const target = model.navigationTarget('down', occupied);
+    const target = model.navigationTarget('up', occupied);
     assert.deepEqual(target, {kind: 'createInColumn', columnId: 'C', index: 1});
     assert.deepEqual(model.snapshot, before, 'computing a target changes nothing');
     model.insertWorkspace('C', 'c1', target.index);
     model.confirmActiveWorkspace('c1');
     assert.equal(ids(model), 'A=[a0,a1,a2,a3] B=[b0,b1] C=[c0,c1]');
-    assert.deepEqual(model.navigationTarget('down', empty), {kind: 'none', reason: 'edge'},
-        'an empty last workspace is itself the bottom; no second empty place');
-    assert.deepEqual(model.navigationTarget('down', occupied), {kind: 'createInColumn', columnId: 'C', index: 2});
+    assert.deepEqual(model.navigationTarget('up', empty), {kind: 'none', reason: 'edge'},
+        'an empty top workspace is itself the top; no second empty place');
+    assert.deepEqual(model.navigationTarget('up', occupied), {kind: 'createInColumn', columnId: 'C', index: 2});
 });
 
 test('T09/T10: GNOME removals are reconciled; memory is dropped, active stays valid', () => {
@@ -134,8 +134,8 @@ test('T13: the last remaining column is never removed', () => {
 
 test('T15: an unconfirmed creation adds nothing and repeats the same request', () => {
     const model = fixture({active: 'c0'});
-    const first = model.navigationTarget('down', occupied);
-    assert.deepEqual(model.navigationTarget('down', occupied), first);
+    const first = model.navigationTarget('up', occupied);
+    assert.deepEqual(model.navigationTarget('up', occupied), first);
     assert.equal(ids(model), 'A=[a0,a1,a2,a3] B=[b0,b1] C=[c0]');
 });
 
@@ -197,7 +197,7 @@ test('E4: strict row mode does not skip a too-short neighbour column', () => {
     }
 });
 
-test('N07: defaults are last position and stop; never-visited column starts at the top', () => {
+test('N07: defaults are last position and stop; never-visited column starts at the base', () => {
     const model = new WorkspaceModel({columnId: 'A', workspaceIds: ['a0'], activeWorkspaceId: 'a0', reserved: false});
     model.insertColumn('B', 'b0', 1, false);
     model.insertWorkspace('B', 'b1', 1);
@@ -215,31 +215,31 @@ test('N08: memories follow IDs after insertions and column moves; row modes use 
     assert.deepEqual(model.navigationTarget('left', occupied), {kind: 'workspace', workspaceId: 'b0'});
 });
 
-test('N09: both edges in both modes; vertical cycling stays within the column', () => {
+test('N09: both edges in both modes; stacks grow upward, vertical cycling stays within the column', () => {
     const model = fixture({active: 'a0'});
     assert.deepEqual(model.navigationTarget('left', occupied), {kind: 'none', reason: 'edge'});
-    assert.deepEqual(model.navigationTarget('up', occupied), {kind: 'none', reason: 'edge'});
+    assert.deepEqual(model.navigationTarget('down', occupied), {kind: 'none', reason: 'edge'});
     model.confirmActiveWorkspace('a3');
-    assert.deepEqual(model.navigationTarget('down', empty), {kind: 'none', reason: 'edge'});
-    assert.deepEqual(model.navigationTarget('down', occupied), {kind: 'createInColumn', columnId: 'A', index: 4});
-    assert.deepEqual(model.navigationTarget('down', unknown), {kind: 'none', reason: 'edge'},
+    assert.deepEqual(model.navigationTarget('up', empty), {kind: 'none', reason: 'edge'});
+    assert.deepEqual(model.navigationTarget('up', occupied), {kind: 'createInColumn', columnId: 'A', index: 4});
+    assert.deepEqual(model.navigationTarget('up', unknown), {kind: 'none', reason: 'edge'},
         'unknown occupancy never creates a workspace');
     model.configureNavigation({horizontalMode: 'lastPosition', edgeMode: 'cycle'});
-    assert.deepEqual(model.navigationTarget('down', empty), {kind: 'workspace', workspaceId: 'a0'});
-    assert.deepEqual(model.navigationTarget('down', occupied), {kind: 'createInColumn', columnId: 'A', index: 4},
-        'the virtual place is the bottom before cycling');
+    assert.deepEqual(model.navigationTarget('up', empty), {kind: 'workspace', workspaceId: 'a0'});
+    assert.deepEqual(model.navigationTarget('up', occupied), {kind: 'createInColumn', columnId: 'A', index: 4},
+        'the virtual place is the top before cycling');
     model.confirmActiveWorkspace('a0');
-    assert.deepEqual(model.navigationTarget('up', occupied), {kind: 'workspace', workspaceId: 'a3'});
+    assert.deepEqual(model.navigationTarget('down', occupied), {kind: 'workspace', workspaceId: 'a3'});
     assert.deepEqual(model.navigationTarget('left', occupied), {kind: 'newColumnSlot', workspaceId: 'n'});
     model.confirmActiveWorkspace('n');
-    assert.deepEqual(model.navigationTarget('up', occupied), {kind: 'none', reason: 'edge'});
     assert.deepEqual(model.navigationTarget('down', occupied), {kind: 'none', reason: 'edge'});
+    assert.deepEqual(model.navigationTarget('up', occupied), {kind: 'none', reason: 'edge'});
 });
 
 test('N10: a single workspace and no slot never targets itself', () => {
     const model = new WorkspaceModel({columnId: 'A', workspaceIds: ['a0'], activeWorkspaceId: 'a0', reserved: false});
     model.configureNavigation({horizontalMode: 'lastPosition', edgeMode: 'cycle'});
-    for (const direction of ['left', 'right', 'up'])
+    for (const direction of ['left', 'right', 'down'])
         assert.deepEqual(model.navigationTarget(direction, empty), {kind: 'none', reason: 'alreadyActive'});
 });
 
@@ -251,7 +251,7 @@ test('N11: entering a reserved empty column requests its first workspace', () =>
     assert.deepEqual(model.navigationTarget('right', occupied), {kind: 'createInColumn', columnId: 'B', index: 0});
 });
 
-test('N12: a removed memory falls back to the topmost workspace (E4)', () => {
+test('N12: a removed memory falls back to the base workspace (E4)', () => {
     const model = fixture({active: 'a0'});
     model.removeWorkspace('b1');
     assert.deepEqual(model.navigationTarget('right', occupied), {kind: 'workspace', workspaceId: 'b0'});

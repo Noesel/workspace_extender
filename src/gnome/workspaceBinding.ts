@@ -180,8 +180,8 @@ export class WorkspaceBinding {
             this.#model.insertWorkspace(firstColumn.id, id, 0);
     }
 
-    // GNOME keeps exactly one empty workspace at the end. An empty place created below
-    // the last column therefore replaces the slot while it is active; once it is left,
+    // GNOME keeps exactly one empty workspace at the end. An empty place created on top
+    // of the last column therefore replaces the slot while it is active; once it is left,
     // the trailing empty workspace is the new-column slot again.
     #restoreNewColumnSlot(natives: Meta.Workspace[]): void {
         const last = natives.at(-1);

@@ -127,6 +127,8 @@ Abhängigkeit: M2.
 - [ ] M3.5 – Relevante Darstellungs-, Bedienungs-, Barrierefreiheits- und Performance-Grenzfälle untersuchen; vereinbarten Umfang absichern.
 - [ ] M3.6 – Feedback aus dem Alltagseinsatz einarbeiten; Regressionstests und Benutzeranleitung ergänzen.
 - [ ] M3.7 – Optionale Drei-Finger-Touchpad-Navigation in beiden Achsen erproben und bei vertretbarem Grafik-/Wartungsaufwand umsetzen: flüssige diagonale Übergänge, Weitergleiten über mehrere vorhandene Workspaces abhängig von Restgeschwindigkeit, konfigurierbare Empfindlichkeit und Ein-/Ausschalter. Verhalten an fehlenden Feldern und Konflikte mit nativen Gesten nach M3.1 absichern; praktische Touchpad- und Performance-Tests erforderlich. Voreinstellung bleibt abzustimmen.
+- [ ] M3.8 – Vertikale Übergänge beim Wechsel per Tastatur: Hoch/Runter gleitet sichtbar im Stapel, links/rechts zwischen den Spalten, passend zu [Entscheidung 0004](docs/decisions/0004-m2-stacks-with-gravity.md). Vorher prüfen, wie GNOMEs Workspace-Animation sicher ergänzt werden kann; GNOMEs Sofortbereinigung nicht aktiver leerer Ziele berücksichtigen ([Entscheidung 0002](docs/decisions/0002-m2-native-dynamic-workspaces.md)).
+- [ ] M3.9 – Die Workspace-Punkte in der oberen Leiste durch eine kompakte 2D-Anzeige ersetzen: Spalten nebeneinander, Workspaces gestapelt, aktueller Platz hervorgehoben (Nutzerwunsch vom 2026-11-28). Beim Deaktivieren GNOMEs Originalanzeige wiederherstellen.
 
 **Abschlusskriterium:** Die Kernworkflows funktionieren im alltäglichen GNOME-Einsatz und können anhand der Benutzeranleitung nachvollzogen werden. Bekannte Einschränkungen sind transparent. Live-Thumbnails, Drag-and-drop und weitere UI-Details sind keine verpflichtenden Features, solange sie nicht vereinbart wurden.
 

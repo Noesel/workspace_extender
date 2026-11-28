@@ -17,7 +17,7 @@ Der Nutzer hat eine Lösung an der Wurzel verlangt: beste Linux-Usability, kein 
 Die Extension arbeitet **mit** GNOMEs nativer Dynamik und ändert keine Desktop-Einstellung:
 
 - Spalten existieren im Modell. Native Workspaces gibt es nur dort, wo Fenster sind oder der Nutzer gerade arbeitet.
-- Jede Spalte endet unten mit genau einem leeren Platz. Ist ihr letzter nativer Workspace belegt, ist dieser Platz **virtuell**: Beim Hineinwechseln erzeugt die Extension in einem synchronen Schritt einen nativen Workspace, sortiert ihn an die Spaltenposition und aktiviert ihn. Ist der letzte native Workspace leer, ist er selbst der Platz.
+- Jede Spalte endet mit genau einem leeren Platz; seit [Entscheidung 0004](0004-m2-stacks-with-gravity.md) liegt er oben auf dem Stapel. Ist ihr letzter nativer Workspace belegt, ist dieser Platz **virtuell**: Beim Hineinwechseln erzeugt die Extension in einem synchronen Schritt einen nativen Workspace, sortiert ihn an die Spaltenposition und aktiviert ihn. Ist der letzte native Workspace leer, ist er selbst der Platz.
 - Rechts von der letzten Spalte liegt der **Neue-Spalte-Platz**: GNOMEs leerer End-Workspace. Horizontal wird er wie eine leere rechteste Spalte erreicht; Richtungsnavigation erzeugt dabei nichts, weil GNOME diesen Workspace selbst bereithält. Erst ein dort abgelegtes Fenster macht ihn zu einer neuen Spalte; GNOME legt dann einen neuen End-Workspace an. (Nutzerentscheidung 2026-11-28: „wie GNOME“.)
 - Leere, reservierte Spalten bleiben als **logische Spalte** ohne nativen Workspace bestehen.
 - Leere Workspaces entfernt ausschließlich GNOME. Die Extension entfernt selbst keine Workspaces und gleicht Entfernungen über native Signale ab.
