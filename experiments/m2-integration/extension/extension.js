@@ -246,9 +246,21 @@ export default class IntegrationProbe extends Extension {
         await this._step('moveColumnRight', 'U|V|P|S|R|Q|T*|_');
         await this._step('moveColumnLeft', 'U|P|S|R|Q|T*|V|_');
         await this._step('left', 'U*|P|S|R|Q|T|V|_');
-        await this._step('right', 'U|P|S|R|Q|T*|V|_');
+
+        // M2.6/Konkurrenz: the only window of a stack closes (the probe closes its own
+        // test window). The emptied stack disappears after leaving; navigation stays valid.
+        const closing = windows.get('U');
+        closing.delete(global.get_current_time());
+        await this._until(() => !global.get_window_actors().some(a => a.meta_window === closing), 'U closed');
+        windows.delete('U');
+        await this._wait(500);
+        const afterClose = this._layout();
+        this._check(afterClose === '_*|P|S|R|Q|T|V|_', 'active emptied workspace kept while active', afterClose);
+        await this._step('right', 'P|S|R|Q|T*|V|_');
+        await this._step('left', 'P|S|R|Q|T*|V|_');
+        await this._step('right', 'P|S|R|Q|T|V*|_');
         this._check([...windows.values()].every(window => global.get_window_actors().some(a => a.meta_window === window)),
-            'all probe windows still exist');
+            'all remaining probe windows still exist');
     }
 
     async _reenable() {
