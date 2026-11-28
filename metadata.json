@@ -1,6 +1,9 @@
 {
   "uuid": "workspace-extender@local.invalid",
   "name": "Workspace Extender (Development)",
-  "description": "Minimale Entwicklungsbasis; Workspace-Funktionen folgen in M2.",
-  "shell-version": ["51"]
+  "description": "Two-dimensional workspaces: columns of independently sized vertical workspace stacks (development build).",
+  "shell-version": [
+    "51"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.workspace-extender"
 }

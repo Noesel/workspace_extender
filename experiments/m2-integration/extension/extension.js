@@ -1,0 +1,197 @@
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {ExtensionState} from 'resource:///org/gnome/shell/misc/extensionUtils.js';
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Config from 'resource:///org/gnome/shell/misc/config.js';
+
+// Disposable experiment: drives the packaged Workspace Extender with real shortcut
+// events (virtual keyboard, evdev codes) and checks the native workspace layout.
+// It never removes workspaces or closes windows itself.
+const PRODUCT = 'workspace-extender@local.invalid';
+const KEY = {LEFTCTRL: 29, LEFTSHIFT: 42, LEFTALT: 56, UP: 103, LEFT: 105, RIGHT: 106, DOWN: 108};
+const COMBOS = {
+    right: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.RIGHT],
+    left: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.LEFT],
+    up: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.UP],
+    down: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.DOWN],
+    moveRight: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.LEFTALT, KEY.RIGHT],
+};
+
+export default class IntegrationProbe extends Extension {
+    enable() {
+        const runtime = GLib.getenv('XDG_RUNTIME_DIR');
+        const token = GLib.getenv('WORKSPACE_EXTENDER_M0_TOKEN');
+        if (!runtime || !token || GLib.getenv('GSETTINGS_BACKEND') !== 'keyfile')
+            throw new Error('M2 integration probe requires its isolated runner');
+        const [exists, bytes] = GLib.file_get_contents(`${runtime}/m0-owner`);
+        if (!exists || new TextDecoder().decode(bytes) !== token)
+            throw new Error('Isolation marker does not match');
+        this._pending = new Map();
+        this._cancelled = false;
+        this._report = {shell: Config.PACKAGE_VERSION, steps: [], checks: []};
+        this._run(token).then(() => this._finish(runtime, true), error => {
+            this._report.error = `${error}\n${error?.stack ?? ''}`;
+            this._finish(runtime, false);
+        });
+    }
+
+    _check(condition, name, detail = undefined) {
+        this._report.checks.push({name, passed: Boolean(condition), ...detail === undefined ? {} : {detail}});
+        if (!condition)
+            throw new Error(name);
+    }
+
+    _wait(milliseconds) {
+        return new Promise((resolve, reject) => {
+            if (this._cancelled) {
+                reject(new Error('Probe disabled'));
+                return;
+            }
+            const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, milliseconds, () => {
+                this._pending.delete(id);
+                resolve();
+                return GLib.SOURCE_REMOVE;
+            });
+            this._pending.set(id, reject);
+        });
+    }
+
+    async _until(predicate, name, timeoutMs = 8000) {
+        const deadline = GLib.get_monotonic_time() + timeoutMs * 1000;
+        while (!predicate()) {
+            if (GLib.get_monotonic_time() > deadline)
+                throw new Error(`Timed out: ${name}`);
+            await this._wait(20);
+        }
+    }
+
+    async _press(name) {
+        for (const key of COMBOS[name]) {
+            this._keyboard.notify_key(GLib.get_monotonic_time(), key, Clutter.KeyState.PRESSED);
+            await this._wait(40);
+        }
+        for (const key of [...COMBOS[name]].reverse()) {
+            this._keyboard.notify_key(GLib.get_monotonic_time(), key, Clutter.KeyState.RELEASED);
+            await this._wait(40);
+        }
+        await this._wait(500);
+    }
+
+    _layout() {
+        const manager = global.workspace_manager;
+        const active = manager.get_active_workspace();
+        return Array.from({length: manager.n_workspaces}, (_, index) => {
+            const workspace = manager.get_workspace_by_index(index);
+            const names = workspace.list_windows().filter(w => this._names.has(w)).map(w => this._names.get(w)).sort();
+            return `${names.join('') || '_'}${workspace === active ? '*' : ''}`;
+        }).join('|');
+    }
+
+    // Press a shortcut and require the resulting native layout ("*" marks the active workspace).
+    async _step(combo, expected) {
+        await this._press(combo);
+        const layout = this._layout();
+        this._report.steps.push({combo, expected, layout});
+        this._check(layout === expected, `${combo} -> ${expected}`, layout);
+    }
+
+    _productState() {
+        return Main.extensionManager.lookup(PRODUCT)?.state;
+    }
+
+    async _run(token) {
+        await this._until(() => this._productState() === ExtensionState.ACTIVE, 'product extension active');
+        this._check(true, 'product extension active');
+        let windows;
+        await this._until(() => {
+            windows = new Map(global.get_window_actors().map(actor => actor.meta_window)
+                .filter(window => window.get_title()?.startsWith(`${token}:`))
+                .map(window => [window.get_title().slice(token.length + 1), window]));
+            return ['A', 'B', 'C', 'D'].every(name => windows.has(name));
+        }, 'probe windows mapped');
+        this._names = new Map([...windows].map(([name, window]) => [window, name]));
+        Main.overview.hide();
+        await this._until(() => !Main.overview.visible && Main.modalCount === 0, 'no modal overlay');
+        const seat = global.stage.context.get_backend().get_default_seat();
+        this._keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
+        await this._wait(500);
+        const start = this._layout();
+        this._report.start = start;
+        this._check(start === 'ABCD*|_', 'start: one column plus GNOME end workspace', start);
+
+        // Navigation into the new-column slot creates nothing; back again.
+        await this._step('right', 'ABCD|_*');
+        await this._step('left', 'ABCD*|_');
+        // Moving a window right from the last column turns the slot into a new column.
+        windows.get('B').activate(global.get_current_time());
+        await this._wait(300);
+        await this._step('moveRight', 'ACD|B*|_');
+        // Down below an occupied last workspace: created just in time inside column 2.
+        // GNOME keeps only one empty workspace at the end, so it replaces the slot while active.
+        await this._step('down', 'ACD|B|_*');
+        // Leaving it: it stays as GNOME's end workspace and is the new-column slot again.
+        await this._step('up', 'ACD|B*|_');
+        await this._step('right', 'ACD|B|_*');
+        await this._step('left', 'ACD|B*|_');
+        await this._step('left', 'ACD*|B|_');
+        // Down in column 1 creates the new workspace at the column position, not at the end.
+        await this._step('down', 'ACD|_*|B|_');
+        // Right from the new empty workspace goes to column 2 (last position B); the empty one goes.
+        await this._step('right', 'ACD|B*|_');
+
+        // Disable: GNOME's original behaviour returns; nothing is removed or moved.
+        await this._step('left', 'ACD*|B|_');
+        Main.extensionManager.disableExtension(PRODUCT);
+        await this._until(() => this._productState() === ExtensionState.INACTIVE, 'product disabled');
+        this._check(this._layout() === 'ACD*|B|_', 'disable keeps workspaces and windows', this._layout());
+        await this._step('down', 'ACD*|B|_');
+        await this._step('right', 'ACD|B*|_');
+        await this._step('left', 'ACD*|B|_');
+
+        // Re-enable: adopts the current workspaces as one column again (first adoption).
+        Main.extensionManager.enableExtension(PRODUCT);
+        await this._until(() => this._productState() === ExtensionState.ACTIVE, 'product re-enabled');
+        await this._wait(300);
+        await this._step('down', 'ACD|B*|_');
+        await this._step('up', 'ACD*|B|_');
+
+        // Settings: cyclic edges via GSettings, applied live.
+        const settings = new Gio.Settings({
+            settings_schema: Gio.SettingsSchemaSource.new_from_directory(
+                `${Main.extensionManager.lookup(PRODUCT).path}/schemas`, Gio.SettingsSchemaSource.get_default(), false)
+                .lookup('org.gnome.shell.extensions.workspace-extender', false),
+        });
+        settings.set_string('edge-mode', 'cycle');
+        await this._wait(300);
+        await this._step('left', 'ACD|B|_*');
+        settings.reset('edge-mode');
+        await this._wait(300);
+
+        this._check([...windows.values()].every(window => global.get_window_actors().some(a => a.meta_window === window)),
+            'all probe windows still exist');
+    }
+
+    _cleanup() {
+        this._cancelled = true;
+        for (const [id, reject] of this._pending ?? []) {
+            GLib.source_remove(id);
+            reject(new Error('Probe disabled'));
+        }
+        this._pending?.clear();
+        this._keyboard?.run_dispose();
+        this._keyboard = null;
+    }
+
+    _finish(runtime, passed) {
+        this._cleanup();
+        this._report.passed = passed;
+        this._report.productState = this._productState();
+        GLib.file_set_contents(`${runtime}/result.json`, JSON.stringify(this._report, null, 2));
+    }
+
+    disable() {
+        this._cleanup();
+    }
+}

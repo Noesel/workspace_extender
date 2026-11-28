@@ -1,0 +1,6 @@
+{
+  "uuid": "m2-integration-probe@workspace-extender.invalid",
+  "name": "M2 Integration Probe",
+  "description": "Disposable experiment driving the packaged extension with shortcuts; not a product extension.",
+  "shell-version": ["51"]
+}

@@ -23,19 +23,44 @@ class PackageTests(unittest.TestCase):
         self.metadata = {'uuid': 'test@local.invalid', 'name': 'Test',
                          'description': 'Test fixture', 'shell-version': ['51']}
 
-    def write_archive(self, entries=None, metadata=None, javascript='export default class Test {}'):
-        with zipfile.ZipFile(self.path, 'w') as archive:
-            archive.writestr('metadata.json', json.dumps(metadata or self.metadata))
+    def write_archive(self, entries=None, metadata=None, javascript='export default class Test {}',
+                      omit=(), compression=zipfile.ZIP_STORED, raw_metadata=None):
+        """Write a complete package unless entries are omitted or added."""
+        with zipfile.ZipFile(self.path, 'w', compression=compression) as archive:
+            archive.writestr('metadata.json', raw_metadata if raw_metadata is not None
+                             else json.dumps(metadata or self.metadata))
             if javascript is not None:
                 archive.writestr('extension.js', javascript)
+            for name in sorted(package.PACKAGE_FILES - {'metadata.json', 'extension.js'} - set(omit)):
+                archive.writestr(name, 'export {};' if name.endswith('.js') else '<schemalist/>')
             for name, value in entries or []:
                 archive.writestr(name, value)
 
     def test_valid_archive_and_source_metadata(self):
         self.write_archive()
-        metadata, source = package.validate_archive(self.path, self.metadata)
+        metadata, sources = package.validate_archive(self.path, self.metadata)
         self.assertEqual(metadata, self.metadata)
-        self.assertIn('export default', source)
+        self.assertIn('export default', sources['extension.js'])
+        self.assertEqual(set(sources), {name for name in package.PACKAGE_FILES if name.endswith('.js')})
+
+    def test_missing_runtime_module_or_schema_rejected(self):
+        for name in sorted(package.PACKAGE_FILES - {'metadata.json', 'extension.js'}):
+            with self.subTest(name=name):
+                self.write_archive(omit=[name])
+                with self.assertRaisesRegex(package.PackageError, 'exactly'):
+                    package.validate_archive(self.path)
+
+    def test_unexpected_directory_entry_rejected(self):
+        self.write_archive(entries=[('node_modules/', '')])
+        with self.assertRaisesRegex(package.PackageError, 'directory'):
+            package.validate_archive(self.path)
+        self.write_archive(entries=[('gnome/', ''), ('schemas/', '')])
+        package.validate_archive(self.path)
+
+    def test_empty_secondary_module_rejected(self):
+        self.write_archive(omit=['workspaceModel.js'], entries=[('workspaceModel.js', ' ')])
+        with self.assertRaisesRegex(package.PackageError, 'Empty JavaScript module'):
+            package.validate_archive(self.path)
 
     def test_missing_entry_point_rejected(self):
         self.write_archive(javascript=None)
@@ -90,9 +115,7 @@ class PackageTests(unittest.TestCase):
     def test_invalid_metadata_json_and_non_object_rejected(self):
         for metadata in ('{invalid', 'null', '[]'):
             with self.subTest(metadata=metadata):
-                with zipfile.ZipFile(self.path, 'w') as archive:
-                    archive.writestr('metadata.json', metadata)
-                    archive.writestr('extension.js', 'export default class Test {}')
+                self.write_archive(raw_metadata=metadata)
                 with self.assertRaises(package.PackageError):
                     package.validate_archive(self.path)
 
@@ -103,9 +126,7 @@ class PackageTests(unittest.TestCase):
 
     def write_corrupt_deflate_archive(self):
         metadata = json.loads((package.ROOT / 'metadata.json').read_text())
-        with zipfile.ZipFile(self.path, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
-            archive.writestr('metadata.json', json.dumps(metadata))
-            archive.writestr('extension.js', 'export default class Test {}')
+        self.write_archive(metadata=metadata, compression=zipfile.ZIP_DEFLATED)
         data = bytearray(self.path.read_bytes())
         name_length, extra_length = struct.unpack_from('<HH', data, 26)
         # Keep ZIP headers intact; use the reserved DEFLATE block type (BTYPE=3).
@@ -150,6 +171,15 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn('Package check failed', result.stderr)
 
+
+    def test_cli_returns_failure_for_invalid_secondary_module(self):
+        metadata = json.loads((package.ROOT / 'metadata.json').read_text())
+        self.write_archive(metadata=metadata, omit=['gnome/keybindings.js'],
+                           entries=[('gnome/keybindings.js', 'export class Broken {')])
+        result = subprocess.run([sys.executable, SPEC.origin, '--check', str(self.path)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Package check failed', result.stderr)
 
 if __name__ == '__main__':
     unittest.main()

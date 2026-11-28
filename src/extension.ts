@@ -1,12 +1,60 @@
+import type Gio from 'gi://Gio';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {WorkspaceBinding} from './gnome/workspaceBinding.js';
+import {WorkspaceKeybindings} from './gnome/keybindings.js';
+import type {EdgeMode, HorizontalMode} from './workspaceModel.js';
 
-/** Resource-free M1 entry point. Workspace operations belong to M2. */
+/**
+ * Two-dimensional workspaces (M2). Owns the GNOME binding, the shortcut takeover
+ * and the settings connection; all of them are released in disable().
+ */
 export default class WorkspaceExtender extends Extension {
+    #settings: Gio.Settings | null = null;
+    #settingsId: number | null = null;
+    #binding: WorkspaceBinding | null = null;
+    #keybindings: WorkspaceKeybindings | null = null;
+
     override enable(): void {
-        // No settings, signals, UI actors or pending work are owned yet.
+        // GNOME does not call disable() after a failed enable() (M1 finding),
+        // so a partial start cleans up itself.
+        try {
+            const settings = this.getSettings();
+            this.#settings = settings;
+            const binding = new WorkspaceBinding(global.workspace_manager);
+            this.#binding = binding;
+            this.#applySettings();
+            this.#settingsId = settings.connect('changed', () => this.#applySettings());
+            const keybindings = new WorkspaceKeybindings();
+            this.#keybindings = keybindings;
+            keybindings.enable((direction, window, time) => binding.navigate(direction, window, time));
+        } catch (error) {
+            this.disable();
+            throw error;
+        }
     }
 
     override disable(): void {
-        // Keep native workspaces and all user windows untouched.
+        // Native workspaces and all windows stay untouched.
+        this.#keybindings?.disable();
+        this.#keybindings = null;
+        if (this.#settings && this.#settingsId !== null)
+            this.#settings.disconnect(this.#settingsId);
+        this.#settingsId = null;
+        this.#settings = null;
+        this.#binding?.destroy();
+        this.#binding = null;
+    }
+
+    #applySettings(): void {
+        if (!this.#settings || !this.#binding)
+            return;
+        try {
+            this.#binding.configureNavigation({
+                horizontalMode: this.#settings.get_string('horizontal-mode') as HorizontalMode,
+                edgeMode: this.#settings.get_string('edge-mode') as EdgeMode,
+            });
+        } catch (error) {
+            logError(error as object, 'Workspace Extender: invalid navigation settings ignored');
+        }
     }
 }

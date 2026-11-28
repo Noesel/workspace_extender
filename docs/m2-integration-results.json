@@ -1,0 +1,219 @@
+{
+  "shell": "51.0",
+  "steps": [
+    {
+      "combo": "right",
+      "expected": "ABCD|_*",
+      "layout": "ABCD|_*"
+    },
+    {
+      "combo": "left",
+      "expected": "ABCD*|_",
+      "layout": "ABCD*|_"
+    },
+    {
+      "combo": "moveRight",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "down",
+      "expected": "ACD|B|_*",
+      "layout": "ACD|B|_*"
+    },
+    {
+      "combo": "up",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "right",
+      "expected": "ACD|B|_*",
+      "layout": "ACD|B|_*"
+    },
+    {
+      "combo": "left",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
+    },
+    {
+      "combo": "down",
+      "expected": "ACD|_*|B|_",
+      "layout": "ACD|_*|B|_"
+    },
+    {
+      "combo": "right",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
+    },
+    {
+      "combo": "down",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
+    },
+    {
+      "combo": "right",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
+    },
+    {
+      "combo": "down",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "up",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
+    },
+    {
+      "combo": "left",
+      "expected": "ACD|B|_*",
+      "layout": "ACD|B|_*"
+    }
+  ],
+  "checks": [
+    {
+      "name": "product extension active",
+      "passed": true
+    },
+    {
+      "name": "start: one column plus GNOME end workspace",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "right -> ABCD|_*",
+      "passed": true,
+      "detail": "ABCD|_*"
+    },
+    {
+      "name": "left -> ABCD*|_",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "moveRight -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "down -> ACD|B|_*",
+      "passed": true,
+      "detail": "ACD|B|_*"
+    },
+    {
+      "name": "up -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "right -> ACD|B|_*",
+      "passed": true,
+      "detail": "ACD|B|_*"
+    },
+    {
+      "name": "left -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "left -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "down -> ACD|_*|B|_",
+      "passed": true,
+      "detail": "ACD|_*|B|_"
+    },
+    {
+      "name": "right -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "left -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "disable keeps workspaces and windows",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "down -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "right -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "left -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "down -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "up -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "left -> ACD|B|_*",
+      "passed": true,
+      "detail": "ACD|B|_*"
+    },
+    {
+      "name": "all probe windows still exist",
+      "passed": true
+    }
+  ],
+  "start": "ABCD*|_",
+  "passed": true,
+  "productState": 1,
+  "clientAliveAtCompletion": true,
+  "productLog": [],
+  "runtime": {
+    "completedUtc": "2026-11-28T22:05:45.077886+00:00",
+    "shell": "GNOME Shell 51.0",
+    "gjs": "gjs 1.90.0",
+    "packages": [
+      "mutter-51.0-1.fc45.x86_64",
+      "gjs-1.90.0-1.fc45.x86_64"
+    ],
+    "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
+    "sessionExitCode": 0
+  },
+  "sourceSha256": {
+    "experiments/m2-integration/run.py": "e42983d1cd70d6aa77170a810164e9931c402fb4ea1bdee8d91375ef2f8976e8",
+    "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
+    "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "25e49efcc08b3846784875a33a5bf3782efcf49bd78dc236cff058605ef56429",
+    "experiments/m2-integration/extension/extension.js": "1fbd5362d3196664394f6b6e8a9f202671d4d497d7487b8596eb0d9e40486a8a",
+    "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
+  }
+}

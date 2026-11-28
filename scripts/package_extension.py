@@ -12,6 +12,13 @@ import zipfile
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
+SCHEMA_ID = 'org.gnome.shell.extensions.workspace-extender'
+SCHEMA_FILE = f'{SCHEMA_ID}.gschema.xml'
+# Compiled runtime modules below dist/, packaged with the same relative paths.
+RUNTIME_MODULES = ('extension.js', 'workspaceModel.js', 'gnome/workspaceBinding.js', 'gnome/keybindings.js')
+# gnome-extensions pack ships the schema source only; gnome-extensions install
+# compiles schemas/gschemas.compiled (verified on GNOME 51 in the test VM).
+PACKAGE_FILES = frozenset({'metadata.json', f'schemas/{SCHEMA_FILE}', *RUNTIME_MODULES})
 
 
 class PackageError(ValueError):
@@ -30,15 +37,23 @@ def validate_metadata(metadata):
         raise PackageError('Only the GNOME 51 test target is declared')
 
 
-def validate_archive(path, expected_metadata=None):
-    """Read only; never extract or execute an unvalidated archive."""
+def validate_archive(path, expected_metadata=None, expected_files=PACKAGE_FILES):
+    """Read only; never extract or execute an unvalidated archive.
+
+    Returns the metadata and a mapping of every JavaScript entry to its source.
+    """
     try:
         with zipfile.ZipFile(path) as archive:
             names = archive.namelist()
             if len(names) != len(set(names)):
                 raise PackageError('Duplicate archive entries')
-            if set(names) != {'metadata.json', 'extension.js'}:
-                raise PackageError('Archive must contain exactly metadata.json and extension.js')
+            files = {name for name in names if not name.endswith('/')}
+            directories = {name for name in names if name.endswith('/')}
+            if files != set(expected_files):
+                raise PackageError('Archive must contain exactly: ' + ', '.join(sorted(expected_files)))
+            allowed_directories = {f'{parent}/' for name in files for parent in _parents(name)}
+            if not directories <= allowed_directories:
+                raise PackageError('Unexpected directory entries')
             for info in archive.infolist():
                 if stat.S_ISLNK(info.external_attr >> 16):
                     raise PackageError('Symbolic links are not allowed')
@@ -48,28 +63,37 @@ def validate_archive(path, expected_metadata=None):
             validate_metadata(metadata)
             if expected_metadata is not None and metadata != expected_metadata:
                 raise PackageError('Archive metadata differs from source metadata')
-            javascript = archive.read('extension.js').decode('utf-8')
-            if not javascript.strip():
-                raise PackageError('Empty extension entry point')
-            return metadata, javascript
+            sources = {name: archive.read(name).decode('utf-8') for name in sorted(files) if name.endswith('.js')}
+            for name, source in sources.items():
+                if not source.strip():
+                    raise PackageError(f'Empty JavaScript module: {name}')
+            return metadata, sources
     except (OSError, zipfile.BadZipFile, zlib.error, UnicodeError,
             json.JSONDecodeError, RuntimeError) as error:
         raise PackageError(f'Cannot validate archive: {error}') from error
 
 
-def check_package(path):
+def _parents(name):
+    parts = name.split('/')[:-1]
+    return ['/'.join(parts[:index]) for index in range(1, len(parts) + 1)]
+
+
+def check_package(path, expected_files=PACKAGE_FILES):
     expected = json.loads((ROOT / 'metadata.json').read_text())
-    metadata, javascript = validate_archive(path, expected)
+    metadata, sources = validate_archive(path, expected, expected_files)
     # Parse in the actual JS runtime without executing imports or extension code.
     with tempfile.TemporaryDirectory(prefix='workspace-package-check-') as name:
-        source = Path(name) / 'extension.js'
-        source.write_text(javascript)
+        paths = []
+        for index, source in enumerate(sources.values()):
+            target = Path(name) / f'module-{index}.js'
+            target.write_text(source)
+            paths.append(str(target))
         subprocess.run([
             'gjs', '-c',
-            'const [ok,bytes]=imports.gi.GLib.file_get_contents(ARGV[0]); '
-            'if(!ok)throw new Error("Cannot read entry point"); '
-            'Reflect.parse(new TextDecoder().decode(bytes), {target:"module"});',
-            str(source),
+            'for (const path of ARGV) { const [ok,bytes]=imports.gi.GLib.file_get_contents(path); '
+            'if(!ok)throw new Error("Cannot read module"); '
+            'Reflect.parse(new TextDecoder().decode(bytes), {target:"module"}); }',
+            *paths,
         ], check=True)
     return metadata
 
@@ -80,9 +104,18 @@ def package():
     with tempfile.TemporaryDirectory(prefix='workspace-package-') as name:
         staging = Path(name) / 'extension'
         staging.mkdir()
-        shutil.copy2(ROOT / 'dist' / 'extension.js', staging / 'extension.js')
+        for module in RUNTIME_MODULES:
+            target = staging / module
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / 'dist' / module, target)
         shutil.copy2(ROOT / 'metadata.json', staging / 'metadata.json')
-        subprocess.run(['gnome-extensions', 'pack', str(staging), '--out-dir', name], check=True)
+        subprocess.run(['glib-compile-schemas', '--strict', '--dry-run', str(ROOT / 'schemas')], check=True)
+        # gnome-extensions packs only extension.js by default; other modules and
+        # subdirectories must be passed as extra sources (top-level names).
+        extra = sorted({module.split('/')[0] for module in RUNTIME_MODULES if module != 'extension.js'})
+        subprocess.run(['gnome-extensions', 'pack', str(staging), '--out-dir', name,
+                        f'--schema={ROOT / "schemas" / SCHEMA_FILE}',
+                        *[f'--extra-source={staging / directory}' for directory in extra]], check=True)
         archive = Path(name) / f"{metadata['uuid']}.shell-extension.zip"
         check_package(archive)
         destination = ROOT / 'build' / archive.name

@@ -1,0 +1,23 @@
+# M2 – Integrationstest der gebauten Extension
+
+Startet im Test-VM-Gast eine isolierte GNOME-Shell-51-Sitzung mit dem gebauten Paket `build/workspace-extender@local.invalid.shell-extension.zip` und einem Probe-Helper. Ergebnisse und Grenzen: [M2-GNOME-Anbindung](../../docs/m2-gnome-binding.md#integrationstest).
+
+## Ablauf
+
+Der Runner ist von der [Keybindings-Probe](../m2-keybindings/README.md) abgeleitet: M0-Isolation, Fenster-Client der [Native-Dynamics-Probe](../m2-native-dynamics/README.md), unterdrückter Willkommensdialog.
+
+Das Paket wird wie bei `gnome-extensions install` entpackt und sein Schema kompiliert. Die Extension aktiviert GNOME selbst beim Start. Der Probe-Helper wartet auf den Zustand ACTIVE, drückt die Kürzel als Linux-evdev-Codes über ein virtuelles Clutter-Keyboard und vergleicht nach jedem Schritt die native Anordnung mit dem erwarteten Wert. Er deaktiviert und reaktiviert die Extension und ändert `edge-mode` live. Der Lauf scheitert auch, wenn das Sitzungsprotokoll Meldungen der Extension enthält. Der Probe-Helper entfernt keine Workspaces und schließt keine Fenster.
+
+## Ausführen
+
+Nur im dedizierten Test-VM-Gast:
+
+```bash
+npm run package
+ssh -i ~/.ssh/id_ed25519 -p 2222 tester@127.0.0.1 'mkdir -p m2-probe/experiments m2-probe/build'
+scp -P 2222 -i ~/.ssh/id_ed25519 -r experiments/m0 experiments/m2-native-dynamics experiments/m2-integration tester@127.0.0.1:m2-probe/experiments/
+scp -P 2222 -i ~/.ssh/id_ed25519 build/workspace-extender@local.invalid.shell-extension.zip tester@127.0.0.1:m2-probe/build/
+ssh -i ~/.ssh/id_ed25519 -p 2222 tester@127.0.0.1 'cd m2-probe && python3 experiments/m2-integration/run.py --output result.json'
+```
+
+Lokale Launcher-Tests ohne Shell: `npm run test:m2-integration`.

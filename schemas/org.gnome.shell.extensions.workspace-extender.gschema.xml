@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <enum id="org.gnome.shell.extensions.workspace-extender.HorizontalMode">
+    <value nick="lastPosition" value="0"/>
+    <value nick="sameRowClamped" value="1"/>
+    <value nick="sameRowStrict" value="2"/>
+  </enum>
+  <enum id="org.gnome.shell.extensions.workspace-extender.EdgeMode">
+    <value nick="stop" value="0"/>
+    <value nick="cycle" value="1"/>
+  </enum>
+  <schema id="org.gnome.shell.extensions.workspace-extender" path="/org/gnome/shell/extensions/workspace-extender/">
+    <key name="horizontal-mode" enum="org.gnome.shell.extensions.workspace-extender.HorizontalMode">
+      <default>'lastPosition'</default>
+      <summary>Target row when switching columns</summary>
+      <description>lastPosition: last visited workspace of the target column; sameRowClamped: same row, limited to the column height; sameRowStrict: same row only if it exists.</description>
+    </key>
+    <key name="edge-mode" enum="org.gnome.shell.extensions.workspace-extender.EdgeMode">
+      <default>'stop'</default>
+      <summary>Behaviour at the outer edges</summary>
+      <description>stop: stay at the edge; cycle: continue at the opposite edge.</description>
+    </key>
+  </schema>
+</schemalist>

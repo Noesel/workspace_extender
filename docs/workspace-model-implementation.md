@@ -1,6 +1,6 @@
 # Workspace-Modell (M2.1)
 
-Stand: 2026-11-28. [`WorkspaceModel`](../src/workspaceModel.ts) ist das GNOME-unabhängige Modell nach der [Modellspezifikation](m2-model.md) und den Entscheidungen [0002](decisions/0002-m2-native-dynamic-workspaces.md) und [0003](decisions/0003-m2-input-configuration-model.md). Es ist **noch nicht an GNOME angebunden** (M2.2). M2.1 ist weitgehend umgesetzt; offene Punkte stehen unten.
+Stand: 2026-11-28. [`WorkspaceModel`](../src/workspaceModel.ts) ist das GNOME-unabhängige Modell nach der [Modellspezifikation](m2-model.md) und den Entscheidungen [0002](decisions/0002-m2-native-dynamic-workspaces.md) und [0003](decisions/0003-m2-input-configuration-model.md). Die GNOME-Anbindung beschreibt [M2-GNOME-Anbindung](m2-gnome-binding.md). M2.1 ist weitgehend umgesetzt; offene Punkte stehen unten.
 
 ## Zustand und Besitz
 
@@ -66,4 +66,4 @@ Diese Prüfungen belegen keine Ausführung unter GJS und keine GNOME-Kompatibili
 
 ## Integrationsgrenze
 
-Der [Extension-Einstieg](../src/extension.ts) importiert das Modell noch nicht, und die [Paketierung](../scripts/package_extension.py) liefert weiterhin nur `metadata.json` und `extension.js`. Nächster Schritt ist M2.2: native Anbindung, Kürzelübernahme und GSettings-Schema.
+Die GNOME-Anbindung in `src/gnome/` nutzt das Modell; Aufbau, Abgleichsregeln und Integrationstest stehen in [M2-GNOME-Anbindung](m2-gnome-binding.md).

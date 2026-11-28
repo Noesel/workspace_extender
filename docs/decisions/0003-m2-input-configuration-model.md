@@ -45,7 +45,7 @@ Ein eigenes Kürzel „Fenster in neue Spalte rechts“ erzeugt direkt rechts ne
 
 ### Konfiguration: GSettings-Schema
 
-Einstellungen (Horizontalmodus, Randmodus, reservierte Spalten, das eigene Kürzel) liegen in einem GSettings-Schema der Extension. Damit sind sie per `gsettings` ohne grafische Oberfläche setz- und testbar, und eine spätere Einstellungsseite kann direkt daran anschließen. Die Paketierung (`scripts/package_extension.py` und ihre Tests) muss dafür um die Schema-Datei erweitert werden. Ob das kompilierte Schema für GNOME 51 mitgeliefert werden muss, ist vorher zu prüfen.
+Einstellungen (Horizontalmodus, Randmodus, reservierte Spalten, das eigene Kürzel) liegen in einem GSettings-Schema der Extension. Damit sind sie per `gsettings` ohne grafische Oberfläche setz- und testbar, und eine spätere Einstellungsseite kann direkt daran anschließen. Die Paketierung (`scripts/package_extension.py` und ihre Tests) liefert die Schema-Quelle mit. Im Test-VM-Gast geprüft: `gnome-extensions pack` packt kein kompiliertes Schema, `gnome-extensions install` erzeugt `schemas/gschemas.compiled`, und ohne diese Datei schlägt `getSettings()` in GNOME 51 fehl.
 
 Spalten haben Laufzeit-IDs. Wie eine Reservierung eine Spalte über ihre Lebensdauer hinaus identifiziert, ist mit der Schema-Definition festzulegen.
 

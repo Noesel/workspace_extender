@@ -6,7 +6,7 @@ Geplant ist eine GNOME-Extension für horizontale Arbeitsbereiche mit unabhängi
 
 M0 ist abgeschlossen. Der [isolierte PoC](experiments/m0/README.md) hat native Workspace-Operationen auf einer echten GNOME-51.1-Headless-Wayland-Sitzung nachgewiesen. Die [M1-Development-Baseline](docs/decisions/0001-m1-development-baseline.md) verwendet nach ausdrücklicher Entscheidung TypeScript mit strengem Type-Checking und erzeugt JavaScript-ES-Module für GJS.
 
-Die minimale Extension besitzt noch keine Workspace-Funktionen, Einstellungen, Gesten oder UI-Elemente. Sie belegt keine eigenen Signale oder laufenden Arbeiten. Lokales Type-Checking, Tests, Build und Paketprüfung sind eingerichtet. GNOME 51 unter Wayland ist das initiale Testziel; lokale Prüfungen und die separate VM-Acceptance (Fedora 45, GNOME Shell 51.0, Wayland) sind für den M1-Stand nachgewiesen ([M1-Acceptance](docs/m1-acceptance.md)). Eine produktive Kompatibilitätsfreigabe folgt daraus nicht.
+Auf dem Feature-Branch `2-feature/m2-workspace-model` gibt es einen ersten ausprobierbaren M2-Stand: Spalten mit unabhängig langen Workspace-Stapeln, bedient über GNOMEs eigene Workspace-Kürzel, im Test-VM-Gast integrationsgetestet ([GNOME-Anbindung](docs/m2-gnome-binding.md)). Er ist noch nicht auf `development`. Lokales Type-Checking, Tests, Build und Paketprüfung sind eingerichtet. GNOME 51 unter Wayland ist das initiale Testziel; lokale Prüfungen und die separate VM-Acceptance (Fedora 45, GNOME Shell 51.0, Wayland) sind für den M1-Stand nachgewiesen ([M1-Acceptance](docs/m1-acceptance.md)). Eine produktive Kompatibilitätsfreigabe folgt daraus nicht.
 
 ## Lokal entwickeln und prüfen
 
@@ -17,7 +17,7 @@ npm ci --ignore-scripts
 npm run check
 ```
 
-`check` führt strenges Type-Checking, 15 Pakettests, die sieben vorhandenen M0-Launcher-Tests, den Build und die Paketprüfung aus. Dafür wird keine laufende GNOME-Sitzung benötigt. Es werden keine Workspaces oder Desktop-Einstellungen verändert und keine Extension installiert.
+`check` führt strenges Type-Checking, die Paket- und Launcher-Tests, die Modelltests, den Build und die Paketprüfung aus. Dafür wird keine laufende GNOME-Sitzung benötigt. Es werden keine Workspaces oder Desktop-Einstellungen verändert und keine Extension installiert.
 
 Weitere Befehle:
 
@@ -27,10 +27,11 @@ Weitere Befehle:
 | `npm run build` | Quellen aus `src/` nach `dist/` übersetzen |
 | `npm test` | Paket- und Fehlerpfadtests ohne Shell ausführen |
 | `npm run test:m0` | vorhandene Isolations-/Launcher-Tests des M0-PoC ausführen |
+| `npm run test:model` | GNOME-unabhängige Modelltests ausführen |
 | `npm run package` | frisch bauen und das GNOME-ZIP erzeugen sowie prüfen |
 | `npm run check:package` | vorhandenes ZIP einschließlich GJS-Syntax erneut prüfen |
 
-Das erzeugte Artefakt heißt `build/workspace-extender@local.invalid.shell-extension.zip`. Es enthält ausschließlich `metadata.json` und den kompilierten Einstieg `extension.js`. `workspace-extender@local.invalid` ist eine technische Entwicklungskennung; öffentliche Identität und Projektlizenz bleiben offen. Das npm-Projekt ist entsprechend als privat und `UNLICENSED` markiert.
+Das erzeugte Artefakt heißt `build/workspace-extender@local.invalid.shell-extension.zip`. Es enthält `metadata.json`, die kompilierten Module und die GSettings-Schema-Quelle; `gnome-extensions install` kompiliert das Schema. `workspace-extender@local.invalid` ist eine technische Entwicklungskennung; öffentliche Identität und Projektlizenz bleiben offen. Das npm-Projekt ist entsprechend als privat und `UNLICENSED` markiert.
 
 Die [Test- und Installationsanleitung](docs/testing.md) beschreibt das erprobte Deployment ausschließlich in der separaten Test-VM. Den M0-PoC nicht manuell im aktiven Desktop installieren.
 
