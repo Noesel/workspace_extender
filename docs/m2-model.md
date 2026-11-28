@@ -223,12 +223,12 @@ Keine Option dieser Tabelle ist durch ihre Erwähnung angenommen. Vor der jeweil
 | --- | --- | --- |
 | E1 | Neue Spalte „rechts“ bei vorhandenem Nachbarn | Entschieden ([Entscheidung 0003](decisions/0003-m2-input-configuration-model.md)): direkt rechts der Quellspalte einfügen, Nachbarn rücken weiter. |
 | E1 | Allgemeines Einfügen/Erzeugen und Aktivierung | Position relativ zum aktiven Ziel oder explizit gewählter Position; beim Erzeugen aktivieren oder erst durch separaten Befehl. Primitive bekommen deshalb zunächst eine explizite Position und keine implizite Aktivierung. Besonders leeres neues oberes Ziel muss bis zur Nutzbarkeit geschützt sein. |
-| E1/E2 | Reservierung der allerersten übernommenen Spalte | Dynamisch übernehmen oder unmittelbar reservieren. Aktive Fläche/Mindeststruktur bleiben bei beiden sicher; späterer Leerstand kann verschieden behandelt werden. Kein Default dafür vereinbart. |
+| E1/E2 | Reservierung der allerersten übernommenen Spalte | Entfällt ([Entscheidung 0005](decisions/0005-m2-no-reserved-stacks-e6.md)). |
 | E3 | Zeitpunkt vollständig leerer dynamischer Spaltenbereinigung | Gelöst durch [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md): GNOME entfernt nach dem Verlassen. |
 | E4 | Merker wurde entfernt | Entschieden: Basis wählen, wie bei einer nie besuchten Spalte ([Entscheidung 0004](decisions/0004-m2-stacks-with-gravity.md)). |
 | E4 | Strikter Zeilenmodus trifft zu kurze Nachbarspalte | Entschieden: Wechsel unterlassen, keine Spalten überspringen. |
 | E5 | Welche Fenster belegen eine Fläche? | Gelöst durch [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md) (GNOMEs Regel). Offen nur Nebenmonitore. |
-| E6 | Extern erzeugte Workspaces zuordnen | Einer bestimmten bestehenden Spalte nach klarer Positionsregel zuordnen; oder eigene Spalte erzeugen. Ohne vereinbarte Regel Konflikt melden, keine automatische Erstübernahme wiederholen. |
+| E6 | Extern erzeugte Workspaces zuordnen | Entschieden ([Entscheidung 0005](decisions/0005-m2-no-reserved-stacks-e6.md)): Stapel des nativen Vorgängers, direkt darüber; neuer leerer Workspace am Ende ist der Neue-Spalte-Platz. |
 | E6 | Externe native Umsortierung / unauflösbare Zuordnung | Logische Spalten bei überlebenden IDs beibehalten und native Ordnung gesondert behandeln; oder nach ausdrücklich vereinbarter Übernahmeregel neu ordnen. Bei nicht rekonstruierbarem Bestand: gemeinsame Spalte übernehmen oder sichere Restzuordnung mit sichtbarem Konflikt erhalten. Kein Fenster dafür verschieben/schließen. |
 | E7 | Zuordnung bei kurzer Deaktivierung | Entschieden: sitzungsgebunden im Speicher des Extension-Moduls; Wiederherstellung über `WorkspaceModel.restore()` und anschließenden Abgleich ([GNOME-Anbindung](m2-gnome-binding.md#sitzungsgedächtnis)). |
 

@@ -247,7 +247,7 @@ export class WorkspaceBinding {
     }
 
     // A workspace the binding did not create: GNOME's new trailing workspace becomes the
-    // slot; any other joins the column of its native predecessor (provisional E6 rule).
+    // slot; any other joins the column of its native predecessor (E6, decision 0005).
     #adoptExternal(workspace: Meta.Workspace, index: number, natives: Meta.Workspace[]): void {
         this.#register(workspace);
         const id = this.#id(workspace);

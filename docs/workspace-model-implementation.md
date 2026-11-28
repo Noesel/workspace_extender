@@ -61,8 +61,8 @@ Diese Prüfungen belegen keine Ausführung unter GJS und keine GNOME-Kompatibili
 
 ## Offen
 
-- Schutz programmgebundener Spalten (M4-Vorbereitung) als eigener Prüffall; das Modell kennt bisher nur Reservierung.
-- Abgleich extern erzeugter oder umsortierter Workspaces (E6). Es gibt noch keine Operation „bestätigte Bestandsänderung übernehmen“.
+- Der Schutzwert `reserved` ist die Grundlage für programmgebundene Spalten (M4); Nutzerreservierungen sind für M2 gestrichen ([Entscheidung 0005](decisions/0005-m2-no-reserved-stacks-e6.md)), und die Anbindung setzt ihn immer auf `false`. Ein eigener Prüffall für programmgebundene Spalten folgt mit M4.
+- E6 ist entschieden und in der GNOME-Anbindung umgesetzt; eine eigene Modelloperation „bestätigte Bestandsänderung übernehmen“ gibt es nicht, die Anbindung nutzt `insertWorkspace`, `removeWorkspace` und `nativeOrder`.
 
 ## Integrationsgrenze
 

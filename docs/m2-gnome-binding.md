@@ -41,15 +41,15 @@ Wichtige Abgleichsregeln der Anbindung:
 - Ein Fenster auf dem Neue-Spalte-Platz macht ihn zur neuen Spalte. GNOME legt dann selbst einen neuen leeren End-Workspace an.
 - GNOME behält am Ende der Liste genau einen leeren Workspace. Ein leerer Platz oben auf der letzten Spalte ersetzt deshalb den Neue-Spalte-Platz, solange er aktiv ist. Danach wird er wieder zum Neue-Spalte-Platz.
 - Fenster „auf allen Workspaces“ werden nicht verschoben und zählen nicht als Belegung.
-- **Vorläufige E6-Regel:** Ein extern entstandener Workspace mitten in der Liste wird der Spalte seines nativen Vorgängers zugeordnet.
+- **E6** ([Entscheidung 0005](decisions/0005-m2-no-reserved-stacks-e6.md)): Ein extern entstandener Workspace mitten in der Liste kommt in den Stapel seines nativen Vorgängers.
 
 ## Sitzungsgedächtnis
 
 GNOME deaktiviert Extensions beim Sperren des Bildschirms und aktiviert sie danach wieder. Damit die Spalten dabei erhalten bleiben (M2.7, E7), speichert `disable()` den Zustand der Anbindung (`BindingState`) in einer Variablen des Extension-Moduls. Gespeichert werden Modell-Snapshot, Zuordnung der nativen Workspace-Objekte zu IDs und die ID-Zähler. Fenster, Titel und Programme werden nicht gespeichert, und nichts landet auf der Festplatte.
 
 `enable()` baut das Modell mit `WorkspaceModel.restore()` wieder auf. Danach gleicht es mit dem aktuellen Bestand ab:
-- Inzwischen entfernte Workspaces fallen weg; leer gewordene unreservierte Spalten ebenfalls.
-- Neue Workspaces werden nach der vorläufigen E6-Regel eingeordnet.
+- Inzwischen entfernte Workspaces fallen weg; leer gewordene Spalten ebenfalls, außer der letzten.
+- Neue Workspaces werden nach E6 eingeordnet.
 - Die native Reihenfolge wird wiederhergestellt.
 
 Ist der gespeicherte Zustand ungültig, wird er verworfen und alles neu als eine Spalte übernommen. Nach dem Abmelden oder einem Shell-Neustart gibt es kein Gedächtnis mehr; das ist keine Session-Wiederherstellung (M5).
@@ -97,7 +97,7 @@ Keine Fehlermeldungen der Extension im Sitzungsprotokoll, alle Fenster erhalten 
 ## Bekannte Lücken dieses Stands
 
 - M2.7 ist technisch nachgewiesen (Zyklen, Abgleich, Fehlstart, Sperrbildschirm). Doppelte Signalhandler sind nur funktional ausgeschlossen: Nach dem Deaktivieren handelt nichts mehr, und jede Anbindung verbindet sich genau einmal. Eine direkte Zählung bietet GJS nicht. Die Abnahme erfolgt mit der M2-Gesamtabnahme, weil E6 noch vorläufig ist.
-- Reservierte Spalten sind noch nicht einstellbar, weil ihre Identifikation im Schema offen ist. Die erste übernommene Spalte ist unreserviert; die letzte verbleibende Spalte bleibt immer erhalten.
+- Es gibt keine reservierten Stapel; für M2 gestrichen ([Entscheidung 0005](decisions/0005-m2-no-reserved-stacks-e6.md)), Wiedervorlage in M4.
 - Solange man auf dem leeren Platz oben auf der letzten Spalte steht, gibt es rechts keinen Neue-Spalte-Platz.
 - Die Übersicht, die Workspace-Punkte oben links und der Wechsel-Übergang sind linear beziehungsweise seitlich; Stapeldarstellung, vertikale Übergänge und eine 2D-Anzeige sind M3 (M3.3, M3.8, M3.9).
 - Nicht geprüft: mehrere Monitore, echte Hardware-Tastatur, Zusammenspiel mit anderen Extensions.
