@@ -98,6 +98,63 @@ export default class IntegrationProbe extends Extension {
         this._check(layout === expected, `${combo} -> ${expected}`, layout);
     }
 
+    // M2.7: a failed first enable() leaves nothing behind. GNOME keeps the extension
+    // in ERROR for the session; whether its own reload recovers it is recorded.
+    async _failureScenario() {
+        // GNOME's own handler is back: up does nothing natively (ours would stack).
+        await this._step('up', 'ABCD*|_');
+        await this._step('right', 'ABCD|_*');
+        await this._step('left', 'ABCD*|_');
+
+        Main.extensionManager.disableExtension(PRODUCT);
+        Main.extensionManager.enableExtension(PRODUCT);
+        await this._wait(1000);
+        this._report.stateAfterDisableEnable = this._productState();
+        const manager = Main.extensionManager;
+        this._report.reloadAvailable = typeof manager.reloadExtension === 'function';
+        if (this._report.reloadAvailable) {
+            try {
+                await manager.reloadExtension(manager.lookup(PRODUCT));
+            } catch (error) {
+                this._report.reloadError = String(error);
+            }
+            await this._wait(1000);
+        }
+        this._report.stateAfterReload = this._productState();
+        if (this._report.stateAfterReload === ExtensionState.ACTIVE) {
+            await this._step('up', 'ABCD|_*');
+            await this._step('down', 'ABCD*|_');
+        }
+        this._check(this._layout() === 'ABCD*|_', 'failed start changed no workspace', this._layout());
+    }
+
+    // M2.7: repeated cycles leave no stale handlers that would still act while disabled.
+    async _cycleScenario(windows) {
+        windows.get('B').activate(global.get_current_time());
+        await this._wait(300);
+        await this._step('moveRight', 'ACD|B*|_');
+        for (let cycle = 0; cycle < 3; cycle++) {
+            Main.extensionManager.disableExtension(PRODUCT);
+            await this._until(() => this._productState() === ExtensionState.INACTIVE, `cycle ${cycle} disabled`);
+            await this._reenable();
+        }
+        await this._step('left', 'ACD*|B|_');
+        await this._step('right', 'ACD|B*|_');
+        // While disabled, a native reorder must stay: a leaked handler would restore the column order.
+        Main.extensionManager.disableExtension(PRODUCT);
+        await this._until(() => this._productState() === ExtensionState.INACTIVE, 'disabled for stale-handler check');
+        global.workspace_manager.reorder_workspace(windows.get('B').get_workspace(), 0);
+        await this._wait(800);
+        const reordered = this._layout();
+        this._report.layoutAfterNativeReorderWhileDisabled = reordered;
+        this._check(reordered === 'B*|ACD|_', 'no stale handler acts while disabled', reordered);
+        // Re-enabling restores the session's stacks and their order.
+        await this._reenable();
+        const restored = this._layout();
+        this._check(restored === 'ACD|B*|_', 're-enable restores stack order', restored);
+        await this._step('left', 'ACD*|B|_');
+    }
+
     async _reenable() {
         Main.extensionManager.enableExtension(PRODUCT);
         await this._until(() => this._productState() === ExtensionState.ACTIVE, 'product re-enabled');
@@ -109,8 +166,11 @@ export default class IntegrationProbe extends Extension {
     }
 
     async _run(token) {
-        await this._until(() => this._productState() === ExtensionState.ACTIVE, 'product extension active');
-        this._check(true, 'product extension active');
+        const failureMode = GLib.getenv('WORKSPACE_EXTENDER_M2_MODE') === 'failure';
+        this._report.mode = failureMode ? 'failure' : 'normal';
+        const expectedState = failureMode ? ExtensionState.ERROR : ExtensionState.ACTIVE;
+        await this._until(() => this._productState() === expectedState, 'product extension started');
+        this._check(true, failureMode ? 'first enable failed (ERROR)' : 'product extension active');
         let windows;
         await this._until(() => {
             windows = new Map(global.get_window_actors().map(actor => actor.meta_window)
@@ -127,6 +187,10 @@ export default class IntegrationProbe extends Extension {
         const start = this._layout();
         this._report.start = start;
         this._check(start === 'ABCD*|_', 'start: one column plus GNOME end workspace', start);
+        if (failureMode) {
+            await this._failureScenario();
+            return;
+        }
 
         // Navigation into the new-column slot creates nothing; back again.
         await this._step('right', 'ABCD|_*');
@@ -189,6 +253,8 @@ export default class IntegrationProbe extends Extension {
         await this._step('left', 'ABCD|_*');
         settings.reset('edge-mode');
         await this._wait(300);
+        await this._step('left', 'ABCD*|_');
+        await this._cycleScenario(windows);
 
         this._check([...windows.values()].every(window => global.get_window_actors().some(a => a.meta_window === window)),
             'all probe windows still exist');

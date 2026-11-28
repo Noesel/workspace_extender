@@ -27,6 +27,14 @@ WINDOW_CLIENT = HERE.parent / 'm2-native-dynamics' / 'window.js'
 UUID = 'm2-integration-probe@workspace-extender.invalid'
 PRODUCT = 'workspace-extender@local.invalid'
 PRODUCT_ZIP = HERE.parents[1] / 'build' / f'{PRODUCT}.shell-extension.zip'
+MODE_VARIABLE = 'WORKSPACE_EXTENDER_M2_MODE'
+FAILURE_MARKER = 'M2_INIT_PROBE'
+# Disposable instrumentation of the unpacked test copy only (as in the M1 failure test):
+# the first enable() fails after the shortcuts were taken over; later ones succeed.
+FAILURE_ANCHOR = 'keybindings.enable((direction, window, time) => binding.navigate(direction, window, time));'
+FAILURE_INJECTION = (FAILURE_ANCHOR + "\n            if (!globalThis.__workspaceExtenderM2FailedOnce) {"
+                     "\n                globalThis.__workspaceExtenderM2FailedOnce = true;"
+                     f"\n                throw new Error('{FAILURE_MARKER}');\n            }}")
 DISPLAY = 'wayland-m2i'
 SESSION_TIMEOUT = 90
 GROUP_TIMEOUT = 110
@@ -75,7 +83,8 @@ def run_session(root):
                 if shell.poll() is not None:
                     raise RuntimeError(f'Headless shell exited with {shell.returncode}')
                 log_text = log_file.read_text(errors='replace')
-                if f'Extension {UUID}:' in log_text or f'Extension {PRODUCT}:' in log_text:
+                failure_mode = os.environ.get(MODE_VARIABLE) == 'failure'
+                if f'Extension {UUID}:' in log_text or (not failure_mode and f'Extension {PRODUCT}:' in log_text):
                     raise RuntimeError('Probe extension failed to load; see session diagnostics')
                 if client is None and (runtime / DISPLAY).exists():
                     env = os.environ.copy()
@@ -90,7 +99,16 @@ def run_session(root):
                     # Product diagnostics are collected, never ignored.
                     report['productLog'] = [line for line in log_file.read_text(errors='replace').splitlines()
                                             if 'Workspace Extender' in line or PRODUCT in line]
-                    report['passed'] = bool(report.get('passed') and not report['productLog'])
+                    if failure_mode:
+                        # Only the injected failure may appear; the extension's own error messages may not.
+                        report['expectedFailureLogged'] = any(
+                            f'Extension {PRODUCT}: Error: {FAILURE_MARKER}' in line for line in report['productLog'])
+                        report['unexpectedProductLog'] = [line for line in report['productLog']
+                                                          if 'Workspace Extender' in line]
+                        report['passed'] = bool(report.get('passed') and report['expectedFailureLogged']
+                                                and not report['unexpectedProductLog'])
+                    else:
+                        report['passed'] = bool(report.get('passed') and not report['productLog'])
                     report['passed'] = bool(report.get('passed') and report['clientAliveAtCompletion'])
                     print(json.dumps(report), flush=True)
                     return 0 if report['passed'] else 1
@@ -109,7 +127,7 @@ def run_session(root):
             m0.stop(shell)
 
 
-def run_probe(output):
+def run_probe(output, fail_first_enable=False):
     for tool in ('gnome-shell', 'gjs', 'gsettings', 'dbus-run-session', 'rpm'):
         if not shutil.which(tool):
             raise RuntimeError(f'Missing prerequisite: {tool}')
@@ -119,6 +137,7 @@ def run_probe(output):
     with tempfile.TemporaryDirectory(prefix='workspace-m2-integration-') as name:
         root = Path(name)
         env = m0.isolated_environment(root)
+        env[MODE_VARIABLE] = 'failure' if fail_first_enable else 'normal'
         target = root / 'data' / 'gnome-shell' / 'extensions' / UUID
         target.parent.mkdir(parents=True)
         shutil.copytree(HERE / 'extension', target)
@@ -130,6 +149,14 @@ def run_probe(output):
             archive.extractall(target.parent / PRODUCT)
         subprocess.run(['glib-compile-schemas', '--strict', str(target.parent / PRODUCT / 'schemas')],
                        check=True, timeout=10)
+        instrumented = None
+        if fail_first_enable:
+            entry = target.parent / PRODUCT / 'extension.js'
+            source = entry.read_text()
+            if source.count(FAILURE_ANCHOR) != 1:
+                raise RuntimeError('Failure injection anchor not found exactly once')
+            entry.write_text(source.replace(FAILURE_ANCHOR, FAILURE_INJECTION))
+            instrumented = hashlib.sha256(entry.read_bytes()).hexdigest()
         config = root / 'bus.conf'
         config.write_text(f'''<busconfig>
   <type>session</type>
@@ -175,6 +202,8 @@ def run_probe(output):
             'isolation': 'private D-Bus without service activation; temporary XDG directories; '
                          'keyfile settings; headless Wayland; software rendering requested',
             'sessionExitCode': process.returncode,
+            'mode': env[MODE_VARIABLE],
+            'instrumentedEntrySha256': instrumented,
         }
         report['sourceSha256'] = {
             str(path.relative_to(HERE.parents[1])): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -192,10 +221,12 @@ def run_probe(output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='write the observed result as JSON')
+    parser.add_argument('--fail-first-enable', action='store_true',
+                        help='make the first enable() of an unpacked test copy fail after taking over shortcuts')
     parser.add_argument('--session', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     try:
-        return run_session(args.session) if args.session else run_probe(args.output)
+        return run_session(args.session) if args.session else run_probe(args.output, args.fail_first_enable)
     except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
         print(f'M2 integration probe failed: {error}', file=sys.stderr)
         return 1

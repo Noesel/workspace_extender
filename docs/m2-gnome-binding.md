@@ -63,7 +63,7 @@ Ist der gespeicherte Zustand ungültig, wird er verworfen und alles neu als eine
 
 [experiments/m2-integration](../experiments/m2-integration/README.md) startet im Test-VM-Gast eine isolierte GNOME-Shell-51-Sitzung mit dem gebauten Paket und einem Probe-Helper. Der Helper drückt die Kürzel über eine virtuelle Tastatur und prüft nach jedem Schritt die native Anordnung.
 
-Ergebnis vom 2026-11-28 ([m2-integration-results.json](m2-integration-results.json), `passed: true`, getestetes ZIP SHA-256 `a23a35d874e7c7fcd21db07f654cb51e0ba2ea21122d93c56c4105798fee940f`, Quellhashes im Bericht). Die Spalte „Anordnung“ nutzt diese Schreibweise: `|` trennt Workspaces, `*` markiert den aktiven, `_` steht für leer.
+Ergebnis vom 2026-11-28 ([m2-integration-results.json](m2-integration-results.json), `passed: true`, getestetes ZIP SHA-256 `ec67ee248817af219cdab63c800583c463650d76492f314a95ca92e2e4b656db`, Quellhashes im Bericht). Die Spalte „Anordnung“ nutzt diese Schreibweise: `|` trennt Workspaces, `*` markiert den aktiven, `_` steht für leer.
 
 | Schritt | Anordnung danach |
 | --- | --- |
@@ -78,12 +78,22 @@ Ergebnis vom 2026-11-28 ([m2-integration-results.json](m2-integration-results.js
 | Deaktivieren, B mit GNOMEs eigenem Kürzel nach links | `ABCD*\|_` (Stapel 2 leer, GNOME entfernt ihn) |
 | Wiederaktivieren: rechts, links, hoch, runter | `ABCD\|_*`, `ABCD*\|_`, `ABCD\|_*`, `ABCD*\|_` (Änderung abgeglichen) |
 | `edge-mode=cycle` live, links | `ABCD\|_*` |
+| zurück, B nach rechts, dann 3 weitere Zyklen aus Deaktivieren und Aktivieren, links, rechts | `ACD\|B*\|_`, `ACD*\|B\|_`, `ACD\|B*\|_` |
+| deaktiviert: Stapel 2 nativ nach vorn sortieren | bleibt `B*\|ACD\|_`, also handelt keine zurückgebliebene Verbindung |
+| Wiederaktivieren | Stapel-Reihenfolge wiederhergestellt: `ACD\|B*\|_` |
 
-Keine Fehlermeldungen der Extension im Sitzungsprotokoll, alle Fenster erhalten. Grenzen: headless, virtuelle Tastatur, ein Monitor, keine Animationen, keine anderen Extensions.
+Keine Fehlermeldungen der Extension im Sitzungsprotokoll, alle Fenster erhalten (28 Schritte).
+
+**Fehlstart** ([m2-integration-failure-results.json](m2-integration-failure-results.json), `passed: true`, `run.py --fail-first-enable`). Eine wegwerfbare Testkopie des entpackten Pakets wirft beim ersten `enable()` nach der Kürzelübernahme `M2_INIT_PROBE`; das Produktpaket selbst bleibt unverändert. Die instrumentierte `extension.js` ist im Bericht gehasht.
+- GNOME meldet den Fehler und setzt den Zustand ERROR.
+- Die Extension räumt selbst auf: GNOMEs eigene Kürzel funktionieren wieder (hoch tut nativ nichts, links/rechts schaltet linear), kein Workspace wurde verändert, und es gibt keine weiteren Meldungen der Extension.
+- Deaktivieren und erneutes Aktivieren lassen den Zustand in GNOME 51 auf ERROR; GNOME startet eine fehlgeschlagene Extension in derselben Sitzung nicht erneut.
+- GNOMEs eigenes Neuladen (`Main.extensionManager.reloadExtension`, intern) führt zu ACTIVE, danach funktioniert die Navigation.
+- Nach einer neuen Anmeldung startet GNOME die Extension ohnehin frisch. Grenzen: headless, virtuelle Tastatur, ein Monitor, keine Animationen, keine anderen Extensions.
 
 ## Bekannte Lücken dieses Stands
 
-- M2.7 ist noch nicht vollständig abgenommen: Eine fehlgeschlagene Initialisierung mit anschließender erfolgreicher Aktivierung und der Nachweis, dass keine Signalhandler doppelt verbunden sind, stehen aus.
+- M2.7 ist technisch nachgewiesen (Zyklen, Abgleich, Fehlstart, Sperrbildschirm). Doppelte Signalhandler sind nur funktional ausgeschlossen: Nach dem Deaktivieren handelt nichts mehr, und jede Anbindung verbindet sich genau einmal. Eine direkte Zählung bietet GJS nicht. Die Abnahme erfolgt mit der M2-Gesamtabnahme, weil E6 noch vorläufig ist.
 - Das Kürzel „Fenster in neue Spalte direkt rechts“ (E1) fehlt; seine Standardbelegung ist offen.
 - Reservierte Spalten sind noch nicht einstellbar, weil ihre Identifikation im Schema offen ist. Die erste übernommene Spalte ist unreserviert; die letzte verbleibende Spalte bleibt immer erhalten.
 - Solange man auf dem leeren Platz oben auf der letzten Spalte steht, gibt es rechts keinen Neue-Spalte-Platz.

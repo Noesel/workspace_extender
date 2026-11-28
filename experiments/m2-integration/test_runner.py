@@ -54,5 +54,12 @@ class LauncherTests(unittest.TestCase):
                             run.run_probe(None)
                         session.assert_not_called()
 
+    def test_failure_injection_targets_the_built_entry_exactly_once(self):
+        entry = run.HERE.parents[1] / 'dist' / 'extension.js'
+        if not entry.is_file():
+            self.skipTest('build output missing')
+        self.assertEqual(entry.read_text().count(run.FAILURE_ANCHOR), 1)
+        self.assertIn(run.FAILURE_MARKER, run.FAILURE_INJECTION)
+
 if __name__ == '__main__':
     unittest.main()

@@ -115,6 +115,31 @@
       "combo": "left",
       "expected": "ABCD|_*",
       "layout": "ABCD|_*"
+    },
+    {
+      "combo": "left",
+      "expected": "ABCD*|_",
+      "layout": "ABCD*|_"
+    },
+    {
+      "combo": "moveRight",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
+    },
+    {
+      "combo": "right",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
     }
   ],
   "checks": [
@@ -248,17 +273,54 @@
       "detail": "ABCD|_*"
     },
     {
+      "name": "left -> ABCD*|_",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "moveRight -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "left -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "right -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "no stale handler acts while disabled",
+      "passed": true,
+      "detail": "B*|ACD|_"
+    },
+    {
+      "name": "re-enable restores stack order",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "left -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
       "name": "all probe windows still exist",
       "passed": true
     }
   ],
+  "mode": "normal",
   "start": "ABCD*|_",
+  "layoutAfterNativeReorderWhileDisabled": "B*|ACD|_",
   "passed": true,
   "productState": 1,
   "clientAliveAtCompletion": true,
   "productLog": [],
   "runtime": {
-    "completedUtc": "2026-11-28T23:01:41.251422+00:00",
+    "completedUtc": "2026-11-28T23:07:20.726841+00:00",
     "shell": "GNOME Shell 51.0",
     "gjs": "gjs 1.90.0",
     "packages": [
@@ -266,14 +328,16 @@
       "gjs-1.90.0-1.fc45.x86_64"
     ],
     "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
-    "sessionExitCode": 0
+    "sessionExitCode": 0,
+    "mode": "normal",
+    "instrumentedEntrySha256": null
   },
   "sourceSha256": {
-    "experiments/m2-integration/run.py": "e42983d1cd70d6aa77170a810164e9931c402fb4ea1bdee8d91375ef2f8976e8",
+    "experiments/m2-integration/run.py": "a4ef67484135092646437b9d5d09ffbe8aad85314c9306e06f865bd89dd3e4b6",
     "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
     "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
-    "build/workspace-extender@local.invalid.shell-extension.zip": "a23a35d874e7c7fcd21db07f654cb51e0ba2ea21122d93c56c4105798fee940f",
-    "experiments/m2-integration/extension/extension.js": "40791b39200b4a2f9ebd10c1a917a814696171af45ad0b0524fa29eea91f4e44",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "ec67ee248817af219cdab63c800583c463650d76492f314a95ca92e2e4b656db",
+    "experiments/m2-integration/extension/extension.js": "dbca01ea2e681a8166f2df5da4fa02f99fba1a332c366d4525fe6e56bed328f1",
     "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
   }
 }

@@ -6,7 +6,7 @@ Startet im Test-VM-Gast eine isolierte GNOME-Shell-51-Sitzung mit dem gebauten P
 
 Der Runner ist von der [Keybindings-Probe](../m2-keybindings/README.md) abgeleitet: M0-Isolation, Fenster-Client der [Native-Dynamics-Probe](../m2-native-dynamics/README.md), unterdrückter Willkommensdialog.
 
-Das Paket wird wie bei `gnome-extensions install` entpackt und sein Schema kompiliert. Die Extension aktiviert GNOME selbst beim Start. Der Probe-Helper wartet auf den Zustand ACTIVE, drückt die Kürzel als Linux-evdev-Codes über ein virtuelles Clutter-Keyboard und vergleicht nach jedem Schritt die native Anordnung mit dem erwarteten Wert. Er deaktiviert und reaktiviert die Extension und ändert `edge-mode` live. Der Lauf scheitert auch, wenn das Sitzungsprotokoll Meldungen der Extension enthält. Der Probe-Helper entfernt keine Workspaces und schließt keine Fenster.
+Das Paket wird wie bei `gnome-extensions install` entpackt und sein Schema kompiliert. Die Extension aktiviert GNOME selbst beim Start. Der Probe-Helper wartet auf den Zustand ACTIVE, drückt die Kürzel als Linux-evdev-Codes über ein virtuelles Clutter-Keyboard und vergleicht nach jedem Schritt die native Anordnung mit dem erwarteten Wert. Er deaktiviert und reaktiviert die Extension mehrfach, prüft im deaktivierten Zustand, dass keine zurückgebliebene Verbindung mehr handelt, und ändert `edge-mode` live. Der Lauf scheitert auch, wenn das Sitzungsprotokoll Meldungen der Extension enthält. Der Probe-Helper entfernt keine Workspaces und schließt keine Fenster.
 
 ## Ausführen
 
@@ -19,5 +19,7 @@ scp -P 2222 -i ~/.ssh/id_ed25519 -r experiments/m0 experiments/m2-native-dynamic
 scp -P 2222 -i ~/.ssh/id_ed25519 build/workspace-extender@local.invalid.shell-extension.zip tester@127.0.0.1:m2-probe/build/
 ssh -i ~/.ssh/id_ed25519 -p 2222 tester@127.0.0.1 'cd m2-probe && python3 experiments/m2-integration/run.py --output result.json'
 ```
+
+Fehlstart-Variante (M2.7): `python3 experiments/m2-integration/run.py --fail-first-enable --output failure.json`. Sie instrumentiert ausschließlich die entpackte Testkopie, sodass das erste `enable()` nach der Kürzelübernahme `M2_INIT_PROBE` wirft. Erwartet werden ERROR, vollständiges Aufräumen und keine weiteren Meldungen der Extension. Ob GNOMEs Neuladen die Extension zurückholt, wird aufgezeichnet.
 
 Lokale Launcher-Tests ohne Shell: `npm run test:m2-integration`.

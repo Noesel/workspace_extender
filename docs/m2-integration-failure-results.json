@@ -1,0 +1,106 @@
+{
+  "shell": "51.0",
+  "steps": [
+    {
+      "combo": "up",
+      "expected": "ABCD*|_",
+      "layout": "ABCD*|_"
+    },
+    {
+      "combo": "right",
+      "expected": "ABCD|_*",
+      "layout": "ABCD|_*"
+    },
+    {
+      "combo": "left",
+      "expected": "ABCD*|_",
+      "layout": "ABCD*|_"
+    },
+    {
+      "combo": "up",
+      "expected": "ABCD|_*",
+      "layout": "ABCD|_*"
+    },
+    {
+      "combo": "down",
+      "expected": "ABCD*|_",
+      "layout": "ABCD*|_"
+    }
+  ],
+  "checks": [
+    {
+      "name": "first enable failed (ERROR)",
+      "passed": true
+    },
+    {
+      "name": "start: one column plus GNOME end workspace",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "up -> ABCD*|_",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "right -> ABCD|_*",
+      "passed": true,
+      "detail": "ABCD|_*"
+    },
+    {
+      "name": "left -> ABCD*|_",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "up -> ABCD|_*",
+      "passed": true,
+      "detail": "ABCD|_*"
+    },
+    {
+      "name": "down -> ABCD*|_",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "failed start changed no workspace",
+      "passed": true,
+      "detail": "ABCD*|_"
+    }
+  ],
+  "mode": "failure",
+  "start": "ABCD*|_",
+  "stateAfterDisableEnable": 3,
+  "reloadAvailable": true,
+  "stateAfterReload": 1,
+  "passed": true,
+  "productState": 1,
+  "clientAliveAtCompletion": true,
+  "productLog": [
+    "(gnome-shell:23374): GNOME Shell-CRITICAL **: 00:06:43.373: Extension workspace-extender@local.invalid: Error: M2_INIT_PROBE",
+    "  enable@file:///tmp/workspace-m2-integration-g736d78f/data/gnome-shell/extensions/workspace-extender@local.invalid/extension.js:31:23"
+  ],
+  "expectedFailureLogged": true,
+  "unexpectedProductLog": [],
+  "runtime": {
+    "completedUtc": "2026-11-28T23:06:51.180027+00:00",
+    "shell": "GNOME Shell 51.0",
+    "gjs": "gjs 1.90.0",
+    "packages": [
+      "mutter-51.0-1.fc45.x86_64",
+      "gjs-1.90.0-1.fc45.x86_64"
+    ],
+    "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
+    "sessionExitCode": 0,
+    "mode": "failure",
+    "instrumentedEntrySha256": "400a4ebe7f2c95757e417dad4bc33fa13e305fb3d9f318b52f73b33f0a6a8ed6"
+  },
+  "sourceSha256": {
+    "experiments/m2-integration/run.py": "a4ef67484135092646437b9d5d09ffbe8aad85314c9306e06f865bd89dd3e4b6",
+    "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
+    "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "ec67ee248817af219cdab63c800583c463650d76492f314a95ca92e2e4b656db",
+    "experiments/m2-integration/extension/extension.js": "dbca01ea2e681a8166f2df5da4fa02f99fba1a332c366d4525fe6e56bed328f1",
+    "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
+  }
+}
