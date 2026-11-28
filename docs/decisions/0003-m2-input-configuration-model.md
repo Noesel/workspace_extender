@@ -1,6 +1,6 @@
 # 0003 – M2: Tastenkürzel, Konfiguration, neue Spalte rechts und Modellbasis
 
-Status: **angenommen** (Nutzerentscheidungen vom 2026-11-28); die GNOME-51-Verifikation der Kürzelübernahme steht noch aus
+Status: **angenommen** (Nutzerentscheidungen vom 2026-11-28); Kürzelübernahme in GNOME 51 verifiziert
 
 Datum: 2026-11-28
 
@@ -20,7 +20,22 @@ Solange die Extension aktiv ist, bekommen GNOMEs eigene Workspace-Kürzel die zw
 
 Die Belegung selbst bleibt die des Nutzers. Die Extension ändert keine Kürzel-Einstellungen, sondern nur, was die Aktionen tun. Beim Deaktivieren gilt wieder GNOMEs Originalverhalten.
 
-Technischer Weg: `Main.wm.setCustomKeybindingHandler()` aus `ui/windowManager.js`. Das ist keine dokumentierte stabile Schnittstelle, wird aber von GNOME selbst für diese Aktionen genutzt. Vor der Implementierung in der Test-VM gegen GNOME 51 verifizieren: Signatur, Wiederherstellung des Originalhandlers und Verhalten im Sperrbildschirm. Bis dahin ist der Weg nicht angenommen.
+Technischer Weg: `Main.wm.setCustomKeybindingHandler(action, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, handler)` aus `ui/windowManager.js`. Das ist keine dokumentierte stabile Schnittstelle, wird aber von GNOME selbst für diese Aktionen genutzt. Bei der Rückgabe wird `Main.wm._showWorkspaceSwitcher` als Handler wieder eingesetzt; dafür gibt es keinen Getter, und diese Methode ist privat. Beide Stellen gehören in eine eng begrenzte, dokumentierte Plattformschicht mit Prüfung bei jedem GNOME-Versionswechsel.
+
+**Verifiziert am 2026-11-28** im Test-VM-Gast (GNOME Shell 51.0) mit der [Keybindings-Probe](../../experiments/m2-keybindings/README.md); Ergebnis: [m2-keybindings-results.json](../m2-keybindings-results.json), `passed: true`, Quellhashes im Bericht.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Originalverhalten Ctrl+Alt+Rechts und Super+Bild↓ | wechselt Workspace 0 → 1 |
+| Übernahme: Ctrl+Alt+Rechts, Super+Bild↓, Super+Alt+Rechts | eigener Handler `switch-to-workspace-right`, kein nativer Wechsel |
+| Übernahme: Ctrl+Alt+Hoch/Runter | eigener Handler `switch-to-workspace-up`/`-down` |
+| Übernahme: Ctrl+Shift+Alt+Rechts, Super+Shift+Bild↓ | eigener Handler `move-to-workspace-right` mit Fenster |
+| Übernahme in der Übersicht | eigener Handler aufgerufen |
+| Rückgabe, normal und in der Übersicht | GNOMEs Originalverhalten wieder aktiv |
+| Drei weitere Zyklen aus Übernahme und Rückgabe | jeweils korrekt |
+| Tatsächliche Handler-Argumente in GNOME 51 | `(Meta.Display, Meta.Window oder null, Clutter.Event, Meta.KeyBinding)`, also vier Argumente |
+
+Nicht geprüft: Sperrbildschirm, wo GNOME Extensions standardmäßig deaktiviert und `NORMAL | OVERVIEW` ohnehin nicht gilt; echte Hardware-Tastatur statt virtueller Tastatur; andere Extensions, die dieselben Aktionen übernehmen.
 
 Begründung: gewohnte Bedienung ohne neue Konflikte. Eigene neue Kürzel würden neben GNOMEs weiter linear schaltenden Kürzeln existieren, und das verwirrt bei Spalten.
 
@@ -47,7 +62,7 @@ Der entfernte Ansatz enthielt bereits Einfügen, Umordnen, Reservieren und Navig
 
 ## Offen
 
-- Verifikation von `setCustomKeybindingHandler()` in GNOME 51 (siehe oben).
+- Verhalten, wenn eine andere Extension dieselben Aktionen übernimmt (der zuletzt Setzende gewinnt; bei der Rückgabe würde die Extension GNOMEs Original einsetzen).
 - Standardbelegung des Kürzels „Fenster in neue Spalte rechts“.
 - Identifikation reservierter Spalten in GSettings.
 - E4 (entfernter Merker, strikter Zeilenmodus), E6 (extern erzeugte Workspaces), E7 (Zuordnung im Speicher bei Sperrbildschirm).

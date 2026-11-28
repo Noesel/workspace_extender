@@ -53,7 +53,7 @@ Zusätzlich offen, ohne neue E-Nummern oder vorweggenommene Entscheidung:
 | Frage | Optionen / Auswirkung | Vor Umsetzung |
 | --- | --- | --- |
 | Native dynamische Workspaces | Entschieden 2026-11-28: native Dynamik beibehalten, virtuelle Plätze, keine Einstellungsänderung ([Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Neues Risiko für M3-Gesten: nicht aktive leere Ziele entfernt GNOME sofort. | M2.2–M2.4/M2.7, M3 |
-| Test-/Befehlszugang und Konfiguration | Entschieden 2026-11-28 ([Entscheidung 0003](decisions/0003-m2-input-configuration-model.md)): GSettings-Schema der Extension, per `gsettings` setzbar; GNOMEs Workspace-Kürzel werden übernommen (Verifikation von `setCustomKeybindingHandler()` in GNOME 51 ausstehend). Modelltests laufen über `npm run test:model` mit `src/workspaceModel.ts`. Offen: Identifikation reservierter Spalten im Schema. | vor M2.2/M2.5 |
+| Test-/Befehlszugang und Konfiguration | Entschieden 2026-11-28 ([Entscheidung 0003](decisions/0003-m2-input-configuration-model.md)): GSettings-Schema der Extension, per `gsettings` setzbar; GNOMEs Workspace-Kürzel werden übernommen (`setCustomKeybindingHandler()` in GNOME 51 verifiziert, [Ergebnis](m2-keybindings-results.json)). Modelltests laufen über `npm run test:model` mit `src/workspaceModel.ts`. Offen: Identifikation reservierter Spalten im Schema. | vor M2.2/M2.5 |
 | Erstspalte | Dynamisch übernehmen oder unmittelbar reservieren; der spätere Leerstand unterscheidet sich. Die Spezifikation verwendet bis zur Entscheidung einen expliziten Eingabewert. | Betroffener M2.1/M2.3-Pfad |
 
 

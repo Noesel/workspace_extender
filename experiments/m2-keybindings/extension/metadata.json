@@ -1,0 +1,6 @@
+{
+  "uuid": "m2-keybindings-probe@workspace-extender.invalid",
+  "name": "M2 Keybindings Probe",
+  "description": "Disposable experiment verifying the workspace shortcut takeover; not a product extension.",
+  "shell-version": ["51"]
+}

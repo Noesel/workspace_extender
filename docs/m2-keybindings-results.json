@@ -1,0 +1,198 @@
+{
+  "shell": "51.0",
+  "facts": {
+    "setCustomKeybindingHandler": "function",
+    "setCustomKeybindingHandlerArity": 3,
+    "showWorkspaceSwitcher": "function",
+    "actionModes": {
+      "NORMAL": 1,
+      "OVERVIEW": 2
+    },
+    "seatAccess": "found",
+    "modalCountAtStart": 1,
+    "overviewAtStart": true,
+    "modalCountBeforeKeys": 0,
+    "focusWindowIsA": false,
+    "handlerArguments": [
+      "Meta_Display",
+      "object",
+      "Clutter_Event",
+      "Meta_KeyBinding"
+    ]
+  },
+  "observations": {
+    "nativeBefore": {
+      "ctrlAltRight": {
+        "from": 0,
+        "to": 1,
+        "customCalls": []
+      },
+      "superPageDown": {
+        "from": 0,
+        "to": 1,
+        "customCalls": []
+      }
+    },
+    "takenOver": {
+      "ctrlAltRight": {
+        "from": 0,
+        "to": 0,
+        "customCalls": [
+          "switch-to-workspace-right"
+        ]
+      },
+      "superPageDown": {
+        "from": 0,
+        "to": 0,
+        "customCalls": [
+          "switch-to-workspace-right"
+        ]
+      },
+      "superAltRight": {
+        "from": 0,
+        "to": 0,
+        "customCalls": [
+          "switch-to-workspace-right"
+        ]
+      },
+      "ctrlAltDown": {
+        "from": 0,
+        "to": 0,
+        "customCalls": [
+          "switch-to-workspace-down"
+        ]
+      },
+      "ctrlAltUp": {
+        "from": 0,
+        "to": 0,
+        "customCalls": [
+          "switch-to-workspace-up"
+        ]
+      },
+      "ctrlShiftAltRight": {
+        "from": 0,
+        "to": 0,
+        "customCalls": [
+          "move-to-workspace-right+window"
+        ]
+      },
+      "superShiftPageDown": {
+        "from": 0,
+        "to": 0,
+        "customCalls": [
+          "move-to-workspace-right+window"
+        ]
+      }
+    },
+    "takenOverInOverview": {
+      "ctrlAltRight": {
+        "from": 0,
+        "to": 0,
+        "customCalls": [
+          "switch-to-workspace-right"
+        ]
+      }
+    },
+    "handedBack": {
+      "ctrlAltRight": {
+        "from": 0,
+        "to": 1,
+        "customCalls": []
+      },
+      "superPageDown": {
+        "from": 0,
+        "to": 1,
+        "customCalls": []
+      }
+    },
+    "handedBackInOverview": {
+      "ctrlAltRight": {
+        "from": 0,
+        "to": 1,
+        "customCalls": []
+      }
+    },
+    "cycles": [
+      {
+        "taken": {
+          "from": 0,
+          "to": 0,
+          "customCalls": [
+            "switch-to-workspace-right"
+          ]
+        },
+        "back": {
+          "from": 0,
+          "to": 1,
+          "customCalls": []
+        }
+      },
+      {
+        "taken": {
+          "from": 0,
+          "to": 0,
+          "customCalls": [
+            "switch-to-workspace-right"
+          ]
+        },
+        "back": {
+          "from": 0,
+          "to": 1,
+          "customCalls": []
+        }
+      },
+      {
+        "taken": {
+          "from": 0,
+          "to": 0,
+          "customCalls": [
+            "switch-to-workspace-right"
+          ]
+        },
+        "back": {
+          "from": 0,
+          "to": 1,
+          "customCalls": []
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "setCustomKeybindingHandler exists",
+      "passed": true
+    },
+    {
+      "name": "shell workspace switcher handler exists",
+      "passed": true
+    },
+    {
+      "name": "default seat available",
+      "passed": true
+    },
+    {
+      "name": "probe window still exists",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "clientAliveAtCompletion": true,
+  "runtime": {
+    "completedUtc": "2026-11-28T21:46:09.474978+00:00",
+    "shell": "GNOME Shell 51.0",
+    "gjs": "gjs 1.90.0",
+    "packages": [
+      "mutter-51.0-1.fc45.x86_64",
+      "gjs-1.90.0-1.fc45.x86_64"
+    ],
+    "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
+    "sessionExitCode": 0
+  },
+  "sourceSha256": {
+    "m2-keybindings/run.py": "352eb65435e06f089785704c414642b01adb1460702de3c48fcc28ab2455fa3c",
+    "m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
+    "m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
+    "m2-keybindings/extension/extension.js": "a8ff4260b9dcbaecc55f771800c6db115f9799bb9d182d076f2d7a27e5694954",
+    "m2-keybindings/extension/metadata.json": "c8dd210dd073c68e34b75c02874eaceb6fc62d845a4c6521c03b18d3c6976bf2"
+  }
+}
