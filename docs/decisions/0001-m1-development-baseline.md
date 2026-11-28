@@ -10,7 +10,7 @@ Grundlage: dokumentierte M0.5/M0.6-Nachweise; Nutzerentscheidung vom 2026-11-27:
 
 ## Kontext und gesicherter Stand
 
-Der [minimale Extension-einstieg](../../src/extension.ts) und die lokale Build-/Test-/Packaging-Basis sind implementiert. Der [M0-PoC](../../experiments/m0/README.md) hat native Workspace-Operationen, reale Fensterverschiebung und die nicht rechteckige Abbildung auf GNOME Shell/Mutter 51.1 unter Wayland nachgewiesen. Der [Machbarkeitsbericht](../m0-feasibility.md) beschreibt Ergebnisse, Quellen und Grenzen. Er ersetzt keine produktive Kompatibilitätsfreigabe oder M1-VM-Acceptance.
+Der [minimale Extension-Einstieg](../../src/extension.ts) und die lokale Build-/Test-/Packaging-Basis sind implementiert. Der [M0-PoC](../../experiments/m0/README.md) hat native Workspace-Operationen, reale Fensterverschiebung und die nicht rechteckige Abbildung auf GNOME Shell/Mutter 51.1 unter Wayland nachgewiesen. Der [Machbarkeitsbericht](../m0-feasibility.md) beschreibt Ergebnisse, Quellen und Grenzen. Er ersetzt keine produktive Kompatibilitätsfreigabe oder M1-VM-Acceptance.
 
 Die GNOME-Anleitung beschreibt ES-Module seit GNOME 45 und eine Extension mit Metadaten sowie einer von `Extension` abgeleiteten Klasse mit `enable()` und `disable()`. TypeScript muss vor dem Laden in JavaScript übersetzt werden. Die allgemeinen Beispiele belegen keine konkreten Workspace-Operationen unter GNOME 51.
 
@@ -34,7 +34,7 @@ Die [Packaging](../../scripts/package_extension.py) verwendet das vorhandene `gn
 
 ## Herkunft, Lizenzen und Pflege
 
-Die npm-Paketmetadaten, die installierten Paketmanifeste und das Lockfile wurden geprüft. Es wurden keine fremden Extension-implementierungen kopiert. Stand der direkten Werkzeuge und Abhängigkeiten am 2026-11-27:
+Die npm-Paketmetadaten, die installierten Paketmanifeste und das Lockfile wurden geprüft. Es wurden keine fremden Extension-Implementierungen kopiert. Stand der direkten Werkzeuge und Abhängigkeiten am 2026-11-27:
 
 | Werkzeug / Paket | Herkunft und Version | Lizenzangabe / Verwendung |
 | --- | --- | --- |

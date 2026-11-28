@@ -1,0 +1,47 @@
+"""Safety checks for the M2 native dynamics launcher, without starting GNOME Shell."""
+
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import run  # noqa: E402
+
+
+class LauncherTests(unittest.TestCase):
+    def test_wrong_shell_version_refused_before_isolation(self):
+        with patch.object(run.shutil, 'which', return_value='/tool'):
+            with patch.object(subprocess, 'check_output', return_value='GNOME Shell 52.0'):
+                with patch.object(run.m0, 'isolated_environment') as prepare:
+                    with self.assertRaisesRegex(RuntimeError, 'GNOME 51 required'):
+                        run.run_probe(None)
+                    prepare.assert_not_called()
+
+    def test_missing_prerequisite_refused(self):
+        with patch.object(run.shutil, 'which', return_value=None):
+            with self.assertRaisesRegex(RuntimeError, 'Missing prerequisite'):
+                run.run_probe(None)
+
+    def test_direct_session_call_without_isolated_parent_refused(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            (root / 'runtime').mkdir()
+            (root / 'runtime' / 'm0-owner').write_text('token')
+            with patch.dict(run.os.environ, {'XDG_RUNTIME_DIR': str(root / 'runtime'),
+                                             'GSETTINGS_BACKEND': 'dconf'}, clear=False):
+                with patch.object(run.subprocess, 'run') as settings:
+                    with self.assertRaisesRegex(RuntimeError, 'isolated parent runner'):
+                        run.run_session(root)
+                    settings.assert_not_called()
+
+    def test_reuses_unchanged_m0_isolation_helpers(self):
+        self.assertTrue(run.M0_RUNNER.is_file())
+        self.assertTrue(callable(run.m0.isolated_environment))
+        self.assertTrue(callable(run.m0.stop))
+
+
+if __name__ == '__main__':
+    unittest.main()

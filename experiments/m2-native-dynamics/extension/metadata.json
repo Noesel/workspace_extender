@@ -1,0 +1,6 @@
+{
+  "uuid": "m2-native-dynamics-probe@workspace-extender.invalid",
+  "name": "M2 Native Dynamics Probe",
+  "description": "Disposable experiment observing GNOME's dynamic workspace cleanup; not a product extension.",
+  "shell-version": ["51"]
+}

@@ -17,16 +17,16 @@ M2 umfasst Modell, native Anbindung, dynamisches Erstellen und Bereinigen, indiv
 | Thema | Vereinbartes Verhalten |
 | --- | --- |
 | Horizontaler Wechsel | Drei einstellbare Modi: zuletzt verwendeter Workspace der Zielspalte; gleiche Zeile mit Begrenzung auf die letzte vorhandene Zeile; Wechsel nur bei vorhandener gleicher Zeile. Standard: zuletzt verwendeter Workspace je Spalte, beim ersten Besuch der oberste. |
-| Navigation am Rand | Einstellbar: am Rand stoppen oder zyklisch wechseln. Standard: stoppen. Richtungsnavigation legt keine neuen Workspaces oder Spalten an. |
-| Dynamik je Spalte | Leere Zwischenräume automatisch entfernen; unten je Spalte einen leeren Workspace zum Weiterarbeiten vorhalten. Aktive leere Workspaces während ihrer Nutzung behalten. Spalten wachsen und schrumpfen unabhängig. |
-| Bedeutung von leer | Fehlender Fensterfokus ist kein Löschgrund. Gemeint ist ein Workspace ohne vorhandene zu berücksichtigende Fenster. Fenster-Sonderfälle sind unten als offene Klärung genannt. |
-| Dauerhafte Spalten | Spalten einzeln dauerhaft reservieren können. Ihre Anzahl ergibt sich aus der Auswahl. Zusätzliche dynamische Spalten sind erlaubt; es gibt keine feste Gesamtzahl oder Obergrenze als Produktvorgabe. |
+| Navigation am Rand | Einstellbar: am Rand stoppen oder zyklisch wechseln. Standard: stoppen. Richtungsnavigation legt keine Spalten an. Das Betreten des virtuellen unteren Platzes einer Spalte erzeugt dort just-in-time einen nativen Workspace (siehe [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Offen: ob GNOMEs leerer End-Workspace rechts als „neue Spalte“ erreichbar wird. |
+| Dynamik je Spalte | GNOMEs native Dynamik bleibt aktiv; die Extension ändert keine Einstellung ([Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Unten je Spalte gibt es einen virtuellen leeren Platz, der beim Hineinwechseln synchron erzeugt, einsortiert und aktiviert wird. Leere, nicht aktive Workspaces entfernt GNOME selbst; die Extension entfernt keine Workspaces. Spalten wachsen und schrumpfen unabhängig. |
+| Bedeutung von leer | GNOMEs eigene Regel gilt (gemessen in GNOME 51): Fenster „auf allen Workspaces“ zählen nicht; minimierte Fenster und Dialoge zählen als belegt. Fehlender Fensterfokus ist kein Löschgrund. |
+| Dauerhafte Spalten | Spalten einzeln dauerhaft reservieren können. Eine leere reservierte Spalte bleibt als logische Spalte ohne nativen Workspace erhalten. Ihre Anzahl ergibt sich aus der Auswahl. Zusätzliche dynamische Spalten sind erlaubt; keine feste Gesamtzahl oder Obergrenze. |
 | Erste Übernahme | Beim allerersten Einschalten vorhandene native Workspaces in ihrer bestehenden Reihenfolge als eine vertikale Spalte übernehmen. Fenster bleiben auf ihren Workspaces. |
 | Spalten umordnen | Ganze Spalten verschieben können. Ihre Workspaces und Reservierungen bleiben derselben Spalte zugeordnet. |
 | Neues Ziel rechts | Ein Fenster gezielt auf einen neuen Desktop rechts verschieben können: dafür eine neue dynamische Spalte mit dem Ziel-Workspace erzeugen, das Fenster verschieben und dem Fenster folgen. Dies ist eine ausdrückliche Erstellen-/Verschieben-Operation; reine Navigation behält ihr vereinbartes Randverhalten. Die genaue Einfügeposition bei bereits vorhandenem rechten Nachbarn noch konkretisieren. |
-| Erweiterung nach oben | Die neue Spalte muss auch nach oben um weitere Workspaces erweiterbar sein. Die bereits vereinbarte automatische Reserve am unteren Ende bleibt bestehen; eine zusätzliche automatische Reserve oben ist noch nicht vereinbart. |
+| Erweiterung nach oben | Die neue Spalte muss auch nach oben um weitere Workspaces erweiterbar sein. Der virtuelle untere Platz bleibt bestehen; eine zusätzliche automatische Reserve oben ist nicht vereinbart. |
 | Programmzuordnungen | Spalten mit festgelegten Startprogrammen/Programmzuordnungen sollen auch leer erhalten bleiben. M2 berücksichtigt diese Schutzregel im Modell; Erkennung und automatische Zuordnung der Programme folgen in M4. |
-| Zusätzliche dynamische Spalten | Ohne dauerhafte Reservierung und ohne Programmzuordnung bei vollständigem Leerstand entfernen. Der genaue Ausführungszeitpunkt ist unten als Vorschlag festgehalten. |
+| Zusätzliche dynamische Spalten | Ohne dauerhafte Reservierung und ohne Programmzuordnung entfällt die logische Spalte, sobald GNOME ihren letzten nativen Workspace entfernt hat. |
 | Fenster verschieben | Bestehende und neu angelegte Ziele unterstützen. Nach erfolgreichem Verschieben wird das Ziel aktiv und die Ansicht folgt dem Fenster. |
 | Kurz deaktivieren und wieder aktivieren | Bisherige Spaltenaufteilung innerhalb derselben GNOME-Sitzung erhalten, soweit die betreffenden Workspaces noch vorhanden sind; zwischenzeitliche Änderungen abgleichen. Keine Anwendungen neu starten. |
 
@@ -40,11 +40,11 @@ E1 und E2 wurden teilweise beziehungsweise vollständig entschieden; die Reservi
 | --- | --- | --- |
 | E1 | Entschieden: Erstübernahme als eine Spalte, gezieltes Erzeugen einer neuen Spalte rechts beim Fensterverschieben, Extensibility nach oben und Umordnen ganzer Spalten. Offen: Einfügeposition bei vorhandenem rechten Nachbarn und allgemeine Einfüge-/Ordnungsregeln. | M2.2–M2.4, M2.6 |
 | E2 | Entschieden: Spalten individuell reservieren; dauerhafte Anzahl aus dieser Auswahl ableiten. Identität und Reservierung beim Umordnen erhalten. Aufheben der Reservierung darf keinen belegten Workspace entfernen. | M2.1, M2.3, M2.4 |
-| E3 | Eine vollständig leere dynamische Spalte erst nach dem Verlassen entfernen; aktive und letzte verbleibende Spalte schützen. Neue Ziele bis zum Ende ihrer laufenden Erstellung/Fensterverschiebung vor Bereinigung schützen. Fensterbestand unmittelbar vor Entfernen erneut prüfen. | M2.3, M2.4, M2.6 |
+| E3 | Durch [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md) gelöst: GNOME entfernt leere Workspaces nach dem Verlassen (gemessen ca. 15 ms) und schützt den aktiven. Neue Ziele werden im selben synchronen Schritt aktiviert oder belegt, weil GNOME nicht aktive leere Workspaces sofort entfernt. | M2.3, M2.4, M2.6 |
 | E4 | Wenn der zuletzt verwendete Workspace entfernt wurde, beim nächsten Spaltenwechsel den obersten noch vorhandenen Workspace verwenden. Beim strikten Zeilenmodus einen unmöglichen Wechsel unterlassen und keine Spalten überspringen. Zyklische horizontale Navigation verwendet denselben Spaltenwechselmodus. | M2.5 |
-| E5 | Festlegen, welche Fenster auf allen Workspaces, Dialoge, Fenster auf Nebenmonitoren und noch nicht vollständig erzeugte Fenster für Leerstand zählen. Bestehende Monitoreinstellungen nicht stillschweigend ändern. Nicht sicher verschiebbare Fenstertypen mit nachvollziehbarem Ergebnis ablehnen. | M2.2, M2.4, M2.6 |
+| E5 | Durch [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md) gelöst: GNOMEs Leerstandsregel gilt (siehe „Bedeutung von leer“). Offen nur: Fenster auf Nebenmonitoren, nicht sicher verschiebbare Fenstertypen mit nachvollziehbarem Ergebnis ablehnen. | M2.2, M2.4, M2.6 |
 | E6 | Eine Übernahmeregel für extern hinzugefügte native Workspaces abstimmen. Entfernte/umsortierte Workspaces anhand ihrer Identität statt alter Indizes abgleichen. Vorgeschlagene Rückfallebene bei nicht sicher rekonstruierbarer Zuordnung: alle verbliebenen Workspaces in eine gemeinsame Spalte übernehmen, ohne Fenster zu verschieben oder zu schließen. | M2.2, M2.7 |
-| E7 | Beim Deaktivieren native Workspaces und Fenster bestehen lassen, eigene Verbindungen und ausstehende Arbeiten freigeben. Nur die für Zuordnung innerhalb derselben Sitzung notwendigen Daten zurückhalten, keine Fenstertitel oder Anwendungsinhalte. Ort und Lebensdauer dieser Daten sowie Auswirkungen der wieder einsetzenden nativen Bereinigung im PoC prüfen. Eigene Einstellungsänderungen nur ohne Überschreiben zwischenzeitlicher Nutzeränderungen wiederherstellen. | M2.2, M2.7 |
+| E7 | Beim Deaktivieren native Workspaces und Fenster bestehen lassen, eigene Verbindungen und ausstehende Arbeiten freigeben. Keine Einstellungen zu restaurieren ([Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Offen: die Spaltenzuordnung innerhalb derselben Sitzung im Speicher halten, ohne Fenstertitel oder Anwendungsinhalte; die Bildschirmsperre deaktiviert Extensions standardmäßig. | M2.2, M2.7 |
 
 Programmbezogener Schutz ist vor M4 eine Modellregel für die spätere Integration. Keine automatische Programmzuordnung vorziehen. Die konkrete Reservierungskonfiguration aus E2 muss M2 bereits ohne M4 sinnvoll nutzbar machen.
 
@@ -52,7 +52,7 @@ Zusätzlich offen, ohne neue E-Nummern oder vorweggenommene Entscheidung:
 
 | Frage | Optionen / Auswirkung | Vor Umsetzung |
 | --- | --- | --- |
-| Native dynamische Workspaces | Statischer nativer Modus mit eigener Dynamik benötigt ausdrücklich autorisierten Einstellungsbesitz und sicheres Wiederherstellen ohne Überschreiben fremder Änderungen. Übernahme nativer Dynamik muss den in M0 nachgewiesenen Konflikt mit unabhängigen leeren Enden lösen. Private Tracker-Manipulation ist nicht angenommen. | M2.2–M2.4/M2.7 |
+| Native dynamische Workspaces | Entschieden 2026-11-28: native Dynamik beibehalten, virtuelle Plätze, keine Einstellungsänderung ([Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Neues Risiko für M3-Gesten: nicht aktive leere Ziele entfernt GNOME sofort. | M2.2–M2.4/M2.7, M3 |
 | Test-/Befehlszugang und Konfiguration | Kleinen Shell-freien Modell-Testlauf verifizieren; GJS ist ein Kandidat, npm allein entscheidet keine Node-Laufzeit für Modelltests. Für native Kernbefehle und Reservierungs-/Navigationswerte einen begrenzten Zugang in der isolierten Testsitzung festlegen; explizite Testeingaben oder gespeicherte Konfiguration haben unterschiedliche Lebensdauer-/Validierungsfolgen. Keine UI oder neue Abhängigkeit voraussetzen. | Modelltests in M2.1; native Befehle/Konfiguration vor ihrer Integration |
 | Erstspalte | Dynamisch übernehmen oder unmittelbar reservieren; der spätere Leerstand unterscheidet sich. Die Spezifikation verwendet bis zur Entscheidung einen expliziten Eingabewert. | Betroffener M2.1/M2.3-Pfad |
 
@@ -110,9 +110,9 @@ Acceptance: Neue Spalte ist erreichbar und während ihrer Erstellung nutzbar. An
 
 Eingang: M2.1–M2.3 und bestätigte Leerstands-, Reservierungs- und Bereinigungsregeln E1–E3/E5.
 
-Umfang: Leeren End-Workspace je Spalte bereitstellen, gezielte Erweiterung nach oben unterstützen, leere Zwischenräume bereinigen und ungeschützte vollständig leere Spalten entfernen. Explizites Entfernen belegter Ziele sicher ablehnen.
+Umfang: Virtuellen leeren Platz je Spalte beim Betreten nativ erzeugen, gezielte Erweiterung nach oben unterstützen, GNOMEs native Entfernung leerer Workspaces abgleichen und unreservierte Spalten ohne native Workspaces aus dem Modell entfernen. Die Extension entfernt selbst keine Workspaces.
 
-Acceptance: Fenster auf das leere Ende verschieben und genau einen neuen leeren End-Workspace erhalten. Fenster entfernen und nur die betroffene Spalte bereinigen. Aktive leere Workspaces, geschützte Spalten und laufende Fensteroperationen bleiben sicher. Erneute Bereinigung eines stabilen Zustands ändert nichts.
+Acceptance: Den virtuellen Platz betreten, Fenster dorthin verschieben und danach genau einen neuen virtuellen Platz darunter erhalten. Fenster entfernen; GNOMEs Entfernung betrifft im Modell nur die betroffene Spalte. Aktive leere Workspaces, geschützte Spalten und laufende Fensteroperationen bleiben sicher. Erneute Bereinigung eines stabilen Zustands ändert nichts.
 
 ### M2.5 – Navigation
 
@@ -159,7 +159,7 @@ Acceptance: Vereinbarte lokale Prüfungen und Paketprüfung bestehen. Kernbefehl
 | Fensteroperation | Bestehendes und neues Ziel, automatisches Folgen und Bereinigung des leer gewordenen Ursprungs prüfen. |
 | Konkurrenz und Teilausfall | Fenster schließt oder erscheint während einer Operation; natives Ziel wird entfernt/umsortiert; Operation schlägt fehl. Erneuter Abgleich bewahrt gültige Fenster und Zuordnungen. |
 | Lifecycle | Mehrere Aus-/Einschaltzyklen, Änderungen während der Deaktivierung, fehlerhafte Initialisierung und anschließende Wiederaktivierung mit vorhandenen Testfenstern prüfen. |
-| GNOME-Integration | Tatsächliche native Dynamik, konfigurierte Monitorsituation und mögliche Konflikte mit Custom Hot Corners auf der Zielversion untersuchen; tatsächlich geprüfte Extension-versionen dokumentieren. |
+| GNOME-Integration | Tatsächliche native Dynamik, konfigurierte Monitorsituation und mögliche Konflikte mit Custom Hot Corners auf der Zielversion untersuchen; tatsächlich geprüfte Extension-Versionen dokumentieren. |
 
 Alle störenden Integrationstests ausschließlich in der separaten Test-Environment ausführen. Die [Teststrategie](testing.md) gilt; eine eventuelle andere Test-Environment und deren Acceptance vorher ausdrücklich abstimmen. Keine Benutzersitzung für Workspace- oder Lifecycle-Experimente verwenden.
 

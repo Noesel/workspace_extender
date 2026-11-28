@@ -1,0 +1,961 @@
+{
+  "shell": "51.0",
+  "observations": {
+    "initial": {
+      "dialogTransientForA": true,
+      "count": 2,
+      "layout": [
+        {
+          "active": true,
+          "windows": [
+            "B",
+            "C",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "active": false,
+          "windows": []
+        }
+      ]
+    },
+    "rightNeighbour": {
+      "newTrailingSpareCreated": true,
+      "count": 3,
+      "layout": [
+        {
+          "active": true,
+          "windows": [
+            "C",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "active": false,
+          "windows": [
+            "B"
+          ]
+        },
+        {
+          "active": false,
+          "windows": []
+        }
+      ]
+    },
+    "activeEmptyMiddle": {
+      "syncMicros": 16633,
+      "idle": {
+        "survived": true,
+        "forceRedraw": false,
+        "observedMs": 1500
+      },
+      "redraw": {
+        "survived": true,
+        "forceRedraw": true,
+        "observedMs": 1500
+      },
+      "after": {
+        "count": 4,
+        "layout": [
+          {
+            "active": false,
+            "windows": [
+              "C",
+              "D",
+              "A"
+            ]
+          },
+          {
+            "active": true,
+            "windows": []
+          },
+          {
+            "active": false,
+            "windows": [
+              "B"
+            ]
+          },
+          {
+            "active": false,
+            "windows": []
+          }
+        ]
+      },
+      "existsAfterRestore": true,
+      "stillActive": true
+    },
+    "afterLeavingActiveEmpty": {
+      "idle": {
+        "survived": false,
+        "forceRedraw": false,
+        "removedAfterMs": 15
+      },
+      "after": {
+        "count": 3,
+        "layout": [
+          {
+            "active": true,
+            "windows": [
+              "C",
+              "D",
+              "A"
+            ]
+          },
+          {
+            "active": false,
+            "windows": [
+              "B"
+            ]
+          },
+          {
+            "active": false,
+            "windows": []
+          }
+        ]
+      }
+    },
+    "inactiveEmptyMiddle": {
+      "syncMicros": 2037,
+      "idle": {
+        "survived": false,
+        "forceRedraw": false,
+        "removedAfterMs": 0
+      },
+      "after": {
+        "count": 3,
+        "layout": [
+          {
+            "active": true,
+            "windows": [
+              "C",
+              "D",
+              "A"
+            ]
+          },
+          {
+            "active": false,
+            "windows": [
+              "B"
+            ]
+          },
+          {
+            "active": false,
+            "windows": []
+          }
+        ]
+      },
+      "existsAfterRestore": false
+    },
+    "stickyOnly": {
+      "syncMicros": 2178,
+      "onAllWorkspaces": true,
+      "idle": {
+        "survived": false,
+        "forceRedraw": false,
+        "removedAfterMs": 0
+      },
+      "after": {
+        "count": 3,
+        "layout": [
+          {
+            "active": true,
+            "windows": [
+              "C",
+              "D",
+              "A"
+            ]
+          },
+          {
+            "active": false,
+            "windows": [
+              "B",
+              "C"
+            ]
+          },
+          {
+            "active": false,
+            "windows": [
+              "C"
+            ]
+          }
+        ]
+      },
+      "existsAfterRestore": false
+    },
+    "minimizedOnly": {
+      "syncMicros": 3881,
+      "minimized": true,
+      "idle": {
+        "survived": true,
+        "forceRedraw": false,
+        "observedMs": 1500
+      },
+      "redraw": {
+        "survived": true,
+        "forceRedraw": true,
+        "observedMs": 1500
+      },
+      "after": {
+        "count": 4,
+        "layout": [
+          {
+            "active": true,
+            "windows": [
+              "D",
+              "A"
+            ]
+          },
+          {
+            "active": false,
+            "windows": [
+              "C"
+            ]
+          },
+          {
+            "active": false,
+            "windows": [
+              "B"
+            ]
+          },
+          {
+            "active": false,
+            "windows": []
+          }
+        ]
+      },
+      "existsAfterRestore": false
+    },
+    "dialogOnly": {
+      "syncMicros": 13750,
+      "dialogMoved": true,
+      "idle": {
+        "survived": true,
+        "forceRedraw": false,
+        "observedMs": 1500
+      },
+      "redraw": {
+        "survived": true,
+        "forceRedraw": true,
+        "observedMs": 1500
+      },
+      "after": {
+        "count": 4,
+        "layout": [
+          {
+            "active": true,
+            "windows": [
+              "C"
+            ]
+          },
+          {
+            "active": false,
+            "windows": [
+              "D",
+              "A"
+            ]
+          },
+          {
+            "active": false,
+            "windows": [
+              "B"
+            ]
+          },
+          {
+            "active": false,
+            "windows": []
+          }
+        ]
+      },
+      "existsAfterRestore": false
+    },
+    "normalWindowOnly": {
+      "syncMicros": 2355,
+      "moved": true,
+      "idle": {
+        "survived": true,
+        "forceRedraw": false,
+        "observedMs": 1500
+      },
+      "redraw": {
+        "survived": true,
+        "forceRedraw": true,
+        "observedMs": 1500
+      },
+      "after": {
+        "count": 4,
+        "layout": [
+          {
+            "active": true,
+            "windows": [
+              "D",
+              "A"
+            ]
+          },
+          {
+            "active": false,
+            "windows": [
+              "C"
+            ]
+          },
+          {
+            "active": false,
+            "windows": [
+              "B"
+            ]
+          },
+          {
+            "active": false,
+            "windows": []
+          }
+        ]
+      },
+      "existsAfterRestore": false
+    },
+    "performance": {
+      "rounds": 30,
+      "createReorderActivateMicros": {
+        "median": 4246,
+        "max": 8348,
+        "min": 2286
+      },
+      "keptWhileActive": true,
+      "removedAfterLeaving": 30,
+      "removalAfterLeavingMs": {
+        "median": 13,
+        "max": 39,
+        "min": 11
+      },
+      "leftBehind": 0,
+      "after": {
+        "count": 3,
+        "layout": [
+          {
+            "active": true,
+            "windows": [
+              "C",
+              "D",
+              "A"
+            ]
+          },
+          {
+            "active": false,
+            "windows": [
+              "B"
+            ]
+          },
+          {
+            "active": false,
+            "windows": []
+          }
+        ]
+      }
+    },
+    "afterWindowEvent": {
+      "count": 3,
+      "layout": [
+        {
+          "active": true,
+          "windows": [
+            "C",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "active": false,
+          "windows": [
+            "B"
+          ]
+        },
+        {
+          "active": false,
+          "windows": []
+        }
+      ]
+    },
+    "final": {
+      "count": 3,
+      "layout": [
+        {
+          "active": true,
+          "windows": [
+            "C",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "active": false,
+          "windows": [
+            "B"
+          ]
+        },
+        {
+          "active": false,
+          "windows": []
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "dynamic workspaces enabled in isolated session",
+      "passed": true
+    },
+    {
+      "name": "probe windows start on one workspace",
+      "passed": true
+    },
+    {
+      "name": "layout home | B | spare prepared",
+      "passed": true
+    },
+    {
+      "name": "all probe windows still exist",
+      "passed": true
+    }
+  ],
+  "events": [
+    {
+      "type": "added",
+      "index": 1,
+      "step": "setup",
+      "atMs": 44,
+      "count": 2
+    },
+    {
+      "type": "added",
+      "index": 2,
+      "step": "0-right-neighbour",
+      "atMs": 2052,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "1-jit-active",
+      "atMs": 3554,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "2-leave-active-empty",
+      "atMs": 6930,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "3-inactive-empty",
+      "atMs": 6944,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "3-inactive-empty",
+      "atMs": 6947,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "4-sticky",
+      "atMs": 7297,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "4-sticky",
+      "atMs": 7307,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "5-minimized",
+      "atMs": 7661,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "5-minimized",
+      "atMs": 10733,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "6-dialog",
+      "atMs": 11033,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "6-dialog",
+      "atMs": 14129,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "7-normal",
+      "atMs": 14429,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "7-normal",
+      "atMs": 17507,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 17803,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 17859,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 17870,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 17927,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 17937,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 17995,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18005,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18069,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18101,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18157,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18169,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18226,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18236,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18293,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18303,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18360,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18371,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18428,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18441,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18496,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18509,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18564,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18574,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18636,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18651,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18712,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18721,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18778,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18788,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18846,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18856,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18915,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18925,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 18981,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 18991,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 19049,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 19060,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 19117,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 19127,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 19182,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 19192,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 19248,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 19258,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 19315,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 19325,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 19381,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 19392,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 19448,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 19458,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 19512,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 19523,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 19579,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 19589,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 19646,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 19656,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 19716,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 19726,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 19781,
+      "count": 3
+    },
+    {
+      "type": "added",
+      "index": 3,
+      "step": "8-performance",
+      "atMs": 19791,
+      "count": 4
+    },
+    {
+      "type": "removed",
+      "index": 1,
+      "step": "8-performance",
+      "atMs": 19848,
+      "count": 3
+    }
+  ],
+  "passed": true,
+  "pendingSources": 0,
+  "clientAliveAtCompletion": true,
+  "runtime": {
+    "completedUtc": "2026-11-28T21:10:43.713221+00:00",
+    "shell": "GNOME Shell 51.0",
+    "gjs": "gjs 1.90.0",
+    "packages": [
+      "mutter-51.0-1.fc45.x86_64",
+      "gjs-1.90.0-1.fc45.x86_64"
+    ],
+    "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
+    "sessionExitCode": 0
+  },
+  "sourceSha256": {
+    "m2-native-dynamics/run.py": "6e184903a1a383958aec01de133087712bfdb63285f0ef4c2fbdff7caf350ad9",
+    "m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
+    "m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
+    "m2-native-dynamics/extension/extension.js": "88f2fad39c8ba95275716b9959f5354ba5e64fbcf53173240d1fc2236816089d",
+    "m2-native-dynamics/extension/metadata.json": "b0d3446cd94f83a9da9187ff46be16bf1a34f6e8645b6e3a133e9e88ec76c4ed"
+  }
+}

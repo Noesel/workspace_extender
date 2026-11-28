@@ -21,7 +21,7 @@ Optional einen tatsächlichen Integrationsnachweis schreiben:
 python3 experiments/m0/run.py --output docs/m0-results.json
 ```
 
-Der Runner erstellt ein privates temporäres Verzeichnis mit eigenen XDG-Verzeichnissen, einem eigenen D-Bus ohne Service-Autostart und einem eigenen Wayland-Display. Einstellungen gehen ausschließlich in den temporären Keyfile-Backend. Es werden weder das Host-Home-Verzeichnis ersetzt noch Extension-dateien in den aktiven Desktop installiert. Die Test-Extension verweigert das Laden ohne passenden Versuchsmarker. Nicht manuell im Benutzerdesktop installieren oder aktivieren.
+Der Runner erstellt ein privates temporäres Verzeichnis mit eigenen XDG-Verzeichnissen, einem eigenen D-Bus ohne Service-Autostart und einem eigenen Wayland-Display. Einstellungen gehen ausschließlich in den temporären Keyfile-Backend. Es werden weder das Host-Home-Verzeichnis ersetzt noch Extension-Dateien in den aktiven Desktop installiert. Die Test-Extension verweigert das Laden ohne passenden Versuchsmarker. Nicht manuell im Benutzerdesktop installieren oder aktivieren.
 
 Der Test startet eine echte Headless-Shell und ein eigenes GTK-4-Fenster. Nach dem Ergebnis beendet er ausschließlich diese selbst gestarteten Prozesse und die private Prozessgruppe. Die Extension-Cleanup selbst schließt keine Fenster und entfernt keine Workspaces. Temporäre Dateien werden anschließend entfernt. Der optionale JSON-Bericht bleibt erhalten, enthält aber weder den privaten Marker noch Fenstertitel oder Sitzungsdaten.
 
@@ -33,7 +33,7 @@ Der Versuch demonstriert die Abbildung 4/2/1, das unabhängige Erweitern der mit
 
 Ein separater Versuch schaltet dynamische Workspaces nur in der Testsitzung ein und weist die automatische Entfernung leerer Workspaces nach. Die experimentelle statische Ausgangseinstellung wird anschließend wiederhergestellt. Die Zuordnung der Beispielspalten, ihre Größen und die Art des Einfügens sind ausschließlich Testszenarien.
 
-Erfolg liefert Exitstatus 0 und einen JSON-Bericht mit `passed: true`. Fehlende Voraussetzungen, eine unpassende GNOME-Version, Extension-fehler, fehlendes Ergebnis oder fehlgeschlagene Prüfungen liefern Exitstatus 1. Die innere Sitzung hat 45 Sekunden für das Ergebnis, der Elternprozess begrenzt die gesamte private Sitzung auf 65 Sekunden und beendet sie bei einem Fehler ebenfalls. Betriebssystemsignale wie SIGKILL können keine erfolgreiche Bereinigung garantieren.
+Erfolg liefert Exitstatus 0 und einen JSON-Bericht mit `passed: true`. Fehlende Voraussetzungen, eine unpassende GNOME-Version, Extension-Fehler, fehlendes Ergebnis oder fehlgeschlagene Prüfungen liefern Exitstatus 1. Die innere Sitzung hat 45 Sekunden für das Ergebnis, der Elternprozess begrenzt die gesamte private Sitzung auf 65 Sekunden und beendet sie bei einem Fehler ebenfalls. Betriebssystemsignale wie SIGKILL können keine erfolgreiche Bereinigung garantieren.
 
 In eingeschränkten Ausführungsumgebungen kann schon das Anlegen des privaten D-Bus-Sockets verboten sein. Dann liefert der Runner einen Fehler; das ist kein GNOME-Testresultat. Die dokumentierte erfolgreiche Ausführung erfolgte nach Freigabe außerhalb dieser Sandbox. Es gibt keinen Fallback auf den D-Bus oder das Display des aktiven Desktops.
 
