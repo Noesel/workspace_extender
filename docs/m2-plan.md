@@ -38,7 +38,7 @@ E1 und E2 wurden teilweise beziehungsweise vollständig entschieden; die Reservi
 
 | ID | Entscheidung / verbleibende Klärung | Betrifft |
 | --- | --- | --- |
-| E1 | Entschieden: Erstübernahme als eine Spalte, gezieltes Erzeugen einer neuen Spalte rechts beim Fensterverschieben, Extensibility nach oben und Umordnen ganzer Spalten. Offen: Einfügeposition bei vorhandenem rechten Nachbarn und allgemeine Einfüge-/Ordnungsregeln. | M2.2–M2.4, M2.6 |
+| E1 | Entschieden: Erstübernahme als eine Spalte, Extensibility nach oben und Umordnen ganzer Spalten. Neue Spalte rechts: am rechten Rand über den Neue-Spalte-Platz; bei vorhandenem Nachbarn per eigenem Kürzel direkt rechts der aktuellen Spalte, Nachbarn rücken weiter ([Entscheidung 0003](decisions/0003-m2-input-configuration-model.md)). Offen: Standardbelegung dieses Kürzels. | M2.2–M2.4, M2.6 |
 | E2 | Entschieden: Spalten individuell reservieren; dauerhafte Anzahl aus dieser Auswahl ableiten. Identität und Reservierung beim Umordnen erhalten. Aufheben der Reservierung darf keinen belegten Workspace entfernen. | M2.1, M2.3, M2.4 |
 | E3 | Durch [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md) gelöst: GNOME entfernt leere Workspaces nach dem Verlassen (gemessen ca. 15 ms) und schützt den aktiven. Neue Ziele werden im selben synchronen Schritt aktiviert oder belegt, weil GNOME nicht aktive leere Workspaces sofort entfernt. | M2.3, M2.4, M2.6 |
 | E4 | Wenn der zuletzt verwendete Workspace entfernt wurde, beim nächsten Spaltenwechsel den obersten noch vorhandenen Workspace verwenden. Beim strikten Zeilenmodus einen unmöglichen Wechsel unterlassen und keine Spalten überspringen. Zyklische horizontale Navigation verwendet denselben Spaltenwechselmodus. | M2.5 |
@@ -53,7 +53,7 @@ Zusätzlich offen, ohne neue E-Nummern oder vorweggenommene Entscheidung:
 | Frage | Optionen / Auswirkung | Vor Umsetzung |
 | --- | --- | --- |
 | Native dynamische Workspaces | Entschieden 2026-11-28: native Dynamik beibehalten, virtuelle Plätze, keine Einstellungsänderung ([Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Neues Risiko für M3-Gesten: nicht aktive leere Ziele entfernt GNOME sofort. | M2.2–M2.4/M2.7, M3 |
-| Test-/Befehlszugang und Konfiguration | Kleinen Shell-freien Modell-Testlauf verifizieren; GJS ist ein Kandidat, npm allein entscheidet keine Node-Laufzeit für Modelltests. Für native Kernbefehle und Reservierungs-/Navigationswerte einen begrenzten Zugang in der isolierten Testsitzung festlegen; explizite Testeingaben oder gespeicherte Konfiguration haben unterschiedliche Lebensdauer-/Validierungsfolgen. Keine UI oder neue Abhängigkeit voraussetzen. | Modelltests in M2.1; native Befehle/Konfiguration vor ihrer Integration |
+| Test-/Befehlszugang und Konfiguration | Entschieden 2026-11-28 ([Entscheidung 0003](decisions/0003-m2-input-configuration-model.md)): GSettings-Schema der Extension, per `gsettings` setzbar; GNOMEs Workspace-Kürzel werden übernommen (Verifikation von `setCustomKeybindingHandler()` in GNOME 51 ausstehend). Modelltests laufen über `npm run test:model` mit `src/workspaceModel.ts`. Offen: Identifikation reservierter Spalten im Schema. | vor M2.2/M2.5 |
 | Erstspalte | Dynamisch übernehmen oder unmittelbar reservieren; der spätere Leerstand unterscheidet sich. Die Spezifikation verwendet bis zur Entscheidung einen expliziten Eingabewert. | Betroffener M2.1/M2.3-Pfad |
 
 

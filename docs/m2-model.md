@@ -219,7 +219,7 @@ Keine Option dieser Tabelle ist durch ihre Erwähnung angenommen. Vor der jeweil
 
 | Bezug | Frage | Kurze Optionen und Auswirkung |
 | --- | --- | --- |
-| E1 | Neue Spalte „rechts“ bei vorhandenem Nachbarn | Direkt rechts der Quellspalte einfügen: räumlich benachbart, Nachbarn rücken weiter. Ganz rechts anhängen: bestehende Nachbarschaften bleiben weitgehend erhalten. |
+| E1 | Neue Spalte „rechts“ bei vorhandenem Nachbarn | Entschieden ([Entscheidung 0003](decisions/0003-m2-input-configuration-model.md)): direkt rechts der Quellspalte einfügen, Nachbarn rücken weiter. |
 | E1 | Allgemeines Einfügen/Erzeugen und Aktivierung | Position relativ zum aktiven Ziel oder explizit gewählter Position; beim Erzeugen aktivieren oder erst durch separaten Befehl. Primitive bekommen deshalb zunächst eine explizite Position und keine implizite Aktivierung. Besonders leeres neues oberes Ziel muss bis zur Nutzbarkeit geschützt sein. |
 | E1/E2 | Reservierung der allerersten übernommenen Spalte | Dynamisch übernehmen oder unmittelbar reservieren. Aktive Fläche/Mindeststruktur bleiben bei beiden sicher; späterer Leerstand kann verschieden behandelt werden. Kein Default dafür vereinbart. |
 | E3 | Zeitpunkt vollständig leerer dynamischer Spaltenbereinigung | Gelöst durch [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md): GNOME entfernt nach dem Verlassen. |

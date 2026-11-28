@@ -56,6 +56,10 @@ Am 2026-11-27 tatsächlich geprüft:
 
 Diese Prüfungen sind weder ein frischer Git-Checkout-Nachweis noch ein Nachweis der Modellausführung unter GJS oder der GNOME-Kompatibilität. Es wurde keine GNOME-Sitzung gestartet, keine Extension installiert und keine Desktop-Einstellung verändert.
 
+## Gewählte Modellbasis
+
+Am 2026-11-28 wurde dieses Modell als alleinige Basis gewählt; der parallele funktionale Ansatz `src/workspace/model.ts` wurde entfernt ([Entscheidung 0003](decisions/0003-m2-input-configuration-model.md)). Seine Operationen werden nach Spezifikation hier ergänzt.
+
 ## Integrationsgrenze und nächster Schnitt
 
 Der [Extension-Einstieg](../src/extension.ts) importiert das Modell noch nicht. Die [Packaging](../scripts/package_extension.py) bleibt unverändert und liefert genau `metadata.json` und `extension.js`; das separat kompilierte Modell wird noch nicht ausgeliefert. Das Modell hat keine Laufzeitimporte, GNOME-Objekte, Shell-Globals, Signale, Timer, Persistenz oder Anwendungserkennung.
