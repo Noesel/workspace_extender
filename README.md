@@ -6,7 +6,7 @@ Geplant ist eine GNOME-Erweiterung für horizontale Arbeitsbereiche mit unabhän
 
 M0 ist abgeschlossen. Der [isolierte PoC](experiments/m0/README.md) hat native Workspace-Operationen auf einer echten GNOME-51.1-Headless-Wayland-Sitzung nachgewiesen. Die [M1-Entwicklungsbasis](docs/decisions/0001-m1-entwicklungsbasis.md) verwendet nach ausdrücklicher Entscheidung TypeScript mit strenger Typprüfung und erzeugt JavaScript-ES-Module für GJS.
 
-Die minimale Erweiterung besitzt noch keine Workspace-Funktionen, Einstellungen, Gesten oder UI-Elemente. Sie belegt keine eigenen Signale oder laufenden Arbeiten. Lokale Typprüfung, Tests, Build und Paketprüfung sind eingerichtet. GNOME 51 unter Wayland ist das initiale Testziel; die lokalen Prüfungen aus einem echten frischen lokalen Clone sind nachgewiesen, die separate VM-Abnahme steht aus. Eine produktive Kompatibilitätsfreigabe ist damit noch nicht gegeben.
+Die minimale Erweiterung besitzt noch keine Workspace-Funktionen, Einstellungen, Gesten oder UI-Elemente. Sie belegt keine eigenen Signale oder laufenden Arbeiten. Lokale Typprüfung, Tests, Build und Paketprüfung sind eingerichtet. GNOME 51 unter Wayland ist das initiale Testziel; lokale Prüfungen und die separate VM-Abnahme (Fedora 45, GNOME Shell 51.0, Wayland) sind für den M1-Stand nachgewiesen ([M1-Abnahme](docs/m1-acceptance.md)). Eine produktive Kompatibilitätsfreigabe folgt daraus nicht.
 
 ## Lokal entwickeln und prüfen
 
@@ -32,7 +32,7 @@ Weitere Befehle:
 
 Das erzeugte Artefakt heißt `build/workspace-extender@local.invalid.shell-extension.zip`. Es enthält ausschließlich `metadata.json` und den kompilierten Einstieg `extension.js`. `workspace-extender@local.invalid` ist eine technische Entwicklungskennung; öffentliche Identität und Projektlizenz bleiben offen. Das npm-Projekt ist entsprechend als privat und `UNLICENSED` markiert.
 
-Die [Test- und Installationsanleitung](docs/testing.md) beschreibt die noch ausstehende Bereitstellung ausschließlich in der separaten Test-VM. Den M0-PoC nicht manuell im aktiven Desktop installieren.
+Die [Test- und Installationsanleitung](docs/testing.md) beschreibt die erprobte Bereitstellung ausschließlich in der separaten Test-VM. Den M0-PoC nicht manuell im aktiven Desktop installieren.
 
 ## Einstieg
 

@@ -1,6 +1,6 @@
 # Entwicklung, Tests und M1-Abnahme
 
-Stand: 2026-11-27. Die lokale TypeScript-Basis einschließlich Tests, Build und Paketprüfung ist implementiert und geprüft. Ein echter frischer lokaler Clone wurde nach dem Paketfehlerfix geprüft; sämtliche M1-VM-Tests bleiben offen. Der [M0-Nachweis](m0-feasibility.md) gilt für den isolierten PoC, nicht für das M1-Artefakt. [VM-Voraussetzungen und Blocker E1–E6](vm-readiness.md) werden gesondert geführt; hier wurde keine VM gestartet und der aktive Desktop nicht verändert.
+Stand: 2026-11-28. Die lokale TypeScript-Basis einschließlich Tests, Build und Paketprüfung ist implementiert und geprüft. Die M1-VM-Abnahme für Quellstand `5e73252` ist abgeschlossen; Befehle, Exitcodes, Hashes und Grenzen stehen im [M1-Abnahmebericht](m1-acceptance.md). Der [M0-Nachweis](m0-feasibility.md) gilt für den isolierten PoC, nicht für das M1-Artefakt. [VM-Voraussetzungen und Blocker E1–E6](vm-readiness.md) werden gesondert geführt; hier wurde keine VM gestartet und der aktive Desktop nicht verändert.
 
 ## Voraussetzungen und Installation der Entwicklerwerkzeuge
 
@@ -61,11 +61,11 @@ Der [M1-Einstieg](../src/extension.ts) besitzt keine eigenen Signale, Timer, UI-
 
 Es gibt keinen Coverage-Grenzwert, kein zusätzliches Testframework und keine CI-Konfiguration. Die lokalen Befehle können später unverändert in CI aufgerufen werden. Die TypeScript-Prüfung und GJS-Syntaxprüfung sind kein umfassender Linter oder Kompatibilitätsbeweis.
 
-## Paket und Bereitstellung in der späteren Test-VM
+## Paket und Bereitstellung in der Test-VM
 
 Das geprüfte Artefakt ist `build/workspace-extender@local.invalid.shell-extension.zip`. `workspace-extender@local.invalid` ist die technische Entwicklungs-UUID. Das ZIP enthält keine npm-Pakete, Typdefinitionen, TypeScript-Quellen, Tests oder Compiler. Änderungen an der Zahl der Laufzeitdateien erfordern eine entsprechende bewusste Aktualisierung der Paketierung und ihrer Tests.
 
-Die folgenden VM-Schritte sind **Anleitung, noch kein ausgeführter Nachweis**. Voraussetzung sind die abgestimmte neue GNOME-51-Wayland-VM, ein tatsächlich geprüftes Rücksetzverfahren und die Klärung der [VM-Blocker](vm-readiness.md#gesammelte-entscheidungen-und-blocker-für-den-hauptchat). Der [VM-Ablauf](vm-readiness.md#m1-lifecycle-und-deinstallation-im-gast) beschreibt Ausgangszustand, Installation, Enable/Disable/Enable, Fenstererhalt, Neustart, Deinstallation, Wiederinstallation und Rücksetzen.
+Die folgenden VM-Schritte wurden am 2026-11-28 in der separaten GNOME-51-Wayland-VM tatsächlich ausgeführt ([Abnahmebericht](m1-acceptance.md)); für Wiederholungen dienen sie weiter als Anleitung. Zugang, Snapshot und Rücksetzen stehen in der [VM-Bereitschaft](vm-readiness.md), die automatisierte Fensterprüfung in den [M1-Testhilfen](../experiments/m1/README.md). Der [VM-Ablauf](vm-readiness.md#m1-lifecycle-und-deinstallation-im-gast) beschreibt Ausgangszustand, Installation, Enable/Disable/Enable, Fenstererhalt, Neustart, Deinstallation, Wiederinstallation und Rücksetzen.
 
 Vor der Übertragung auf dem freigegebenen Quellstand ausführen und Ergebnis samt Artefaktidentität notieren:
 
@@ -101,7 +101,7 @@ Aktivierung muss den absichtlichen Fehler sichtbar melden. Danach Desktop-Nutzba
 
 Anschließend zum sauberen Gast-Baseline-Stand zurückkehren, unverändertes geprüftes Original installieren, erneut anmelden und Enable/Disable/Enable nachweisen. Fenstererhalt wird innerhalb der laufenden Sitzung bei Deaktivierung/Deinstallation geprüft; reguläre Gastabmeldung und Neustart sind davon getrennte Installationsprüfungen und keine Session-Wiederherstellung.
 
-Diagnosen auf die Test-UUID und den betreffenden Zeitraum im Gast beschränken. Keine privaten Fenstertitel, Tokens oder vollständigen Journale ins Repository übernehmen. Nachweise für Fehler, Erfolg, Deinstallation und Rücksetzen bleiben bis zum echten Lauf ausdrücklich offen.
+Diagnosen auf die Test-UUID und den betreffenden Zeitraum im Gast beschränken. Keine privaten Fenstertitel, Tokens oder vollständigen Journale ins Repository übernehmen. Nachweise für Fehler, Erfolg, Deinstallation und Rücksetzen liegen seit 2026-11-28 im [Abnahmebericht](m1-acceptance.md) vor.
 
 ### Messpunkte für den VM-Lifecycle – nur in der Gast-Testkopie
 
@@ -173,11 +173,11 @@ Ausgeführt wurden `npm ci --ignore-scripts --no-audit --no-fund` mit diesem Cac
 
 Der ZIP-Hash identifiziert dieses konkrete Testartefakt; bytegleiche ZIPs über mehrere Builds wurden nicht zugesichert oder geprüft. Der Clone lag unter einem temporären Verzeichnis und wurde anschließend einschließlich Abhängigkeiten und eigenem Cache entfernt. Es wurde keine GNOME-Sitzung gestartet und keine Erweiterung installiert. Die damaligen noch unversionierten Plan-/VM-Dokumente waren nicht Bestandteil dieses Clone-Quellstands; ihre spätere Dokumentationsprüfung ist ein eigener Aspekt. Dieser Nachweis bestätigt den lokalen Build-/Test-Einstieg, keine vollständige Bereitstellung, Lifecycle-Prüfung oder GNOME-Kompatibilität. M1.3/M1.4/M1.7 bleiben bis zur erforderlichen weiteren Abnahme offen.
 
-## Offene Abnahme und Testprotokoll
+## M1-Abnahme und Testprotokoll
 
-Der lokale Checkout-Nachweis liegt vor; offen bleiben sämtliche realen M1-Tests in der separaten VM und damit die vollständige M1-Abnahme. Die [VM-Vorbereitung](vm-readiness.md) führt Host, KVM, Ressourcen, Medium, Transfer, Rücksetzen und die Entscheidungen E1–E6. Eine Entscheidung allein ersetzt keinen tatsächlichen Lauf.
+Die M1-VM-Abnahme vom 2026-11-28 ist im [Abnahmebericht](m1-acceptance.md) nach dem folgenden Schema protokolliert: frischer Checkout `5e73252`, Original-ZIP `6699f9f1…d6cb`, Fedora 45 / Shell und Mutter 51.0 / GJS 1.90.0 / Wayland, KVM-VM mit internem Baseline-Snapshot. Enable/Disable/Enable, Initialisierungsfehler, Fenstererhalt, Gastneustart, Deinstallation, Wiederinstallation und abschließendes Rücksetzen bestanden. Er gilt nicht für spätere Quellstände.
 
-Für den späteren tatsächlichen VM-Nachweis mindestens erfassen:
+Für künftige VM-Nachweise mindestens erfassen:
 
 ```text
 Datum / Prüfer / Task-IDs:

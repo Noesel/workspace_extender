@@ -1,0 +1,6 @@
+{
+  "uuid": "m1-window-observer@workspace-extender.invalid",
+  "name": "Disposable M1 window observer",
+  "description": "Guest-only acceptance helper; never install on the host desktop.",
+  "shell-version": ["51"]
+}
