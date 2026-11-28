@@ -10,7 +10,7 @@ import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 // events (virtual keyboard, evdev codes) and checks the native workspace layout.
 // It never removes workspaces or closes windows itself.
 const PRODUCT = 'workspace-extender@local.invalid';
-const KEY = {LEFTCTRL: 29, LEFTSHIFT: 42, LEFTALT: 56, UP: 103, LEFT: 105, RIGHT: 106, DOWN: 108};
+const KEY = {LEFTCTRL: 29, LEFTSHIFT: 42, LEFTALT: 56, UP: 103, LEFT: 105, RIGHT: 106, DOWN: 108, LEFTMETA: 125};
 const COMBOS = {
     right: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.RIGHT],
     left: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.LEFT],
@@ -18,6 +18,7 @@ const COMBOS = {
     down: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.DOWN],
     moveRight: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.LEFTALT, KEY.RIGHT],
     moveLeft: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.LEFTALT, KEY.LEFT],
+    newColumnRight: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.RIGHT],
 };
 
 export default class IntegrationProbe extends Extension {
@@ -153,6 +154,16 @@ export default class IntegrationProbe extends Extension {
         const restored = this._layout();
         this._check(restored === 'ACD|B*|_', 're-enable restores stack order', restored);
         await this._step('left', 'ACD*|B|_');
+
+        // E1: Super+Ctrl+Shift+Right puts the focused window into a new stack directly right.
+        windows.get('A').activate(global.get_current_time());
+        await this._wait(300);
+        // D is A's transient dialog; Mutter moves it together with A.
+        await this._step('newColumnRight', 'C|AD*|B|_');
+        await this._step('left', 'C*|AD|B|_');
+        await this._step('right', 'C|AD*|B|_');
+        await this._step('right', 'C|AD|B*|_');
+        await this._step('right', 'C|AD|B|_*');
     }
 
     async _reenable() {

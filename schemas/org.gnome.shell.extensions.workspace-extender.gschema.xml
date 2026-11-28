@@ -20,5 +20,10 @@
       <summary>Behaviour at the outer edges</summary>
       <description>stop: stay at the edge; cycle: continue at the opposite edge.</description>
     </key>
+    <key name="move-to-new-column-right" type="as">
+      <default><![CDATA[['<Super><Control><Shift>Right']]]></default>
+      <summary>Move the focused window into a new column directly to the right</summary>
+      <description>Creates a column right of the window's column, moves the window there and follows it. From the last column it uses the new-column slot. Unused by GNOME 51 defaults (checked 2026-11-28).</description>
+    </key>
   </schema>
 </schemalist>

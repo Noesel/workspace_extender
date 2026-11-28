@@ -41,7 +41,7 @@ Begründung: gewohnte Bedienung ohne neue Konflikte. Eigene neue Kürzel würden
 
 ### Neue Spalte direkt rechts (E1)
 
-Ein eigenes Kürzel „Fenster in neue Spalte rechts“ erzeugt direkt rechts neben der aktuellen Spalte eine neue Spalte, die übrigen rücken nach rechts. Das Fenster wird verschoben, die Ansicht folgt. Erzeugen, Verschieben und Aktivieren geschehen in einem synchronen Schritt ([Entscheidung 0002](0002-m2-native-dynamic-workspaces.md)). Am rechten Rand ist das gleichwertig mit „Fenster nach rechts verschieben“ auf den Neue-Spalte-Platz. Die Standardbelegung dieses Kürzels wird vor M2.6 auf Konflikte mit GNOME 51 geprüft und festgelegt.
+Ein eigenes Kürzel „Fenster in neue Spalte rechts“ erzeugt direkt rechts neben der aktuellen Spalte eine neue Spalte, die übrigen rücken nach rechts. Das Fenster wird verschoben, die Ansicht folgt. Erzeugen, Verschieben und Aktivieren geschehen in einem synchronen Schritt ([Entscheidung 0002](0002-m2-native-dynamic-workspaces.md)). Am rechten Rand ist das gleichwertig mit „Fenster nach rechts verschieben“ auf den Neue-Spalte-Platz. Standardbelegung: **Super+Ctrl+Shift+Rechts** (`move-to-new-column-right` im Schema, änderbar). Am 2026-11-28 im Test-VM-Gast über alle GNOME-51-Keybinding-Schemas geprüft und dort frei. Shift steht wie bei GNOMEs eigenen Kürzeln für „Fenster mitnehmen“. Registriert über `Main.wm.addKeybinding()`, beim Deaktivieren mit `removeKeybinding()` entfernt. Im VM-Integrationstest bestanden.
 
 ### Konfiguration: GSettings-Schema
 
@@ -63,7 +63,6 @@ Der entfernte Ansatz enthielt bereits Einfügen, Umordnen, Reservieren und Navig
 ## Offen
 
 - Verhalten, wenn eine andere Extension dieselben Aktionen übernimmt (der zuletzt Setzende gewinnt; bei der Rückgabe würde die Extension GNOMEs Original einsetzen).
-- Standardbelegung des Kürzels „Fenster in neue Spalte rechts“.
 - Identifikation reservierter Spalten in GSettings.
 - E4 (entfernter Merker, strikter Zeilenmodus), E6 (extern erzeugte Workspaces), E7 (Zuordnung im Speicher bei Sperrbildschirm).
 - Lösung für M3-Gesten (siehe Entscheidung 0002).

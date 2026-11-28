@@ -1,12 +1,14 @@
 // Takes over GNOME's own workspace shortcuts while the extension is enabled
 // (decision 0003, verified on GNOME 51). The user's key assignments are not
 // changed; only what the actions do. Shell-internal API, kept in this one place.
-import type Meta from 'gi://Meta';
+import type Gio from 'gi://Gio';
+import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import type {Direction} from '../workspaceModel.js';
 
 export type NavigationHandler = (direction: Direction, window: Meta.Window | null, time: number) => void;
+export type WindowHandler = (window: Meta.Window | null, time: number) => void;
 
 const DIRECTIONS: readonly Direction[] = ['left', 'right', 'up', 'down'];
 const MODES = Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW;
@@ -18,6 +20,20 @@ interface ShellWorkspaceSwitcher {
 
 export class WorkspaceKeybindings {
     #active = false;
+    #own: string[] = [];
+
+    /** Register an extension-owned shortcut whose keys come from the extension's GSettings. */
+    addOwn(name: string, settings: Gio.Settings, handler: WindowHandler): void {
+        Main.wm.addKeybinding(name, settings, Meta.KeyBindingFlags.PER_WINDOW, MODES,
+            (_display, window, event) => {
+                try {
+                    handler(window ?? null, event.get_time());
+                } catch (error) {
+                    logError(error as object, `Workspace Extender: ${name} failed`);
+                }
+            });
+        this.#own.push(name);
+    }
 
     enable(handler: NavigationHandler): void {
         for (const direction of DIRECTIONS) {
@@ -31,6 +47,9 @@ export class WorkspaceKeybindings {
 
     /** Hand GNOME's original behaviour back. Safe to call repeatedly. */
     disable(): void {
+        for (const name of this.#own)
+            Main.wm.removeKeybinding(name);
+        this.#own = [];
         if (!this.#active)
             return;
         const wm = Main.wm as unknown as ShellWorkspaceSwitcher;

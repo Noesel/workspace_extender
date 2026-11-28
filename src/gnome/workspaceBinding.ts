@@ -146,6 +146,36 @@ export class WorkspaceBinding {
         }
     }
 
+    /**
+     * Move a window into a new column directly right of its own column and follow it
+     * (E1, decision 0003). From the last column this is the new-column slot.
+     */
+    moveToNewColumnRight(window: Meta.Window | null, time: number): void {
+        if (!window || window.is_on_all_workspaces())
+            return;
+        this.#reconcile();
+        const source = window.get_workspace();
+        const sourceId = source ? this.#ids.get(source) : undefined;
+        if (sourceId === undefined || sourceId === this.#model.snapshot.newColumnSlotId)
+            return;
+        const {columnIndex} = this.#model.positionOf(sourceId);
+        const columns = this.#model.snapshot.columns;
+        const slotId = this.#model.snapshot.newColumnSlotId;
+        const slot = slotId === null ? null : this.#workspace(slotId);
+        if (columnIndex === columns.length - 1 && slot) {
+            // GNOME's own empty end workspace becomes the new column once the window lands there.
+            this.#switchTo(slot, window, time);
+            return;
+        }
+        this.#asOwner(() => {
+            const workspace = this.#manager.append_new_workspace(false, time);
+            this.#register(workspace);
+            this.#model.insertColumn(this.#freshColumnId(), this.#id(workspace), columnIndex + 1, false);
+            this.#applyOrder();
+            this.#switchTo(workspace, window, time);
+        });
+    }
+
     destroy(): void {
         for (const {object, id} of this.#signals)
             object.disconnect(id);

@@ -11,6 +11,7 @@ Solange die Extension aktiv ist, bekommen GNOMEs eigene Workspace-Kürzel die zw
 | Ctrl+Alt+Links/Rechts, Super+Bild↑/↓, Super+Alt+Links/Rechts | vorige/nächste Spalte; rechts der letzten Spalte liegt der Neue-Spalte-Platz (GNOMEs leerer End-Workspace) |
 | Ctrl+Alt+Hoch/Runter | im Stapel hoch/runter ([Entscheidung 0004](decisions/0004-m2-stacks-with-gravity.md)); über einem belegten obersten Workspace entsteht beim Hineinwechseln ein neuer leerer, runter endet an der Basis |
 | dieselben Kürzel mit Shift | Fenster mitnehmen und folgen; „Fenster nach rechts“ aus der letzten Spalte erzeugt eine neue Spalte |
+| Super+Ctrl+Shift+Rechts (eigenes Kürzel, änderbar) | Fenster in einen neuen Stapel direkt rechts des eigenen Stapels; die übrigen rücken nach rechts, die Ansicht folgt (E1) |
 
 - Leere Workspaces entfernt GNOME selbst, sobald man sie verlässt ([Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Die Extension ändert keine Desktop-Einstellungen und löscht keine Workspaces.
 - Die native Reihenfolge wird spaltenweise gehalten. Die Übersicht zeigt die Workspaces deshalb Spalte für Spalte hintereinander.
@@ -23,7 +24,7 @@ gsettings --schemadir ~/.local/share/gnome-shell/extensions/workspace-extender@l
   set org.gnome.shell.extensions.workspace-extender edge-mode cycle
 ```
 
-`horizontal-mode`: `lastPosition` (Standard), `sameRowClamped`, `sameRowStrict`. `edge-mode`: `stop` (Standard), `cycle`.
+`horizontal-mode`: `lastPosition` (Standard), `sameRowClamped`, `sameRowStrict`. `edge-mode`: `stop` (Standard), `cycle`. `move-to-new-column-right`: Liste von Tastenkombinationen, Standard `['<Super><Control><Shift>Right']`. Diese Kombination ist unter den GNOME-51-Standardkürzeln frei (im Gast am 2026-11-28 über alle Keybinding-Schemas geprüft).
 
 ## Aufbau
 
@@ -31,7 +32,7 @@ gsettings --schemadir ~/.local/share/gnome-shell/extensions/workspace-extender@l
 | --- | --- |
 | [src/workspaceModel.ts](../src/workspaceModel.ts) | GNOME-unabhängiges Modell ([Beschreibung](workspace-model-implementation.md)) |
 | [src/gnome/workspaceBinding.ts](../src/gnome/workspaceBinding.ts) | ordnet `Meta.Workspace`-Objekte Modell-IDs zu, gleicht native Signale ab (`workspace-added/-removed`, `workspaces-reordered`, `active-workspace-changed`, `window-added/-removed`), hält die native Reihenfolge und führt Navigation aus |
-| [src/gnome/keybindings.ts](../src/gnome/keybindings.ts) | Übernahme und Rückgabe der acht Workspace-Aktionen; einzige Stelle mit Shell-internen Aufrufen |
+| [src/gnome/keybindings.ts](../src/gnome/keybindings.ts) | Übernahme und Rückgabe der acht Workspace-Aktionen sowie das eigene Kürzel; einzige Stelle mit Shell-internen Aufrufen |
 | [src/extension.ts](../src/extension.ts) | Lebenszyklus: Einstellungen, Anbindung, Kürzel und Sitzungsgedächtnis. Ein fehlgeschlagenes `enable()` räumt sich selbst auf, weil GNOME danach kein `disable()` aufruft (M1-Befund) |
 | [schemas/](../schemas/org.gnome.shell.extensions.workspace-extender.gschema.xml) | GSettings-Schema |
 
@@ -63,7 +64,7 @@ Ist der gespeicherte Zustand ungültig, wird er verworfen und alles neu als eine
 
 [experiments/m2-integration](../experiments/m2-integration/README.md) startet im Test-VM-Gast eine isolierte GNOME-Shell-51-Sitzung mit dem gebauten Paket und einem Probe-Helper. Der Helper drückt die Kürzel über eine virtuelle Tastatur und prüft nach jedem Schritt die native Anordnung.
 
-Ergebnis vom 2026-11-28 ([m2-integration-results.json](m2-integration-results.json), `passed: true`, getestetes ZIP SHA-256 `ec67ee248817af219cdab63c800583c463650d76492f314a95ca92e2e4b656db`, Quellhashes im Bericht). Die Spalte „Anordnung“ nutzt diese Schreibweise: `|` trennt Workspaces, `*` markiert den aktiven, `_` steht für leer.
+Ergebnis vom 2026-11-28 ([m2-integration-results.json](m2-integration-results.json), `passed: true`, getestetes ZIP SHA-256 `18e20babb019ff8c11fdb8ba637b9967d78d3069d059a14c59e86e57e2340bd2`, Quellhashes im Bericht). Die Spalte „Anordnung“ nutzt diese Schreibweise: `|` trennt Workspaces, `*` markiert den aktiven, `_` steht für leer.
 
 | Schritt | Anordnung danach |
 | --- | --- |
@@ -81,8 +82,10 @@ Ergebnis vom 2026-11-28 ([m2-integration-results.json](m2-integration-results.js
 | zurück, B nach rechts, dann 3 weitere Zyklen aus Deaktivieren und Aktivieren, links, rechts | `ACD\|B*\|_`, `ACD*\|B\|_`, `ACD\|B*\|_` |
 | deaktiviert: Stapel 2 nativ nach vorn sortieren | bleibt `B*\|ACD\|_`, also handelt keine zurückgebliebene Verbindung |
 | Wiederaktivieren | Stapel-Reihenfolge wiederhergestellt: `ACD\|B*\|_` |
+| links, A fokussieren, Super+Ctrl+Shift+Rechts | `C\|AD*\|B\|_` (neuer Stapel zwischen den beiden; Dialog D folgt seinem Elternfenster A) |
+| links, rechts, rechts, rechts | `C*\|AD\|B\|_`, `C\|AD*\|B\|_`, `C\|AD\|B*\|_`, `C\|AD\|B\|_*` |
 
-Keine Fehlermeldungen der Extension im Sitzungsprotokoll, alle Fenster erhalten (28 Schritte).
+Keine Fehlermeldungen der Extension im Sitzungsprotokoll, alle Fenster erhalten (33 Schritte).
 
 **Fehlstart** ([m2-integration-failure-results.json](m2-integration-failure-results.json), `passed: true`, `run.py --fail-first-enable`). Eine wegwerfbare Testkopie des entpackten Pakets wirft beim ersten `enable()` nach der Kürzelübernahme `M2_INIT_PROBE`; das Produktpaket selbst bleibt unverändert. Die instrumentierte `extension.js` ist im Bericht gehasht.
 - GNOME meldet den Fehler und setzt den Zustand ERROR.
@@ -94,7 +97,6 @@ Keine Fehlermeldungen der Extension im Sitzungsprotokoll, alle Fenster erhalten 
 ## Bekannte Lücken dieses Stands
 
 - M2.7 ist technisch nachgewiesen (Zyklen, Abgleich, Fehlstart, Sperrbildschirm). Doppelte Signalhandler sind nur funktional ausgeschlossen: Nach dem Deaktivieren handelt nichts mehr, und jede Anbindung verbindet sich genau einmal. Eine direkte Zählung bietet GJS nicht. Die Abnahme erfolgt mit der M2-Gesamtabnahme, weil E6 noch vorläufig ist.
-- Das Kürzel „Fenster in neue Spalte direkt rechts“ (E1) fehlt; seine Standardbelegung ist offen.
 - Reservierte Spalten sind noch nicht einstellbar, weil ihre Identifikation im Schema offen ist. Die erste übernommene Spalte ist unreserviert; die letzte verbleibende Spalte bleibt immer erhalten.
 - Solange man auf dem leeren Platz oben auf der letzten Spalte steht, gibt es rechts keinen Neue-Spalte-Platz.
 - Die Übersicht, die Workspace-Punkte oben links und der Wechsel-Übergang sind linear beziehungsweise seitlich; Stapeldarstellung, vertikale Übergänge und eine 2D-Anzeige sind M3 (M3.3, M3.8, M3.9).

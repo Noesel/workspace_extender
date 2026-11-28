@@ -31,6 +31,8 @@ export default class WorkspaceExtender extends Extension {
             const keybindings = new WorkspaceKeybindings();
             this.#keybindings = keybindings;
             keybindings.enable((direction, window, time) => binding.navigate(direction, window, time));
+            keybindings.addOwn('move-to-new-column-right', settings,
+                (window, time) => binding.moveToNewColumnRight(window, time));
         } catch (error) {
             this.disable();
             throw error;
