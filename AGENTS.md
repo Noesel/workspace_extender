@@ -106,7 +106,7 @@ Once technologies, layout and commands are agreed, extend this file with actual 
 
 ## 11. Current development commands and boundaries
 
-The extension uses TypeScript with strict checking, including `skipLibCheck: false`, compiled to JavaScript ES modules for GJS. Keep compiler checks enabled and update exact dependency versions together with the lockfile. See the [development decision](docs/decisions/0001-m1-entwicklungsbasis.md).
+The extension uses TypeScript with strict checking, including `skipLibCheck: false`, compiled to JavaScript ES modules for GJS. Keep compiler checks enabled and update exact dependency versions together with the lockfile. See the [development decision](docs/decisions/0001-m1-development-baseline.md).
 
 Run these commands from the repository root:
 

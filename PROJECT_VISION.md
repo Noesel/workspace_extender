@@ -2,11 +2,11 @@
 
 ## 1. Vision
 
-Das Projekt soll eine GNOME-Erweiterung schaffen, die virtuelle Desktops nicht nur als eindimensionale Reihe oder starres zweidimensionales Raster organisiert, sondern als flexible, zweidimensionale Workspace-Struktur.
+Das Projekt soll eine GNOME-Extension schaffen, die virtuelle Desktops nicht nur als eindimensionale Reihe oder starres zweidimensionales Raster organisiert, sondern als flexible, zweidimensionale Workspace-Struktur.
 
 Die horizontale Ebene dient der Organisation verschiedener Arbeitsbereiche. Innerhalb jedes horizontalen Arbeitsbereichs können unabhängig voneinander beliebig viele vertikale Workspaces angelegt werden. Dadurch kann die Desktop-Struktur mit den tatsächlichen Anforderungen des Nutzers wachsen und sich an unterschiedliche Arbeitsweisen anpassen.
 
-Langfristig soll die Erweiterung nicht nur die Organisation und Navigation zwischen virtuellen Desktops verbessern, sondern auch die automatische Zuordnung von Anwendungen zu Arbeitsbereichen und die Wiederaufnahme einer Arbeitsumgebung nach einem Neustart ermöglichen.
+Langfristig soll die Extension nicht nur die Organisation und Navigation zwischen virtuellen Desktops verbessern, sondern auch die automatische Zuordnung von Anwendungen zu Arbeitsbereichen und die Wiederaufnahme einer Arbeitsumgebung nach einem Neustart ermöglichen.
 
 Das Projekt soll von Beginn an so entwickelt werden, dass es langfristig wartbar, verständlich, erweiterbar und zuverlässig ist. Perspektivisch soll daraus ein öffentliches Open-Source-Projekt entstehen, das auch von anderen Entwicklern und der Community weiterentwickelt werden kann.
 
@@ -88,14 +88,14 @@ Die folgenden Anforderungen sind grundlegende Projektziele und sollen während d
 
 ### 3.1 Wartbarkeit (Maintainability)
 
-- Der Quellcode soll verständlich, konsistent und leicht nachvollziehbar sein.
+- Der Source Code soll verständlich, konsistent und leicht nachvollziehbar sein.
 - Komponenten sollen klar abgegrenzte Verantwortlichkeiten besitzen.
 - Änderungen und Fehlerbehebungen sollen möglichst lokal vorgenommen werden können, ohne unnötige Auswirkungen auf andere Funktionen.
 - Unnötige Komplexität, redundanter Code und schwer nachvollziehbare Abhängigkeiten sollen vermieden werden.
 - Technische Entscheidungen sollen begründet und nachvollziehbar bleiben.
 - Die Wartung soll langfristig nicht vom Wissen einer einzelnen Person abhängen.
 
-### 3.2 Struktur und Erweiterbarkeit (Structure and Extensibility)
+### 3.2 Struktur und Extensibility (Structure and Extensibility)
 
 - Das Projekt soll eine klare und nachvollziehbare Architektur besitzen.
 - Workspace-Verwaltung, Benutzerinteraktion, Anwendungszuordnung und Session-Wiederherstellung sollen als getrennte Verantwortungsbereiche betrachtet werden.
@@ -109,7 +109,7 @@ Eine hochwertige Dokumentation soll integraler Bestandteil des Projekts sein.
 
 Sie soll insbesondere folgende Fragen beantworten:
 
-- Welches Problem löst die Erweiterung und wie wird sie verwendet?
+- Welches Problem löst die Extension und wie wird sie verwendet?
 - Wie wird sie installiert, konfiguriert und aktualisiert?
 - Wie ist das Projekt strukturiert und wie arbeiten seine Komponenten zusammen?
 - Wie wird die Entwicklungsumgebung eingerichtet?
@@ -118,7 +118,7 @@ Sie soll insbesondere folgende Fragen beantworten:
 - Welche GNOME-Versionen werden unterstützt und welche Einschränkungen sind bekannt?
 - Wie können externe Entwickler zum Projekt beitragen?
 
-Die Dokumentation soll gemeinsam mit dem Quellcode weiterentwickelt werden und den tatsächlichen Implementierungsstand widerspiegeln. Kommentare und Schnittstellenbeschreibungen sollen insbesondere dort helfen, wo der Code allein die Gründe oder Randbedingungen einer Implementierung nicht ausreichend erklärt.
+Die Dokumentation soll gemeinsam mit dem Source Code weiterentwickelt werden und den tatsächlichen Implementierungsstand widerspiegeln. Kommentare und Interface-Beschreibungen sollen insbesondere dort helfen, wo der Code allein die Gründe oder Randbedingungen einer Implementierung nicht ausreichend erklärt.
 
 ### 3.4 Testbarkeit und Zuverlässigkeit (Testability and Reliability)
 
@@ -129,7 +129,7 @@ Das Projekt soll von Beginn an auf eine hohe Testbarkeit ausgelegt sein.
 - Das Zusammenspiel mit GNOME soll unter realistischen Bedingungen geprüft werden.
 - Behobene Fehler sollen nach Möglichkeit durch Regressionstests abgesichert werden.
 - Änderungen sollen überprüfbar sein, bevor sie in eine veröffentlichte Version übernommen werden.
-- Das Aktivieren, Deaktivieren und Aktualisieren der Erweiterung soll die bestehende Desktop-Umgebung nicht unnötig beeinträchtigen.
+- Das Aktivieren, Deaktivieren und Aktualisieren der Extension soll die bestehende Desktop-Umgebung nicht unnötig beeinträchtigen.
 - Benutzerfenster und Arbeitsumgebungen sollen vor unbeabsichtigtem Verlust geschützt werden.
 
 Besonders relevante Testszenarien sind unterschiedlich lange Workspace-Spalten, dynamisches Anlegen und Verschieben, Navigation, Anwendungszuordnung, Neustarts sowie Änderungen an der GNOME-Umgebung.
@@ -138,11 +138,11 @@ Konkrete Testwerkzeuge, Coverage-Ziele und automatisierte Qualitätsprüfungen s
 
 ### 3.5 Langfristige GNOME-Kompatibilität
 
-Die Erweiterung soll mit dem Ziel entwickelt werden, auch bei zukünftigen GNOME-Versionen nutzbar beziehungsweise mit vertretbarem Aufwand anpassbar zu bleiben.
+Die Extension soll mit dem Ziel entwickelt werden, auch bei zukünftigen GNOME-Versionen nutzbar beziehungsweise mit vertretbarem Aufwand anpassbar zu bleiben.
 
-- Abhängigkeiten von GNOME-Schnittstellen sollen nachvollziehbar dokumentiert werden.
+- Abhängigkeiten von GNOME-Interfaces sollen nachvollziehbar dokumentiert werden.
 - Versionsabhängige Implementierungsdetails sollen möglichst von der eigentlichen Workspace-Logik getrennt bleiben.
-- Änderungen an GNOME sollen möglichst keine vollständige Neuimplementierung der Erweiterung erfordern.
+- Änderungen an GNOME sollen möglichst keine vollständige Neuimplementierung der Extension erfordern.
 - Kompatibilitätsprobleme sollen durch geeignete Tests möglichst frühzeitig erkannt werden.
 - Unterstützte Versionen und bekannte Einschränkungen sollen transparent kommuniziert werden.
 
@@ -155,8 +155,8 @@ Die folgenden Schritte beschreiben eine mögliche fachliche Reihenfolge. Sie ste
 ### Phase 1 – Anforderungen und technische Machbarkeit
 
 - Die gewünschte Workspace-Struktur und die wichtigsten Bedienabläufe konkretisieren.
-- Prüfen, welche GNOME-Schnittstellen die erforderlichen Workspace-Operationen ermöglichen.
-- Bestehende GNOME-Funktionen und Erweiterungen hinsichtlich geeigneter Lösungsansätze untersuchen.
+- Prüfen, welche GNOME-Interfaces die erforderlichen Workspace-Operationen ermöglichen.
+- Bestehende GNOME-Funktionen und Extensions hinsichtlich geeigneter Lösungsansätze untersuchen.
 - Technische Einschränkungen und Kompatibilitätsrisiken identifizieren.
 - Die Kernfunktionalität in einem kleinen technischen Prototyp validieren.
 
@@ -165,7 +165,7 @@ Die folgenden Schritte beschreiben eine mögliche fachliche Reihenfolge. Sie ste
 ### Phase 2 – Projektgrundlage und dynamische Workspace-Verwaltung
 
 - Eine verständliche, wartbare Projektstruktur entwickeln.
-- Eine geeignete Entwicklungs- und Testumgebung etablieren.
+- Eine geeignete Entwicklungs- und Test-Environment etablieren.
 - Dynamische horizontale Arbeitsbereiche und unabhängig erweiterbare vertikale Workspaces implementieren.
 - Navigation und das Verschieben von Fenstern zwischen bestehenden und neu angelegten Workspaces umsetzen.
 - Die grundlegenden Funktionen dokumentieren und automatisiert absichern.
@@ -179,7 +179,7 @@ Die folgenden Schritte beschreiben eine mögliche fachliche Reihenfolge. Sie ste
 - Typische Arbeitsabläufe und Grenzfälle in der praktischen Nutzung überprüfen.
 - Erkenntnisse aus der Nutzung in Funktionalität, Dokumentation und Tests einfließen lassen.
 
-**Ziel:** Eine intuitive und stabile Erweiterung, die sich im täglichen Einsatz bewährt.
+**Ziel:** Eine intuitive und stabile Extension, die sich im täglichen Einsatz bewährt.
 
 ### Phase 4 – Automatische Anwendungszuordnung
 
@@ -199,9 +199,9 @@ Die folgenden Schritte beschreiben eine mögliche fachliche Reihenfolge. Sie ste
 
 **Ziel:** Nach einem Neustart soll die vorherige Arbeitsumgebung möglichst vollständig wieder nutzbar sein.
 
-### Phase 6 – Öffentliche Bereitstellung und langfristige Weiterentwicklung
+### Phase 6 – Öffentliches Release und langfristige Weiterentwicklung
 
-- Die Erweiterung und ihre Dokumentation für die öffentliche Nutzung vorbereiten.
+- Die Extension und ihre Dokumentation für die öffentliche Nutzung vorbereiten.
 - Einen nachvollziehbaren Prozess für externe Beiträge, Fehlerberichte und Verbesserungen etablieren.
 - Die Kompatibilität mit unterstützten GNOME-Versionen überprüfen.
 - Die langfristige Wartung und Weiterentwicklung des Projekts ermöglichen.
@@ -210,7 +210,7 @@ Die folgenden Schritte beschreiben eine mögliche fachliche Reihenfolge. Sie ste
 
 ## 5. Open-Source- und Community-Vision
 
-Langfristig soll das Projekt in einem öffentlichen Repository bereitgestellt werden. Andere Entwickler sollen den Quellcode verstehen, Fehler beheben, neue Funktionen beitragen und die Erweiterung an zukünftige GNOME-Versionen anpassen können.
+Langfristig soll das Projekt in einem öffentlichen Repository bereitgestellt werden. Andere Entwickler sollen den Source Code verstehen, Fehler beheben, neue Funktionen beitragen und die Extension an zukünftige GNOME-Versionen anpassen können.
 
 Dafür sollen insbesondere folgende Voraussetzungen geschaffen werden:
 
@@ -222,7 +222,7 @@ Dafür sollen insbesondere folgende Voraussetzungen geschaffen werden:
 - Eine nachvollziehbare Entwicklungsgeschichte und transparente technische Entscheidungen.
 - Eine geeignete Open-Source-Lizenz, deren konkrete Auswahl noch aussteht.
 
-Die öffentliche Bereitstellung soll nicht erst Anlass sein, das Projekt wartbar zu gestalten. Die Voraussetzungen für externe Beiträge sollen bereits während der Entwicklung mitgedacht werden.
+Das öffentliche Release soll nicht erst Anlass sein, das Projekt wartbar zu gestalten. Die Voraussetzungen für externe Beiträge sollen bereits während der Entwicklung mitgedacht werden.
 
 ## 6. Bewusst offene Entscheidungen
 
@@ -232,7 +232,7 @@ Im weiteren Projektverlauf sind insbesondere zu klären:
 
 - Projektname, Lizenz und konkrete Repository-Plattform.
 - Programmiersprache, Architektur, Komponentenstruktur und technische Abhängigkeiten.
-- Konkrete GNOME-Schnittstellen und Umgang mit Versionsunterschieden.
+- Konkrete GNOME-Interfaces und Umgang mit Versionsunterschieden.
 - Bedienkonzept, Tastenkombinationen und grafische Darstellung.
 - Regeln für das Anlegen, Entfernen und Zuordnen von Workspaces.
 - Umfang und technische Umsetzung der Session-Wiederherstellung.
@@ -244,6 +244,6 @@ Diese Entscheidungen sollen auf Basis der Anforderungen, technischer Erkenntniss
 
 ## 7. Erfolgskriterien der Projektvision
 
-Die Vision ist erreicht, wenn die Erweiterung eine dynamische, nicht rechteckig begrenzte zweidimensionale Workspace-Organisation ermöglicht, sich im täglichen Einsatz zuverlässig nutzen lässt und langfristig um Anwendungszuordnung und technisch realisierbare Session-Wiederherstellung ergänzt werden kann.
+Die Vision ist erreicht, wenn die Extension eine dynamische, nicht rechteckig begrenzte zweidimensionale Workspace-Organisation ermöglicht, sich im täglichen Einsatz zuverlässig nutzen lässt und langfristig um Anwendungszuordnung und technisch realisierbare Session-Wiederherstellung ergänzt werden kann.
 
 Gleichzeitig soll das Projekt so verständlich, strukturiert, dokumentiert und getestet sein, dass auch andere Entwickler es eigenständig weiterentwickeln und bei Veränderungen der GNOME-Plattform anpassen können.

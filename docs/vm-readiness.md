@@ -1,9 +1,9 @@
 # M1.7 – Bereitschaft der separaten GNOME-Test-VM
 
-## Aktueller Stand: VM eingerichtet, M1.7 abgenommen (2026-11-28)
+## Aktueller Stand: VM eingerichtet, M1.7 accepted (2026-11-28)
 
 Die separate Test-VM wurde nach Klärung von E1–E6 aufgebaut und für die
-vollständige M1-Abnahme verwendet ([Abnahmebericht](m1-acceptance.md)). Die
+vollständige M1-Acceptance verwendet ([Acceptance-Report](m1-acceptance.md)). Die
 Abschnitte ab „Historischer Befund“ dokumentieren die Vorerhebung vom 2026-11-27;
 ihre KVM- und Speicherblocker sind durch den tatsächlichen Aufbau überholt.
 
@@ -11,7 +11,7 @@ ihre KVM- und Speicherblocker sind durch den tatsächlichen Aufbau überholt.
 | --- | --- |
 | Domain / Verbindung | `workspace-extender-m1-gnome51`, `qemu:///session`, KVM (über QMP `enabled: true` bestätigt) |
 | Ressourcen | 2 vCPUs, 4096 MiB RAM, 40 GiB QCOW2 unter `~/.local/share/workspace-extender-test-vm/m1-gnome51/`, UEFI, ein virtueller Bildschirm, keine Host-Dateifreigabe |
-| Medium | `Fedora-Workstation-Live-45-1.4.x86_64.iso`, SHA-256 gegen signierte Fedora-Prüfsumme bestätigt (Details im Abnahmebericht) |
+| Medium | `Fedora-Workstation-Live-45-1.4.x86_64.iso`, SHA-256 gegen signierte Fedora-Prüfsumme bestätigt (Details im Acceptance-Report) |
 | Gast | Fedora Workstation 45, `gnome-shell`/`mutter` `51.0-1.fc45`, `gjs` `1.90.0-1.fc45`, Wayland, Node.js 22.23.1, npm 10.9.8, Git, Python 3; Benutzer `tester`, deutsches Tastaturlayout |
 | Baseline | interner ausgeschalteter Snapshot `2026-11-28-01-09-48`, ohne Workspace-Extender-Installation; aktiv nur `background-logo@fedorahosted.org`, `dynamic-workspaces=false`, `num-workspaces=4` |
 
@@ -31,14 +31,14 @@ scp -P 2222 -i ~/.ssh/id_ed25519 DATEI tester@127.0.0.1:~/
 
 SSH erlaubt nur Schlüsselanmeldung. SPICE verwendet absichtlich
 `listen type='none'`; keine zusätzliche Netzwerkfreigabe anlegen. Virt Viewer
-ist zuverlässiger als GNOME Boxes, das nach Snapshot-Rücksetzungen wiederholt
+ist zuverlässiger als GNOME Boxes, das nach Snapshot-Resets wiederholt
 Anzeigeprobleme hatte. Für GNOME-Befehle über SSH im Gast
 `XDG_RUNTIME_DIR=/run/user/$(id -u)` und
 `DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus` setzen. Voraussetzung
 ist eine tatsächliche grafische Anmeldung von `tester`; SSH allein erzeugt keine
 Wayland-Sitzung. Eine dauerhafte automatische Anmeldung ist bewusst nicht eingerichtet.
 
-### Rücksetzen
+### Reset
 
 ```bash
 virsh -c qemu:///session shutdown workspace-extender-m1-gnome51 --mode agent
@@ -55,9 +55,9 @@ starten, Datei fehlt) bestand; der Revert wurde am 2026-11-28 mehrfach regulär
 verwendet. Ein früheres Bootproblem wurde durch Entfernen verbliebener
 Live-Kernel-/Initrd-/Cmdline-Einträge aus der Domain behoben.
 
-Historischer Befund: 2026-11-27, lesende Erhebung ungefähr 16:58–17:03 UTC; Ressourcen-Nachprüfung um 22:07 UTC. **Vorbereitung teilweise abgeschlossen; VM-Einrichtung und M1.7-Abnahme offen.** Es wurde keine VM angelegt oder gestartet, kein Medium heruntergeladen, nichts installiert und keine Desktop-Einstellung geändert. Die folgenden Beobachtungen gelten für diese Messzeitpunkte. Bei der späteren Planprüfung wurde keine neue Host-Erhebung durchgeführt. Werkzeug-, Ressourcen- und KVM-Angaben vor einem autorisierten Aufbau erneut gezielt prüfen; private Domain-/Datei-Inventare sind dafür nicht erforderlich.
+Historischer Befund: 2026-11-27, lesende Erhebung ungefähr 16:58–17:03 UTC; Ressourcen-Nachprüfung um 22:07 UTC. **Vorbereitung teilweise abgeschlossen; VM-Einrichtung und M1.7-Acceptance offen.** Es wurde keine VM angelegt oder gestartet, kein Medium heruntergeladen, nichts installiert und keine Desktop-Einstellung geändert. Die folgenden Beobachtungen gelten für diese Messzeitpunkte. Bei der späteren Planprüfung wurde keine neue Host-Erhebung durchgeführt. Werkzeug-, Ressourcen- und KVM-Angaben vor einem autorisierten Aufbau erneut gezielt prüfen; private Domain-/Datei-Inventare sind dafür nicht erforderlich.
 
-Grundlagen: [Arbeitsregeln](../AGENTS.md), [Projektvision](../PROJECT_VISION.md), [M1.7 und Definition of Done](../IMPLEMENTATION_PLAN.md), [Testanleitung](testing.md), [M0-Machbarkeitsbericht](m0-feasibility.md), [M0-Ergebnis](m0-results.json), [PoC-Anleitung](../experiments/m0/README.md) und [TypeScript-Entscheidung](decisions/0001-m1-entwicklungsbasis.md). Dieses Dokument ergänzt die Testanleitung um den historischen VM-Befund; es ersetzt weder deren Fortschreibung noch einen tatsächlichen Testnachweis.
+Grundlagen: [Arbeitsregeln](../AGENTS.md), [Projektvision](../PROJECT_VISION.md), [M1.7 und Definition of Done](../IMPLEMENTATION_PLAN.md), [Testanleitung](testing.md), [M0-Machbarkeitsbericht](m0-feasibility.md), [M0-Ergebnis](m0-results.json), [PoC-Anleitung](../experiments/m0/README.md) und [TypeScript-Entscheidung](decisions/0001-m1-development-baseline.md). Dieses Dokument ergänzt die Testanleitung um den historischen VM-Befund; es ersetzt weder deren Fortschreibung noch einen tatsächlichen Testnachweis.
 
 ## Ergebnis und Aussagegrenzen
 
@@ -67,7 +67,7 @@ Grundlagen: [Arbeitsregeln](../AGENTS.md), [Projektvision](../PROJECT_VISION.md)
 | Hostvirtualisierung | Hardwareprüfung von `virt-host-validate qemu` scheiterte am Messzeitpunkt auch außerhalb der Agent-Sandbox; `/dev/kvm` fehlte | KVM zum Erhebungszeitpunkt nicht als nutzbar nachgewiesen; kein Startversuch vorgenommen |
 | Verwaltungszugriff | Schreibgeschützter libvirt-Systemsocket erreichbar, null definierte Domains | libvirt-Verbindung funktioniert; keine vorhandene System-VM für M1.7 nachgewiesen |
 | Bestehende Integration | Gespeicherter M0-Nachweis: 33 erfolgreiche echte Headless-Wayland-Prüfungen, `vm: false` | Gilt für den begrenzten M0-PoC, nicht für das M1-Artefakt oder die VM |
-| M1.7 | Keine neue VM, keine Gastinstallation, kein erprobtes Rücksetzen, keine VM-Lifecycle-/Deinstallationstests | Keine M1-Abnahme oder GNOME-Kompatibilitätsfreigabe ableiten |
+| M1.7 | Keine neue VM, keine Gastinstallation, kein erprobtes Reset, keine VM-Lifecycle-/Deinstallationstests | Keine M1-Acceptance oder GNOME-Kompatibilitätsfreigabe ableiten |
 
 Die VM bleibt eine neue, separate GNOME-51-Wayland-Umgebung. Weder der laufende Hostdesktop noch M0s Headless-Sitzung sind ein vereinbarter Ersatz. Ein Rückfall auf QEMU-Softwareemulation wäre eine ausdrücklich abzustimmende Alternative mit anderer Leistungscharakteristik.
 
@@ -96,7 +96,7 @@ Zunächst wurden die sichtbaren Pfade in der Sandbox geprüft. Anschließend wur
 - Die Systempfade für `libvirt-sock`, `libvirt-sock-ro`, `virtqemud-sock` und `virtqemud-sock-ro` existierten außerhalb der Sandbox, waren darin aber nicht sichtbar. Ausschließlich über `qemu+unix:///system?socket=/run/libvirt/virtqemud-sock-ro` wurde mit `virsh --readonly` gelesen. Verbindung und Domainabfrage: Exitstatus 0; **null definierte Domains**. Kein schreibender Socketzugriff, keine XML-Abfrage einer bestehenden VM, keine VM-Aktion.
 - Für die aktuelle Benutzerlaufzeit waren weder monolithische noch modulare libvirt-Sockets unter `libvirt/` sichtbar. Ein Session-Daemon wurde nicht durch einen Verbindungsversuch gestartet. Das belegt keine generelle Unbenutzbarkeit von `qemu:///session` nach einer später autorisierten Einrichtung.
 
-Eine erfolgreiche libvirt-Verbindung belegt weder Hardwarebeschleunigung noch Gastgrafik, Wayland oder Erweiterungskompatibilität. Auch ein künftig erfolgreiches `KVM_GET_API_VERSION` würde zunächst nur Devicezugriff belegen; ein tatsächlicher Gaststart und Gastprüfung blieben erforderlich.
+Eine erfolgreiche libvirt-Verbindung belegt weder Hardwarebeschleunigung noch Gastgrafik, Wayland oder Extension-kompatibilität. Auch ein künftig erfolgreiches `KVM_GET_API_VERSION` würde zunächst nur Devicezugriff belegen; ein tatsächlicher Gaststart und Gastprüfung blieben erforderlich.
 
 ### Ressourcen am Messzeitpunkt
 
@@ -109,13 +109,13 @@ Die nachfolgende Tabelle dokumentiert die ursprüngliche Messung um 17 Uhr:
 | CPU | 12 sichtbare logische CPUs | Zwei vCPUs sind ein Planungskandidat; keine reservierte Kapazität oder Lastmessung |
 | RAM | Rund 15 GiB insgesamt, 5,3 GiB verfügbar laut `free -h` | 4 GiB für den Gast ließen am Messzeitpunkt nur ungefähr 1,3 GiB des verfügbaren Speichers vor Hypervisorbedarf übrig; keine ausreichende Reserve nachgewiesen |
 | Swap | Rund 2,6 von 8 GiB belegt | Keine Freigabe von Hostspeicher und kein Beenden laufender Anwendungen vorgenommen |
-| Workspace-Dateisystem | 475 GiB insgesamt, rund 33 GiB frei, 93 % belegt laut `df -h .` | 30 GiB virtuelle Gastkapazität plus eine unabhängig vollständig belegbare 30-GiB-Rücksetzkopie benötigen bereits 60 GiB, zusätzlich ISO, Protokolle und Hostreserve; passt hier nicht |
-| Temporärspeicher | `/tmp` ist tmpfs, rund 7,7 GiB groß | Kein geeigneter Ausweichspeicher für Gastdisk oder Rücksetzabbild; belegt RAM/Swap |
+| Workspace-Dateisystem | 475 GiB insgesamt, rund 33 GiB frei, 93 % belegt laut `df -h .` | 30 GiB virtuelle Gastkapazität plus eine unabhängig vollständig belegbare 30-GiB-Reset-Kopie benötigen bereits 60 GiB, zusätzlich ISO, Protokolle und Hostreserve; passt hier nicht |
+| Temporärspeicher | `/tmp` ist tmpfs, rund 7,7 GiB groß | Kein geeigneter Ausweichspeicher für Gastdisk oder Reset-Image; belegt RAM/Swap |
 | Prozessgrenzen | Abgefragte cgroup-Dateien `memory.max`, `memory.current`, `cpu.max` nicht sichtbar | Hostwerte sind keine zugesicherten Ressourcen dieses Agent-Prozesses oder eines späteren Hypervisors |
 
 Sparse-Dateien, Reflinks oder Snapshots können zunächst weniger Platz benötigen, reservieren aber weder freien Speicher noch das spätere Wachstum. Snapshot-Deltas können bis in die Größenordnung der Gastdisk wachsen. Vor Einrichtung freien Platz und RAM erneut prüfen und Speicherort, Wachstumsbudget sowie Hostreserve ausdrücklich festlegen. Der frühere Messstand in der Testanleitung und diese Momentaufnahme können wegen laufender Hostarbeit abweichen.
 
-### Vorhandene Testumgebungen ohne private Inhalte
+### Vorhandene Test-Environments ohne private Inhalte
 
 - Im aktuellen libvirt-Systembestand wurden ausschließlich Domains gezählt: null. Keine Domainnamen, Gastdisks oder Sitzungsinhalte wurden ausgegeben oder geöffnet.
 - An den üblichen aktuellen Benutzerpfaden für Boxes-Images und libvirt-QEMU-Definitionen waren keine Verzeichnisse vorhanden. Der System-Imageordner existiert, ist für diesen Benutzer jedoch nicht lesbar; weder sein Inhalt noch Berechtigungen wurden verändert. Andere Benutzer, benutzerdefinierte Speicherorte und Remote-Hypervisoren wurden nicht durchsucht. Eine globale Behauptung „keine VMs vorhanden“ wäre deshalb unzulässig.
@@ -208,32 +208,32 @@ Dieser Ablauf ist erst nach Entscheidungen E1–E5 unten und einem erneuten Ress
 4. **Neue VM erstellen.** Nach installierter Boxes-Hilfe: `+` → lokale ISO wählen → „Review and Create“/Überprüfung → vor dem Erstellen RAM und Diskkapazität setzen. Vorschlagswerte: Name `workspace-extender-m1-gnome51`, 2 vCPUs, 4 GiB RAM, 30 GiB virtuelle Disk, genau ein Display. Unter Einstellungen → Ressourcen CPU/RAM/Speicher kontrollieren. Das sind Kandidaten, keine bestätigten Fedora-Mindestwerte oder zugesagte ausreichende Ausstattung. Grafikkonfiguration, tatsächlichen KVM-Betrieb und Diskformat festhalten; kein Touchpad-/Performanceurteil aus dieser VM ableiten.
 5. **Installation isolieren.** Eigenen Gastbenutzer `m1-test` ohne persönliche Konten oder Daten anlegen. Kein Host-Home, keine privaten Shared Folders und keine USB-Geräte einbinden; automatische Zwischenablage-/Dateifreigabe und Gastnetzbedarf bewusst festlegen. Notwendige Gastpakete/Updates nur im autorisierten Aufbau installieren, Paketversionen danach einfrieren und protokollieren. Änderungen am aktiven Hostdesktop bleiben ausgeschlossen.
 6. **Ziel im Gast verifizieren.** Dort `cat /etc/os-release`, `gnome-shell --version`, `gjs --version`, `rpm -q gnome-shell mutter gjs` und `printenv XDG_SESSION_TYPE` ausführen. Die grafische Testsitzung muss tatsächlich GNOME 51/Wayland sein; Anmeldung und sichtbarer funktionierender Desktop sind Teil des Nachweises. Andere Hauptversion, X11 oder nicht ladende Shell: stoppen, Alternative abstimmen. Metadaten oder eine vorhandene Wayland-Umgebungsvariable allein reichen nicht.
-7. **Transfer und Baseline.** Nur das geprüfte M1-ZIP samt Prüfsumme und bei Bedarf eine bereinigte Quellstandkopie übertragen. Vorschlag: separates Transfermedium mit ausschließlich diesen Dateien, anschließend trennen; Erstellungswerkzeug/Verfahren dafür ist noch festzulegen. Keine implizite neue SSH-Freigabe oder Hostfreigabe anlegen. Vor Installation den leeren Erweiterungsbestand des Testbenutzers, Versionsstand und Baseline dokumentieren und das folgende Rücksetzverfahren erproben.
+7. **Transfer und Baseline.** Nur das geprüfte M1-ZIP samt Prüfsumme und bei Bedarf eine bereinigte Source-Kopie übertragen. Vorschlag: separates Transfermedium mit ausschließlich diesen Dateien, anschließend trennen; Erstellungswerkzeug/Verfahren dafür ist noch festzulegen. Keine implizite neue SSH-Freigabe oder Hostfreigabe anlegen. Vor Installation den leeren Extension-bestand des Testbenutzers, Versionsstand und Baseline dokumentieren und das folgende Reset-Verfahren erproben.
 
 Die grafischen Schritte stammen aus der zum installierten Boxes-Paket gehörenden Hilfe, nicht aus einem hier ausgeführten Einrichtungsversuch. Wenn diese Schritte auf dem ausgewählten Host abweichen, tatsächlichen Ablauf protokollieren und den Vorschlag korrigieren.
 
-## Rücksetzen reproduzierbar erproben
+## Reset reproduzierbar erproben
 
 **Vorschlag A: ausgeschaltete Baseline über Boxes-Snapshot**, sofern für die konkrete neue VM verfügbar. Kein Live-Speicherabbild benötigt; so werden keine laufenden Testprogramme zum vermeintlichen Session-Restore-Nachweis.
 
-1. Gast nach Installation, Versionsprüfung und Werkzeugvorbereitung, aber vor Erweiterungsinstallation vollständig herunterfahren. „Paused“, suspendiert oder gespeicherter RAM-Zustand ist keine ausgeschaltete Baseline. In der ausschließlich neuen VM `virsh -c qemu:///session domstate workspace-extender-m1-gnome51` beziehungsweise die tatsächlich gewählte Verbindung/Domain kontrollieren; Zustand muss ausgeschaltet sein.
-2. In Boxes für diese VM: Einstellungen → Snapshots → `+`; Baseline eindeutig `m1-clean-gnome51-<Datum>` nennen. Datum, installierte Gastversionen, Disk-/Firmwarekonfiguration und verfügbaren Hostplatz protokollieren. Fehlender Snapshot-Tab oder Snapshotfehler: Rücksetzen bleibt offen, keine Testabnahme starten.
-3. Gast starten und als harmlosen Rücksetztest eine ausschließlich dafür angelegte Datei erstellen: `printf 'reset-probe\n' > "$HOME/m1-reset-probe.txt"`. Wieder ordentlich ausschalten. Zum genannten Snapshot zurückkehren: Einstellungen → Snapshots → Baseline auswählen → Rücksetzen.
+1. Gast nach Installation, Versionsprüfung und Werkzeugvorbereitung, aber vor Extension-installation vollständig herunterfahren. „Paused“, suspendiert oder gespeicherter RAM-Zustand ist keine ausgeschaltete Baseline. In der ausschließlich neuen VM `virsh -c qemu:///session domstate workspace-extender-m1-gnome51` beziehungsweise die tatsächlich gewählte Verbindung/Domain kontrollieren; Zustand muss ausgeschaltet sein.
+2. In Boxes für diese VM: Einstellungen → Snapshots → `+`; Baseline eindeutig `m1-clean-gnome51-<Datum>` nennen. Datum, installierte Gastversionen, Disk-/Firmwarekonfiguration und verfügbaren Hostplatz protokollieren. Fehlender Snapshot-Tab oder Snapshotfehler: Reset bleibt offen, keine Test-Acceptance starten.
+3. Gast starten und als harmlosen Reset-Test eine ausschließlich dafür angelegte Datei erstellen: `printf 'reset-probe\n' > "$HOME/m1-reset-probe.txt"`. Wieder ordentlich ausschalten. Zum genannten Snapshot zurückkehren: Einstellungen → Snapshots → Baseline auswählen → Reset.
 4. Gast erneut starten: Marker muss fehlen; Paketversionen, GNOME-51-Wayland-Anmeldung und noch nicht installiertes M1-Artefakt müssen der Baseline entsprechen. Firmware-/Diskzustand und eventuelle weitere Datenträger müssen ebenfalls konsistent sein. Ein vorhandener Snapshot ohne diesen erfolgreichen Rücklauf reicht nicht.
-5. Vor jedem unabhängigen Lauf auf dieselbe ausgeschaltete Baseline zurückkehren. Vor dem Rücksetzen nur bereinigte Nachweise exportieren; anschließend Gastzustand erneut kontrollieren. Platzverbrauch vor und nach dem Lauf messen; bei fehlendem Wachstumsbudget stoppen.
+5. Vor jedem unabhängigen Lauf auf dieselbe ausgeschaltete Baseline zurückkehren. Vor dem Reset nur bereinigte Nachweise exportieren; anschließend Gastzustand erneut kontrollieren. Platzverbrauch vor und nach dem Lauf messen; bei fehlendem Wachstumsbudget stoppen.
 
-**Vorschlag B: vollständige Offline-Kopie**, wenn A nicht unterstützt oder ein unabhängiges Rücksetzabbild gewünscht wird. Zunächst eigenen ausreichend großen Speicherort festlegen. Nach vollständigem Ausschalten ausschließlich die neu angelegte Testdomain mit `virsh -c qemu:///session dumpxml workspace-extender-m1-gnome51 --inactive` sichern. Alle zu dieser Testdomain gehörenden beschreibbaren Datenträger und gegebenenfalls UEFI-NVRAM-/TPM-Zustand anhand ihrer Konfiguration identifizieren und gemeinsam kopieren; nur die QCOW2-Datei plus XML kann bei UEFI/TPM unvollständig sein. Keine privaten anderen Domains ansehen. Kopie, Pfade, Eigentümer/Modi und Prüfsummen in einem lokalen Manifest festhalten, ohne private Hostpfade ins Repository zu übernehmen.
+**Vorschlag B: vollständige Offline-Kopie**, wenn A nicht unterstützt oder ein unabhängiges Reset-Image gewünscht wird. Zunächst eigenen ausreichend großen Speicherort festlegen. Nach vollständigem Ausschalten ausschließlich die neu angelegte Testdomain mit `virsh -c qemu:///session dumpxml workspace-extender-m1-gnome51 --inactive` sichern. Alle zu dieser Testdomain gehörenden beschreibbaren Datenträger und gegebenenfalls UEFI-NVRAM-/TPM-Zustand anhand ihrer Konfiguration identifizieren und gemeinsam kopieren; nur die QCOW2-Datei plus XML kann bei UEFI/TPM unvollständig sein. Keine privaten anderen Domains ansehen. Kopie, Pfade, Eigentümer/Modi und Prüfsummen in einem lokalen Manifest festhalten, ohne private Hostpfade ins Repository zu übernehmen.
 
 Zum Rücklauf Boxes schließen, ausgeschalteten Zustand erneut prüfen und ausschließlich diese Testdateien am dokumentierten Ort zurückkopieren; bei geänderter Definition nur die gesicherte Testdomain wieder definieren. Vor Start Dateiprüfsummen mit der Baseline vergleichen und anschließend denselben Marker-/Versions-/Anmeldungstest durchführen. Konkrete Kopier-/Restorebefehle erst aus den tatsächlichen neuen Pfaden ableiten; keine universellen Überschreibbefehle und kein `virsh destroy` voraussetzen. Snapshot und Kopie niemals an laufenden Images manipulieren. Das bisherige Dateisystem bietet für eine vollständig belegbare 30-GiB-Disk samt Vollkopie nicht genug Platz.
 
 ## M1-Lifecycle und Deinstallation im Gast
 
-Maßgeblich bleibt die [Testanleitung](testing.md). Bei der Einsicht waren [M1-Einstieg](../src/extension.ts), [Metadaten](../metadata.json), [Build-/Prüfbefehle](../package.json) und [Paketierung](../scripts/package_extension.py) im gemeinsamen Arbeitsbaum vorhanden, aber hier nicht gebaut oder getestet. Der Einstieg war bewusst ressourcenfrei. Den endgültigen Quellstand und das Artefakt vor jedem Lauf erneut prüfen; spätere Quelländerungen können diese Beobachtung überholen.
+Maßgeblich bleibt die [Testanleitung](testing.md). Bei der Einsicht waren [M1-Einstieg](../src/extension.ts), [Metadaten](../metadata.json), [Build-/Prüfbefehle](../package.json) und [Packaging](../scripts/package_extension.py) im gemeinsamen Working Tree vorhanden, aber hier nicht gebaut oder getestet. Der Einstieg war bewusst ressourcenfrei. Die endgültige Revision und das Artefakt vor jedem Lauf erneut prüfen; spätere Quelländerungen können diese Beobachtung überholen.
 
 ### Artefakt und Ausgangszustand
 
 1. Auf dem freigegebenen Entwicklungsstand die endgültig dokumentierten Qualitätsbefehle ausführen. Die [Testanleitung](testing.md) dokumentiert inzwischen erfolgreiche lokale Läufe von `npm run check` und `npm run check:package`; sie ersetzen keinen Gastlauf. Exitstatus und ZIP-Hash festhalten. Die aktuelle technische UUID ist `workspace-extender@local.invalid`, das vorgesehene ZIP `build/workspace-extender@local.invalid.shell-extension.zip`; vor Verwendung gegen die finalen Metadaten prüfen.
-2. Baseline wiederherstellen. Im Gast Prüfsumme des übertragenen ZIP mit der Quellseite vergleichen. Quellstand und Artefaktidentität über Commit-ID und Inhalts-Hashes dokumentieren. Den frischen Checkout separat mit tatsächlich ausgeführten Befehlen nachweisen; die ursprüngliche Erhebung enthielt keinen solchen Nachweis.
+2. Baseline wiederherstellen. Im Gast Prüfsumme des übertragenen ZIP mit der Quellseite vergleichen. Revision und Artefaktidentität über Commit-ID und Inhalts-Hashes dokumentieren. Den frischen Checkout separat mit tatsächlich ausgeführten Befehlen nachweisen; die ursprüngliche Erhebung enthielt keinen solchen Nachweis.
 3. Zwei harmlose Testfenster öffnen, etwa Terminal und Texteditor mit dem synthetischen Text `M1-Fensterprobe`. Keine privaten Dateien benutzen. Fensterzahl, synthetischen Inhalt, Workspace-Zuordnung und die relevanten Einstellungen vor dem Test festhalten. Vor Logout/Neustart Testinhalt speichern; gewöhnliche Gastabmeldung darf Fenster beenden und ist von der Fenstererhalt-Prüfung getrennt.
 
 ### Erfolgreiche Aktivierung und Wiederholung
@@ -259,16 +259,16 @@ Nach jedem Schritt Fenster, Inhalt, Workspace-Zuordnung und relevante Einstellun
 
 In einer separaten, wegwerfbaren Gastkopie des geprüften Pakets eine eindeutig dokumentierte `throw new Error('M1_INIT_PROBE')`-Stelle im Aktivierungspfad verwenden. Ursprünglichen und veränderten Dateihash, genaue Änderung und Zeitpunkt sichern; keine permanente Fehleroption in die Produktdateien übernehmen. Wenn Ressourcen vorhanden sind, den Fehler nach deren Anlage auslösen, damit ihre Freigabe beobachtbar wird. Beim aktuell ressourcenfreien Einstieg prüft dies nur Fehlerdiagnose und erneutes Laden, keinen nicht vorhandenen Teilinitialisierungs-Cleanup.
 
-Moduländerungen durch eine neue Gastanmeldung sicher laden; einen bloßen Disable/Enable-Zyklus nicht als Neuladen des ES-Moduls behandeln. Aktivierung muss den erwarteten Fehler sichtbar machen, Fenster und Desktop müssen nutzbar bleiben. Cleanup entsprechend den tatsächlich eingeführten Ressourcen belegen. Anschließend die unveränderte geprüfte Paketversion wiederherstellen, erneut im Gast anmelden und erfolgreichen Enable/Disable/Enable-Lauf nachweisen. Die inzwischen konkretisierte Fehlerinjektionsanleitung und Messpunkte in der [Testanleitung](testing.md) verwenden und gegen das finale Artefakt prüfen; ohne diesen tatsächlichen Lauf bleibt das M1.7-Fehlerkriterium offen.
+Moduländerungen durch eine neue Gastanmeldung sicher laden; einen bloßen Disable/Enable-Zyklus nicht als Neuladen des ES-Moduls behandeln. Aktivierung muss den erwarteten Fehler sichtbar machen, Fenster und Desktop müssen nutzbar bleiben. Cleanup entsprechend den tatsächlich eingeführten Ressourcen belegen. Anschließend die unveränderte geprüfte Paketversion wiederherstellen, erneut im Gast anmelden und erfolgreichen Enable/Disable/Enable-Lauf nachweisen. Die inzwischen konkretisierte Fault-Injection-Anleitung und Messpunkte in der [Testanleitung](testing.md) verwenden und gegen das finale Artefakt prüfen; ohne diesen tatsächlichen Lauf bleibt das M1.7-Fehlerkriterium offen.
 
 ### Neustart, Deinstallation und Wiederinstallation
 
 1. Mit dem fehlerfreien Paket einmal ausschließlich den Gast regulär neu starten und danach GNOME 51/Wayland, Registrierung und erneutes Laden prüfen. Protokollieren, ob erneute manuelle Aktivierung nötig war. Keine Wiederherstellung laufender Prozesse oder zuvor offener Fenster fordern beziehungsweise behaupten; das gehört nicht zu M1.
 2. Nach Gastanmeldung die synthetischen Testfenster wieder öffnen. Deaktivieren, Fenster-/Einstellungszustand prüfen, dann im laufenden Gast `gnome-extensions uninstall workspace-extender@local.invalid` ausführen. Status dokumentieren. Während dieser Deaktivierung und Deinstallation müssen die bestehenden Testfenster einschließlich Inhalt erhalten bleiben.
-3. Abwesenheit in `gnome-extensions list --user` und des UUID-Verzeichnisses unter dem Gastdatenpfad prüfen. Den vorab dokumentierten Dateibestand vergleichen: Paketdateien und tatsächlich extensioneigene Ressourcen dürfen nicht zurückbleiben; fremde Einstellungen nicht überschreiben. Einen eventuell vom Shell-Werkzeug verbleibenden UUID-Eintrag in der Aktivierungskonfiguration gesondert protokollieren, nicht durch pauschales Zurücksetzen fremder Erweiterungen kaschieren.
-4. Nur im Gast neu anmelden. Erweiterung darf nicht weiter geladen werden oder unerwartet Fehler erzeugen. Dann aus sauberem Baseline-Stand unverändertes ZIP erneut installieren und Enable/Disable/Enable prüfen. Rücksetzverfahren abschließend wiederholen und dessen Ergebnis dokumentieren.
+3. Abwesenheit in `gnome-extensions list --user` und des UUID-Verzeichnisses unter dem Gastdatenpfad prüfen. Den vorab dokumentierten Dateibestand vergleichen: Paketdateien und tatsächlich extensioneigene Ressourcen dürfen nicht zurückbleiben; fremde Einstellungen nicht überschreiben. Einen eventuell vom Shell-Werkzeug verbleibenden UUID-Eintrag in der Aktivierungskonfiguration gesondert protokollieren, nicht durch pauschales Reset fremder Extensions kaschieren.
+4. Nur im Gast neu anmelden. Extension darf nicht weiter geladen werden oder unerwartet Fehler erzeugen. Dann aus sauberem Baseline-Stand unverändertes ZIP erneut installieren und Enable/Disable/Enable prüfen. Reset-Verfahren abschließend wiederholen und dessen Ergebnis dokumentieren.
 
-M2-Workspacefunktionen, Custom-Hot-Corners-Zusammenspiel, Multi-Monitor-Betrieb, Touchpad-Gesten und Performance bleiben außerhalb dieser M1-Abnahme. Die Metadaten mit Zielversion 51 sind keine Zusage für weitere Versionen oder bereits bestandene GNOME-Kompatibilität.
+M2-Workspacefunktionen, Custom-Hot-Corners-Zusammenspiel, Multi-Monitor-Betrieb, Touchpad-Gesten und Performance bleiben außerhalb dieser M1-Acceptance. Die Metadaten mit Zielversion 51 sind keine Zusage für weitere Versionen oder bereits bestandene GNOME-Kompatibilität.
 
 ## Gesammelte Entscheidungen und Blocker für den Hauptchat
 
@@ -278,8 +278,8 @@ M2-Workspacefunktionen, Custom-Hot-Corners-Zusammenspiel, Multi-Monitor-Betrieb,
 | E2 | Hypervisor und Verwaltungsumfang | Vorschlag vorhandene Boxes-/libvirt-Benutzersitzung ohne neue Pakete; System-libvirt oder skriptbasierte Anlage benötigen konkreten Rechte-/Werkzeugentscheid. Der System-RO-Zugriff allein legt keinen Verwaltungsweg fest. |
 | E3 | RAM-/Diskbudget und Speicherort | Vorschlag 2 vCPUs/4 GiB/30 GiB erst gegen konkrete Gastanforderungen und freie Hostreserve bestätigen. Externen ausreichend großen Platz oder anderes abgestimmtes Disk-/Snapshotbudget bestimmen; 33 GiB lokal genügen nicht für den Vollkopieplan. Keine privaten Hostanwendungen zur Ressourcenfreigabe eigenmächtig schließen. |
 | E4 | Installationsmedium und Bezug | Fedora-Workstation-45-ISO mit offizieller, authentifizierter SHA-256-Referenz wählen und spätere Downloads/Installationen freigeben. Gastpakete, Update-/Versionsstand und Netzbedarf festlegen; GNOME 51 und Wayland nach Installation tatsächlich prüfen. |
-| E5 | Transfer und Rücksetzen | Nur bereinigtes Artefakt/Quelle übertragen; separates Medium oder ausdrücklich begrenzte andere Übertragung festlegen. Vorschlag ausgeschalteter Boxes-Snapshot mit bestandenem Rücklauf; bei fehlender Unterstützung Offline-Kopie samt aller veränderlichen VM-Dateien. Konkrete Pfade und Speicherbedarf sind erst an der neuen VM bekannt. |
-| E6 | M1-Abnahmezugang und Fehlerinjektion | ZIP, UUID, Qualitätsbefehle und kontrollierter Initialisierungsfehler sind inzwischen in der [Testanleitung](testing.md) konkretisiert; vor dem Gastlauf gegen das finale Artefakt prüfen. Aktuell ressourcenfreier Einstieg braucht keine künstlichen Produktionsressourcen; tatsächlicher Fehler-/Wiederanlauf und Fenstererhalt bleiben dennoch Pflicht. |
+| E5 | Transfer und Reset | Nur bereinigtes Artefakt/Quelle übertragen; separates Medium oder ausdrücklich begrenzte andere Übertragung festlegen. Vorschlag ausgeschalteter Boxes-Snapshot mit bestandenem Rücklauf; bei fehlender Unterstützung Offline-Kopie samt aller veränderlichen VM-Dateien. Konkrete Pfade und Speicherbedarf sind erst an der neuen VM bekannt. |
+| E6 | M1-Acceptance-Zugang und Fault-Injection | ZIP, UUID, Qualitätsbefehle und kontrollierter Initialisierungsfehler sind inzwischen in der [Testanleitung](testing.md) konkretisiert; vor dem Gastlauf gegen das finale Artefakt prüfen. Aktuell ressourcenfreier Einstieg braucht keine künstlichen Produktionsressourcen; tatsächlicher Fehler-/Wiederanlauf und Fenstererhalt bleiben dennoch Pflicht. |
 
 Die VM-IDs E1–E6 gelten nur in diesem Dokument und sind von den M2-Produktentscheidungen E1–E7 im [M2-Detailplan](m2-plan.md) zu unterscheiden. Ein positiver Beschluss ersetzt keinen tatsächlichen Test. Vorhandene Nutzerentscheidungen – TypeScript/GJS, separate neue VM und GNOME 51/Wayland – werden dadurch nicht erneut zur Disposition gestellt.
 
@@ -289,6 +289,6 @@ Neben den verlinkten Repository-Nachweisen wurden die **lokal installierten**, z
 
 `KVM_GET_API_VERSION` wurde gegen den vorhandenen Linux-Header `/usr/include/linux/kvm.h` geprüft (`KVMIO=0xAE`, `_IO(KVMIO, 0x00)`, API-Version 12); der Geräteaufruf selbst blieb wegen des fehlenden Geräts unausgeführt. Dokumentprüfung: 15 relative Links auf vorhandene Ziele, ausgeglichene Codeblöcke und keine nachgestellten Leerzeichen; alle vier Shell-Codeblöcke mit `bash -n` und die enthaltenen Python-Heredocs mit `compile()` ausschließlich syntaktisch geprüft, ohne ihre Befehle auszuführen. Diese Dokumentprüfungen bestanden und sind keine Integrationstests.
 
-**Historischer Status vom 2026-11-27:** teilweise vorbereitet, durch fehlenden KVM-Nachweis und ungeklärte Ressourcen blockiert. **Aktueller Status (2026-11-28): M1.7 abgenommen**; siehe Abschnitt „Aktueller Stand“ oben und den [Abnahmebericht](m1-acceptance.md). Der jeweils aktuelle M1-Paket-/Checkoutstand steht in der [Testanleitung](testing.md) und im [Implementierungsplan](../IMPLEMENTATION_PLAN.md).
+**Historischer Status vom 2026-11-27:** teilweise vorbereitet, durch fehlenden KVM-Nachweis und ungeklärte Ressourcen blockiert. **Aktueller Status (2026-11-28): M1.7 accepted**; siehe Abschnitt „Aktueller Stand“ oben und den [Acceptance-Report](m1-acceptance.md). Der jeweils aktuelle M1-Paket-/Checkoutstand steht in der [Testanleitung](testing.md) und im [Implementierungsplan](../IMPLEMENTATION_PLAN.md).
 
-Für künftige Läufe dieselbe Baseline über das oben beschriebene Rücksetzverfahren verwenden und neue Quellstände erneut vollständig abnehmen; die M1-Abnahme gilt nur für `5e73252`.
+Für künftige Läufe dieselbe Baseline über das oben beschriebene Reset-Verfahren verwenden und neue Quellstände erneut vollständig der Acceptance unterziehen; die M1-Acceptance gilt nur für `5e73252`.

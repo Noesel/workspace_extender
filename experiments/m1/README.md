@@ -2,7 +2,7 @@
 
 Diese Hilfen gehören ausschließlich in die ausdrücklich freigegebene separate
 GNOME-51-Wayland-VM. Sie sind weder Produktcode noch ein Ersatz durch Shell-Mocks.
-Der [Abnahmebericht](../../docs/m1-acceptance.md) unterscheidet Quellstand,
+Der [Acceptance-Report](../../docs/m1-acceptance.md) unterscheidet Revision,
 manuelle Vorprüfungen und diesen automatisierten Lauf.
 
 ## Voraussetzungen und Einrichtung
@@ -29,7 +29,7 @@ Baseline-Snapshot prüfen. Ein Skriptaufruf autorisiert keine andere Umgebung.
 3. `observer/metadata.json` und `observer/extension.js` als gleichnamige Dateien
    an der Wurzel eines separaten ZIPs paketieren. Dieses ZIP und das geprüfte
    Original-ZIP im Gast mit `gnome-extensions install` installieren. Die beiden
-   UUIDs für die nächste Anmeldung aktivieren; bestehende andere Erweiterungen
+   UUIDs für die nächste Anmeldung aktivieren; bestehende andere Extensions
    erhalten. Danach im Gast neu anmelden. Kein `--force`, kein Shell-Unsafe-Mode,
    keine Änderung an SELinux und keine Installation auf dem Hostdesktop.
 
@@ -67,7 +67,7 @@ python3 experiments/m1/run.py uninstall --output build/m1-acceptance/uninstall.j
 Dieser Lauf prüft dieselben Fensterbedingungen bei Disable und Uninstall sowie
 das Verschwinden aus Benutzerliste und UUID-Verzeichnis. Eine weitere
 Gastanmeldung ist anschließend notwendig, um das tatsächlich entladene Modul
-zu prüfen. Die JSON-Berichte vor einem Rücksetzen außerhalb der VM sichern.
+zu prüfen. Die JSON-Berichte vor einem Reset außerhalb der VM sichern.
 
 Für den zusätzlichen Fenstererhalt beim Initialisierungsfehler auf einer sauberen
 Baseline die dokumentierte Fehlervariante anstelle des Originals installieren.
@@ -90,14 +90,14 @@ sichern und ausschließlich die autorisierte Gast-Baseline wiederherstellen.
 ## Grenzen und Fehlerverhalten
 
 Jeder fehlgeschlagene Vergleich ergibt einen Fehlerstatus und einen Bericht mit
-`passed: false`. Unvollständige Berichte sind keine bestandene Abnahme.
-Der Runner meldet weder Abnahme von M2-Code noch beliebiger eigener Ressourcen
+`passed: false`. Unvollständige Berichte sind keine bestandene Acceptance.
+Der Runner meldet weder Acceptance von M2-Code noch beliebiger eigener Ressourcen
 des ressourcenfreien M1-Einstiegs. Fensteridentitäten werden innerhalb derselben
 Sitzung verglichen; ein Neustart ist keine Session-Restore-Prüfung.
 
 Nach der Anmeldung kann GNOMEs Übersicht Tastatureingaben abfangen. Der Runner
 schließt sie mit Escape und fokussiert gezielt den synthetischen GTK-Knopf.
-Ein früherer Testhilfe-Lauf ohne diese Schritte scheiterte vor den
+Ein früherer Test-Helper-Lauf ohne diese Schritte scheiterte vor den
 Produkt-Lifecycle-Prüfungen; die Eingabeassertion wurde nicht abgeschwächt.
 
 Der Runner fährt keine VM herunter, setzt keinen Snapshot zurück, meldet keinen

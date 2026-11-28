@@ -1,23 +1,23 @@
 # Dynamische GNOME-Workspaces
 
-Geplant ist eine GNOME-Erweiterung für horizontale Arbeitsbereiche mit unabhängig langen vertikalen Workspace-Spalten. Ziele und offene Produktentscheidungen stehen in der [Projektvision](PROJECT_VISION.md), die Arbeitspakete im [Implementierungsplan](IMPLEMENTATION_PLAN.md).
+Geplant ist eine GNOME-Extension für horizontale Arbeitsbereiche mit unabhängig langen vertikalen Workspace-Spalten. Ziele und offene Produktentscheidungen stehen in der [Projektvision](PROJECT_VISION.md), die Work Packages im [Implementierungsplan](IMPLEMENTATION_PLAN.md).
 
 ## Aktueller Stand
 
-M0 ist abgeschlossen. Der [isolierte PoC](experiments/m0/README.md) hat native Workspace-Operationen auf einer echten GNOME-51.1-Headless-Wayland-Sitzung nachgewiesen. Die [M1-Entwicklungsbasis](docs/decisions/0001-m1-entwicklungsbasis.md) verwendet nach ausdrücklicher Entscheidung TypeScript mit strenger Typprüfung und erzeugt JavaScript-ES-Module für GJS.
+M0 ist abgeschlossen. Der [isolierte PoC](experiments/m0/README.md) hat native Workspace-Operationen auf einer echten GNOME-51.1-Headless-Wayland-Sitzung nachgewiesen. Die [M1-Development-Baseline](docs/decisions/0001-m1-development-baseline.md) verwendet nach ausdrücklicher Entscheidung TypeScript mit strengem Type-Checking und erzeugt JavaScript-ES-Module für GJS.
 
-Die minimale Erweiterung besitzt noch keine Workspace-Funktionen, Einstellungen, Gesten oder UI-Elemente. Sie belegt keine eigenen Signale oder laufenden Arbeiten. Lokale Typprüfung, Tests, Build und Paketprüfung sind eingerichtet. GNOME 51 unter Wayland ist das initiale Testziel; lokale Prüfungen und die separate VM-Abnahme (Fedora 45, GNOME Shell 51.0, Wayland) sind für den M1-Stand nachgewiesen ([M1-Abnahme](docs/m1-acceptance.md)). Eine produktive Kompatibilitätsfreigabe folgt daraus nicht.
+Die minimale Extension besitzt noch keine Workspace-Funktionen, Einstellungen, Gesten oder UI-Elemente. Sie belegt keine eigenen Signale oder laufenden Arbeiten. Lokales Type-Checking, Tests, Build und Paketprüfung sind eingerichtet. GNOME 51 unter Wayland ist das initiale Testziel; lokale Prüfungen und die separate VM-Acceptance (Fedora 45, GNOME Shell 51.0, Wayland) sind für den M1-Stand nachgewiesen ([M1-Acceptance](docs/m1-acceptance.md)). Eine produktive Kompatibilitätsfreigabe folgt daraus nicht.
 
 ## Lokal entwickeln und prüfen
 
-Benötigt werden Node.js ab 22.18, npm, Python 3 mit Standardbibliothek, GJS und das Paketierungswerkzeug `gnome-extensions`. Erprobt wurden Node.js 22.23.1, npm 10.9.8, Python 3.15.2 und GJS 1.90.1 auf Fedora 45. Die festgeschriebenen npm-Pakete sind ausschließlich Entwicklungsabhängigkeiten.
+Benötigt werden Node.js ab 22.18, npm, Python 3 mit Standardbibliothek, GJS und das Packaging-Tool `gnome-extensions`. Erprobt wurden Node.js 22.23.1, npm 10.9.8, Python 3.15.2 und GJS 1.90.1 auf Fedora 45. Die festgeschriebenen npm-Pakete sind ausschließlich Entwicklungsabhängigkeiten.
 
 ```sh
 npm ci --ignore-scripts
 npm run check
 ```
 
-`check` führt strenge Typprüfung, 15 Pakettests, die sieben vorhandenen M0-Launcher-Tests, den Build und die Paketprüfung aus. Dafür wird keine laufende GNOME-Sitzung benötigt. Es werden keine Workspaces oder Desktop-Einstellungen verändert und keine Erweiterung installiert.
+`check` führt strenges Type-Checking, 15 Pakettests, die sieben vorhandenen M0-Launcher-Tests, den Build und die Paketprüfung aus. Dafür wird keine laufende GNOME-Sitzung benötigt. Es werden keine Workspaces oder Desktop-Einstellungen verändert und keine Extension installiert.
 
 Weitere Befehle:
 
@@ -32,13 +32,13 @@ Weitere Befehle:
 
 Das erzeugte Artefakt heißt `build/workspace-extender@local.invalid.shell-extension.zip`. Es enthält ausschließlich `metadata.json` und den kompilierten Einstieg `extension.js`. `workspace-extender@local.invalid` ist eine technische Entwicklungskennung; öffentliche Identität und Projektlizenz bleiben offen. Das npm-Projekt ist entsprechend als privat und `UNLICENSED` markiert.
 
-Die [Test- und Installationsanleitung](docs/testing.md) beschreibt die erprobte Bereitstellung ausschließlich in der separaten Test-VM. Den M0-PoC nicht manuell im aktiven Desktop installieren.
+Die [Test- und Installationsanleitung](docs/testing.md) beschreibt das erprobte Deployment ausschließlich in der separaten Test-VM. Den M0-PoC nicht manuell im aktiven Desktop installieren.
 
 ## Einstieg
 
 - [Mitwirkung und Entwicklungsworkflow](CONTRIBUTING.md)
 - [M0-Machbarkeitsbericht](docs/m0-feasibility.md) und [Versuchsprogramm mit Testbefehlen](experiments/m0/README.md)
-- [Angenommene Technologie und lokale Architektur für M1](docs/decisions/0001-m1-entwicklungsbasis.md)
+- [Angenommene Technologie und lokale Architektur für M1](docs/decisions/0001-m1-development-baseline.md)
 - [Teststrategie, VM-Vorbereitung und Prüfstand](docs/testing.md)
 
-Die [M0-Ergebnisse](docs/m0-feasibility.md) bleiben von der M1-Abnahme getrennt. Workspace-Kern, optionale zweiachsige Drei-Finger-Gesten, Anwendungszuordnung, Session-Wiederherstellung, CI-Anbieter und öffentliche Veröffentlichung gehören zu ihren späteren Milestones.
+Die [M0-Ergebnisse](docs/m0-feasibility.md) bleiben von der M1-Acceptance getrennt. Workspace-Kern, optionale zweiachsige Drei-Finger-Gesten, Anwendungszuordnung, Session-Wiederherstellung, CI-Anbieter und öffentliche Veröffentlichung gehören zu ihren späteren Milestones.

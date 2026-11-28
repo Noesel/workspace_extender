@@ -4,16 +4,16 @@ Die [Arbeitsregeln](AGENTS.md), [Projektvision](PROJECT_VISION.md) und der [Impl
 
 ## Eine Änderung vorbereiten
 
-1. Arbeitsbaum und vorhandene Branches mit `git status --short` und `git branch --list` prüfen. Bestehende Änderungen erhalten.
+1. Working Tree und vorhandene Branches mit `git status --short` und `git branch --list` prüfen. Bestehende Änderungen erhalten.
 2. Milestone, Task-ID, Umfang und beobachtbare Akzeptanzkriterien festhalten. Spätere Milestones nicht nebenbei implementieren.
 3. Relevante Dokumentation und Tests lesen. GNOME-APIs gegen die tatsächliche Zielversion prüfen und Quellen für wesentliche Annahmen festhalten.
 4. Offene Entscheidungen mit Auswirkungen auf Verhalten, Architektur, Abhängigkeiten, Lizenz oder Kompatibilität vor der Umsetzung abstimmen. Gewöhnliche reversible Implementierungsdetails innerhalb des vereinbarten Umfangs selbst entscheiden.
 
 ## Branches und Freigaben
 
-Änderungen werden nach Feature organisiert. Einen passenden bestehenden Feature-Branch weiterverwenden. Neue Feature-Branches erhalten das Schema `<ticketnummer>-feature/<kurzbeschreibung>`; die Ticketnummer muss tatsächlich zugewiesen sein. Keine Nummer erfinden und nicht automatisch pro Arbeitspaket einen Branch anlegen.
+Änderungen werden nach Feature organisiert. Einen passenden bestehenden Feature-Branch weiterverwenden. Neue Feature-Branches erhalten das Schema `<ticketnummer>-feature/<kurzbeschreibung>`; die Ticketnummer muss tatsächlich zugewiesen sein. Keine Nummer erfinden und nicht automatisch pro Work Package einen Branch anlegen.
 
-Der Integrationsbranch heißt `development`. Seine Existenz vor der Verwendung prüfen. Die Dokumentation allein autorisiert weder seine Anlage noch einen Merge. Commit, Push und Merge erfolgen ausschließlich auf ausdrückliche Anweisung des Nutzers. Dasselbe gilt für Veröffentlichung, Releases und Änderungen an Remotes. Ein Repository ohne ersten Commit erlaubt noch keinen normalen frischen Checkout; diesen Zustand vor einer entsprechenden Prüfung berücksichtigen.
+Der Integration-Branch heißt `development`. Seine Existenz vor der Verwendung prüfen. Die Dokumentation allein autorisiert weder seine Anlage noch einen Merge. Commit, Push und Merge erfolgen ausschließlich auf ausdrückliche Anweisung des Nutzers. Dasselbe gilt für Veröffentlichung, Releases und Änderungen an Remotes. Ein Repository ohne ersten Commit erlaubt noch keinen normalen frischen Checkout; diesen Zustand vor einer entsprechenden Prüfung berücksichtigen.
 
 ## Implementierung und Review
 
@@ -24,13 +24,13 @@ Der Integrationsbranch heißt `development`. Seine Existenz vor der Verwendung p
 - Tests decken tatsächlich eingeführtes Verhalten, Grenzen und Fehler ab; Fehler liefern einen Fehlerstatus. Ein Mock-Ergebnis wird nicht als GNOME-Kompatibilitätsnachweis gewertet.
 - Relevante lokale Prüfungen und Artefaktprüfung sind ausgeführt; echte GNOME-Tests erfolgen in der separaten VM. Ausstehende Prüfungen und ihre Gründe sind genannt.
 - Dokumentation und Beispiele stimmen mit dem implementierten Stand überein. Keine Zugangsdaten, privaten Sitzungsdaten oder ungeprüften fremden Code übernehmen.
-- Abschließend Diff und Arbeitsbaum prüfen. Bei neuen, noch unversionierten Dateien auch deren Inhalt prüfen; `git diff` allein zeigt sie nicht.
+- Abschließend Diff und Working Tree prüfen. Bei neuen, noch unversionierten Dateien auch deren Inhalt prüfen; `git diff` allein zeigt sie nicht.
 
-Für lokale Änderungen die festgeschriebenen Werkzeuge mit `npm ci --ignore-scripts` installieren und `npm run check` ausführen. Das umfasst Typprüfung, Pakettests, M0-Launcher-Regressionen, Build und Prüfung des installierbaren ZIPs. Die Befehle sind für spätere CI-Aufrufe geeignet; es ist noch kein CI-Anbieter konfiguriert. Einzelbefehle und tatsächlich erhobene Nachweise stehen in der [Testanleitung](docs/testing.md).
+Für lokale Änderungen die festgeschriebenen Werkzeuge mit `npm ci --ignore-scripts` installieren und `npm run check` ausführen. Das umfasst Type-Checking, Pakettests, M0-Launcher-Regressionen, Build und Prüfung des installierbaren ZIPs. Die Befehle sind für spätere CI-Aufrufe geeignet; es ist noch kein CI-Anbieter konfiguriert. Einzelbefehle und tatsächlich erhobene Nachweise stehen in der [Testanleitung](docs/testing.md).
 
-`src/` enthält ausschließlich den TypeScript-Erweiterungscode und seine Typimporte. GNOME-/Node-Typen nicht unbemerkt vermischen. Der Compiler prüft mit `strict` und ohne `skipLibCheck`; Fehler nicht durch `any`, abgeschaltete Prüfungen oder unterdrückte Meldungen umgehen. Neue Entwicklungsabhängigkeiten nur bei konkretem Bedarf nach Herkunfts-/Lizenzprüfung hinzufügen. Exakte direkte Versionen und die transitive Auflösung im Lockfile gemeinsam pflegen.
+`src/` enthält ausschließlich den TypeScript-Extension-Code und seine Typimporte. GNOME-/Node-Typen nicht unbemerkt vermischen. Der Compiler prüft mit `strict` und ohne `skipLibCheck`; Fehler nicht durch `any`, abgeschaltete Prüfungen oder unterdrückte Meldungen umgehen. Neue Entwicklungsabhängigkeiten nur bei konkretem Bedarf nach Herkunfts-/Lizenzprüfung hinzufügen. Exakte direkte Versionen und die transitive Auflösung im Lockfile gemeinsam pflegen.
 
-Die minimale Erweiterung besitzt noch keine eigenen Laufzeitressourcen. Deshalb enthalten die lokalen Tests keine künstlichen Signalhandler oder eine vorgezogene Workspace-Verwaltung. Sobald Verhalten oder Ressourcen hinzukommen, sind ihre Fehler- und Cleanup-Pfade mit Tests einzuführen. Erfolgreiche Pakettests oder Syntaxprüfungen belegen kein Laden in GNOME; die echte VM-Prüfung bleibt erforderlich.
+Die minimale Extension besitzt noch keine eigenen Laufzeitressourcen. Deshalb enthalten die lokalen Tests keine künstlichen Signalhandler oder eine vorgezogene Workspace-Verwaltung. Sobald Verhalten oder Ressourcen hinzukommen, sind ihre Fehler- und Cleanup-Pfade mit Tests einzuführen. Erfolgreiche Pakettests oder Syntaxprüfungen belegen kein Laden in GNOME; die echte VM-Prüfung bleibt erforderlich.
 
 ## Entscheidungen dokumentieren
 
@@ -44,4 +44,4 @@ Ein angenommener Entwurf kann noch offene technische Nachweise haben; diese sepa
 
 ## Abschluss einer Änderung
 
-Task-ID und Status, Ergebnis, tatsächlich ausgeführte Tests, offene Pflichtprüfungen, Risiken und nächsten Schritt berichten. Im Plan nur nachweislich vollständige Arbeitspakete abhaken. Ein vollständiger M1-Abschluss setzt unter anderem frischen Checkout, Paketprüfung und reale VM-Lifecycle-Tests einschließlich Fehlerbereinigung und Deinstallation voraus.
+Task-ID und Status, Ergebnis, tatsächlich ausgeführte Tests, offene Pflichtprüfungen, Risiken und nächsten Schritt berichten. Im Plan nur nachweislich vollständige Work Packages abhaken. Ein vollständiger M1-Abschluss setzt unter anderem frischen Checkout, Paketprüfung und reale VM-Lifecycle-Tests einschließlich Fehlerbereinigung und Deinstallation voraus.

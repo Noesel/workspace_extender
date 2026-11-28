@@ -1,6 +1,6 @@
-# M1-Abnahme am 28.11.2026
+# M1-Acceptance am 28.11.2026
 
-Status: **M1.3, M1.4 und M1.7 abgenommen** (Abschlussprüfung 28.11.2026,
+Status: **M1.3, M1.4 und M1.7 accepted** (Abschlussprüfung 28.11.2026,
 ca. 21:00 MEZ). Alle Pflichtprüfungen in der separaten GNOME-51-Wayland-VM
 sind ausgeführt, die Nachweise sind außerhalb der VM gesichert und die Baseline
 ist abschließend wiederhergestellt. Kriterienabgleich und Grenzen stehen am Ende.
@@ -8,9 +8,9 @@ ist abschließend wiederhergestellt. Kriterienabgleich und Grenzen stehen am End
 ## Eindeutiger Referenzstand
 
 Getestet wird ausschließlich der saubere separate Checkout von
-`5e73252f92d4d6a530f489318a715809dd15f122`. Sein Arbeitsbaum war bei der Prüfung
+`5e73252f92d4d6a530f489318a715809dd15f122`. Sein Working Tree war bei der Prüfung
 leer. Die parallel begonnenen uncommitteten M2-Dateien und Änderungen an der
-Paketkonfiguration gehören nicht zu dieser Abnahme und werden nicht verändert.
+Paketkonfiguration gehören nicht zu dieser Acceptance und werden nicht verändert.
 
 | Gegenstand | SHA-256 |
 | --- | --- |
@@ -29,7 +29,7 @@ manuellen Protokolls zugeordnet; ihre Quelle wurde nicht erneut gebaut, die
 gesicherte Host-Kopie ihres ZIPs stimmt beim Abschluss mit dem Hash überein. Instrumentierte Varianten waren
 wegwerfbare Gastkopien, keine Änderung des Originalartefakts.
 
-## Umgebung und Rücksetzbaseline
+## Umgebung und Reset-Baseline
 
 Die neue Domain `workspace-extender-m1-gnome51` gehört zur benutzereigenen
 Verbindung `qemu:///session`: KVM, zwei vCPUs, 4096 MiB RAM, 40 GiB virtuelle
@@ -43,7 +43,7 @@ Netzwerkfreigabe anlegen. Der manuell eingerichtete Schlüsselzugang ist auf
 Gast: Fedora Workstation 45, Shell/Mutter `51.0-1.fc45`, GJS `1.90.0-1.fc45`,
 Node.js `22.23.1`, npm `10.9.8`, Benutzer `tester`, deutsches Tastaturlayout,
 tatsächliche grafische Wayland-Sitzung. Der SSH-Zugang allein ist kein
-Wayland-Nachweis. Der Baseline-Desktop enthält die Fedora-Hintergrunderweiterung.
+Wayland-Nachweis. Der Baseline-Desktop enthält die Fedora-Hintergrund-Extension.
 
 Das offizielle Medium `Fedora-Workstation-Live-45-1.4.x86_64.iso` wurde gegen
 die signierte Fedora-Prüfsumme geprüft:
@@ -65,7 +65,7 @@ Diese Prüfungen wurden nicht pauschal neu ausgeführt:
 
 - Frischer Checkout `5e73252`, Installation mit `npm ci --ignore-scripts`
   (44 Pakete), `npm run check` und `npm run check:package`: bestanden;
-  strenge Typprüfung, 15 Paket-/CLI-Tests, sieben Launcher-Tests, Build und ZIP.
+  strenges Type-Checking, 15 Paket-/CLI-Tests, sieben Launcher-Tests, Build und ZIP.
 - Original installieren, neu anmelden, ACTIVE → INACTIVE → ACTIVE und drei
   weitere Disable/Enable-Zyklen: bestanden. Artefakttransfer und Gast-SHA-256
   stimmen überein. Erste Deinstallation entfernte Verzeichnis und UUID-Eintrag.
@@ -75,7 +75,7 @@ Diese Prüfungen wurden nicht pauschal neu ausgeführt:
 - Fehlervariante um 01:44:59: ERROR, `M1_PROBE_ENABLE_ENTER`, `M1_INIT_PROBE`,
   kein `M1_PROBE_ENABLE_RETURN`; nach Disable `Enabled: No`, weiterhin ERROR
   und keine zusätzlichen Disable-Marker. Die beiden Fehler-Marker waren vor
-  dem Rücksetzen noch gezielt im Gastjournal auffindbar und wurden bereinigt
+  dem Reset noch gezielt im Gastjournal auffindbar und wurden bereinigt
   exportiert. Keine vollständigen Journale wurden übernommen.
 
 GNOME ruft nach einem fehlgeschlagenen `enable()` nicht zwingend `disable()` auf.
@@ -87,7 +87,7 @@ Einmal wurde zwischen manuellen Messungen `dynamic-workspaces=true` gemeldet.
 Die Ursache blieb ungeklärt. Spätere kontrollierte Messungen ergaben vor/nach
 Aktivierung/Deaktivierung `false` und vier Workspaces. Der tatsächliche
 Originalcode enthält leere Lifecycle-Methoden; die Abweichung wird ohne
-Nachweis weder der Erweiterung zugeschrieben noch verschwiegen.
+Nachweis weder der Extension zugeschrieben noch verschwiegen.
 
 ## Neu ausgeführte automatisierte Prüfung
 
@@ -96,10 +96,10 @@ Nach gesichertem Fehlernachweis: reguläres Agent-Shutdown, bestätigter Zustand
 Original erneut übertragen, SHA-256 verglichen und installiert (Exit 0), im
 Gast grafisch angemeldet; Original und separater Beobachter tatsächlich ACTIVE.
 
-Die [M1-Testhilfen](../experiments/m1/README.md) laufen ausschließlich im Gast;
+Die [M1-Test-Helper](../experiments/m1/README.md) laufen ausschließlich im Gast;
 der Produktcode und das geprüfte Original-ZIP bleiben unverändert. Der
 zusätzliche Beobachter verwendet die gegen GNOME-51-Typdefinitionen und den
-vorhandenen M0-Nachweis geprüften Meta-Fenster-/Workspace-Schnittstellen.
+vorhandenen M0-Nachweis geprüften Meta-Fenster-/Workspace-Interfaces.
 Er macht ausschließlich die beiden synthetischen Testfenster beobachtbar.
 
 `python3 experiments/m1/run.py lifecycle --output build/m1-acceptance/recovery-lifecycle.json`
@@ -110,15 +110,15 @@ waren tatsächlich ACTIVE → INACTIVE → ACTIVE; jede CLI-Operation hatte Exit
 Nach jedem Übergang kamen echte virtuelle Tastendrücke bei beiden GTK-Knöpfen
 an und änderten deren Textpuffer/Zähler. Einstellungen blieben `false`/`4`.
 
-Drei anfängliche Testhilfen-Läufe scheiterten vor dem jeweiligen Produkt-Lifecycle an der
+Drei anfängliche Test-Helper-Läufe scheiterten vor dem jeweiligen Produkt-Lifecycle an der
 Eingabeprüfung: GNOMEs offene Übersicht fing Eingaben ab und der GTK-Knopf
 hatte noch keinen explizit gesetzten Fokus. Die Korrektur schließt die Übersicht
 und setzt den GTK-Fokus; alle Identitäts-, Inhalts- und Eingabeassertionen blieben
 erhalten. Fehlversuche sind in den lokalen JSON-Nachweisen als fehlgeschlagen
-gesichert, nicht als Produktregression oder bestandene Abnahme ausgegeben.
+gesichert, nicht als Produktregression oder bestandene Acceptance ausgegeben.
 Beim frischen Login vor der Deinstallationsprüfung wurde zudem die Reihenfolge
 festgelegt: zuerst Übersicht schließen, danach den GTK-Fokus setzen.
-Ein weiterer Testhilfe-Vorlauf des Fehler-Fenstertests scheiterte an der falschen
+Ein weiterer Test-Helper-Vorlauf des Fehler-Fenstertests scheiterte an der falschen
 Annahme `INACTIVE` vor der allerersten Aktivierung. Die tatsächlich nur
 registrierte, deaktivierte Variante stand auf `INITIALIZED`; dieser konkrete
 Ausgangszustand wird nun ausdrücklich geprüft. Die anschließenden ERROR-,
@@ -139,7 +139,7 @@ bestand anschließend mit Exit 0 und `passed: true`: zwei synthetische Fenster
 auf Workspaces 0/1, erhaltene Identitäten, Textpuffer und Sichtbarkeit bei Disable
 und Uninstall, weiterhin echte Eingaben an beide GTK-Knöpfe, Einstellungen
 `false`/`4`. UUID-Verzeichnis und Benutzerlisteneintrag fehlten nach Uninstall.
-Die Aktivierungsliste enthielt nur die ursprüngliche Fedora-Erweiterung und den
+Die Aktivierungsliste enthielt nur die ursprüngliche Fedora-Extension und den
 separaten Beobachter. Die gezielte UUID-Journalsuche im neuen Boot fand keine
 Meldungen (`journalctl --grep` Exit 1 bedeutet hier keinen Treffer).
 
@@ -184,18 +184,18 @@ Revert ununterbrochen gestartet): `gnome-shell-51.0-1.fc45`, `mutter-51.0-1.fc45
 und Git vorhanden; GDM aktiv mit Anmeldebildschirm auf `seat0`; keine
 fehlgeschlagenen systemd-Units. `enabled-extensions` enthält nur
 `background-logo@fedorahosted.org`, `dynamic-workspaces=false`,
-`num-workspaces=4`. Es existiert kein Benutzer-Erweiterungsverzeichnis, keine
-Testhilfe und kein Schutzmarker im Gast-Home; die Journalsuche nach beiden
+`num-workspaces=4`. Es existiert kein Benutzer-Extension-Verzeichnis, keine
+Test-Helper und kein Schutzmarker im Gast-Home; die Journalsuche nach beiden
 Test-UUIDs im aktuellen Boot ergab keine Treffer (Exit 1). Der Snapshot ist
 weiterhin vorhanden (`shutoff`). Dieselbe Baseline wurde am Tag mehrfach nach
 Revert erfolgreich grafisch angemeldet und für die Läufe verwendet; für diese
 letzte Bestätigung wurde keine weitere grafische Anmeldung durchgeführt.
 
-## Testhilfen und Nachweisablage
+## Test-Helper und Nachweisablage
 
 Die JSON-Berichte, Bildschirmfotos und das Beobachter-ZIP liegen ausschließlich
 lokal unter `build/m1-acceptance/` (per `.gitignore` nicht versioniert; keine
-vollständigen Journale). Die Testhilfen unter `experiments/m1/` sind zum
+vollständigen Journale). Die Test-Helper unter `experiments/m1/` sind zum
 Abschluss noch nicht versioniert und nicht Teil von `5e73252`. Ihre Hashes
 wurden während der Läufe nicht in die Berichte geschrieben; Stand beim Abschluss:
 
@@ -213,10 +213,10 @@ wurden während der Läufe nicht in die Berichte geschrieben; Stand beim Abschlu
 | Kriterium | Nachweis | Ergebnis |
 | --- | --- | --- |
 | M1.3 lokale Prüfungen aus frischem Checkout | Clone `5e73252`: `npm ci --ignore-scripts`, `npm run check`, `npm run check:package` | bestanden |
-| M1.3 dokumentierte Bereitstellung in der Test-VM aus frischem Checkout | ZIP aus diesem Clone, Transfer/Hash, Installation, Registrierung nach Anmeldung, ACTIVE | bestanden |
+| M1.3 dokumentiertes Deployment in der Test-VM aus frischem Checkout | ZIP aus diesem Clone, Transfer/Hash, Installation, Registrierung nach Anmeldung, ACTIVE | bestanden |
 | M1.4 Einstieg nach Anleitung nachvollzogen, Befehle/Ergebnisse festgehalten | dieser Bericht, [Testanleitung](testing.md), [VM-Bereitschaft](vm-readiness.md) | bestanden |
 | M1.4 Deinstallation und sichere Fehlerdiagnose dokumentiert | `uninstall.json`, `after-uninstall-relogin.json`; UUID-gefilterte Journalsuche | bestanden |
-| M1.7 GNOME 51, Wayland, separate VM, Rücksetzverfahren | Versionen, `Type=wayland`, Marker-Rücklauf, mehrere reguläre Reverts | bestanden |
+| M1.7 GNOME 51, Wayland, separate VM, Reset-Verfahren | Versionen, `Type=wayland`, Marker-Rücklauf, mehrere reguläre Reverts | bestanden |
 | M1.7 Enable/Disable/Enable | manuell und automatisiert (`recovery-lifecycle.json`, `reinstall-lifecycle.json`), Marker der Erfolgsvariante | bestanden |
 | M1.7 keine doppelten Ressourcen, Signalhandler, ausstehenden Arbeiten | installierter Code bytegleich zum Original; leere Lifecycle-Methoden, keine eigenen Ressourcen | erfüllt, weil keine Ressourcen existieren; kein Freigabenachweis für künftige Ressourcen |
 | M1.7 Initialisierungsfehler und Bereinigung | Fehlervariante: ERROR, Marker, kein Return; `failure-windows.json` | bestanden; GNOME rief kein `disable()` auf |
@@ -227,21 +227,21 @@ wurden während der Läufe nicht in die Berichte geschrieben; Stand beim Abschlu
 
 ## Grenzen und offene Punkte
 
-- Freigegeben ist nur der Quellstand `5e73252` auf Fedora 45 mit GNOME Shell/
+- Freigegeben ist nur die Revision `5e73252` auf Fedora 45 mit GNOME Shell/
   Mutter 51.0, GJS 1.90.0, Wayland, ein Monitor. Kein Nachweis für die
   uncommitteten M2-Änderungen, andere GNOME-Versionen, Multi-Monitor,
-  Gesten oder Zusammenarbeit mit weiteren Erweiterungen außer der
-  Fedora-Hintergrunderweiterung.
+  Gesten oder Zusammenarbeit mit weiteren Extensions außer der
+  Fedora-Hintergrund-Extension.
 - Nach der Erstinstallation war jeweils eine neue grafische Anmeldung nötig,
-  bevor GNOME die Erweiterung erkannte (erwartetes Wayland-Verhalten).
+  bevor GNOME die Extension erkannte (erwartetes Wayland-Verhalten).
 - GNOME ruft nach fehlgeschlagenem `enable()` nicht zwingend `disable()` auf;
   künftige ressourcenbesitzende Initialisierung muss Teilfehler selbst bereinigen.
 - Die einmalige, ungeklärte Messung `dynamic-workspaces=true` bleibt
   unerklärt; alle kontrollierten Messungen und die Abschlussprüfung ergaben `false`.
 - Die automatisierten Läufe brauchen eine echte grafische Anmeldung von `tester`
   im Gast; sie ist bewusst nicht automatisiert (keine Autologin-Konfiguration).
-- Fehlgeschlagene Testhilfe-Vorläufe (Übersicht/Fokus, falsche
+- Fehlgeschlagene Test-Helper-Vorläufe (Übersicht/Fokus, falsche
   INITIALIZED-Annahme) sind als `passed: false` gesichert und betrafen die
-  Testhilfe, nicht das Produkt.
-- Testhilfen, dieser Bericht und die VM-Bereitschaftsdokumentation sind noch
+  Test-Helper, nicht das Produkt.
+- Test-Helper, dieser Bericht und die VM-Bereitschaftsdokumentation sind noch
   nicht committet; eine Versionierung erfordert eine gesonderte Freigabe.

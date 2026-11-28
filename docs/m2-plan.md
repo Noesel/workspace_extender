@@ -2,11 +2,11 @@
 
 Status: **gemeinsam geplant; ergänzende Entscheidungen offen; nicht implementiert**.
 
-Grundlage: [Projektvision](../PROJECT_VISION.md) und [Implementierungsplan](../IMPLEMENTATION_PLAN.md). Die folgenden vereinbarten Produktentscheidungen stammen aus der gemeinsamen Planung. Ausdrücklich als Vorschlag bezeichnete Ergänzungen sind noch nicht beschlossen. Die Arbeitspakete M2.1–M2.8 bleiben bis zur tatsächlichen Abnahme offen.
+Grundlage: [Projektvision](../PROJECT_VISION.md) und [Implementierungsplan](../IMPLEMENTATION_PLAN.md). Die folgenden vereinbarten Produktentscheidungen stammen aus der gemeinsamen Planung. Ausdrücklich als Vorschlag bezeichnete Ergänzungen sind noch nicht beschlossen. Die Work Packages M2.1–M2.8 bleiben bis zur tatsächlichen Acceptance offen.
 
 ## Voraussetzungen und Umfang
 
-M0 ist abgeschlossen: native Grundoperationen und der Konflikt mit GNOMEs automatischer Workspace-Verwaltung sind im isolierten PoC nachgewiesen. Daraus folgt noch keine produktive Synchronisations- oder Bereinigungsstrategie. M1.1/M1.2/M1.5/M1.6 sind abgeschlossen; der frische lokale Clone ist inzwischen nachgewiesen, die vollständige M1-Abnahme in der separaten GNOME-51-Wayland-VM bleibt offen. Diese Planung ersetzt keinen fehlenden Nachweis. TypeScript/GJS ist abgestimmt; eine konkrete M2-Architektur ist nicht angenommen.
+M0 ist abgeschlossen: native Grundoperationen und der Konflikt mit GNOMEs automatischer Workspace-Verwaltung sind im isolierten PoC nachgewiesen. Daraus folgt noch keine produktive Synchronisations- oder Bereinigungsstrategie. M1.1/M1.2/M1.5/M1.6 sind abgeschlossen; der frische lokale Clone ist inzwischen nachgewiesen, die vollständige M1-Acceptance in der separaten GNOME-51-Wayland-VM bleibt offen. Diese Planung ersetzt keinen fehlenden Nachweis. TypeScript/GJS ist abgestimmt; eine konkrete M2-Architektur ist nicht angenommen.
 
 Eine **Spalte** ist ein vertikaler Stapel von Workspaces innerhalb eines Arbeitsbereichs. Mehrere Spalten stehen horizontal nebeneinander. Links/rechts wechselt zwischen Spalten, hoch/runter innerhalb einer Spalte. Spalten dürfen unterschiedlich lang sein.
 
@@ -38,7 +38,7 @@ E1 und E2 wurden teilweise beziehungsweise vollständig entschieden; die Reservi
 
 | ID | Entscheidung / verbleibende Klärung | Betrifft |
 | --- | --- | --- |
-| E1 | Entschieden: Erstübernahme als eine Spalte, gezieltes Erzeugen einer neuen Spalte rechts beim Fensterverschieben, Erweiterbarkeit nach oben und Umordnen ganzer Spalten. Offen: Einfügeposition bei vorhandenem rechten Nachbarn und allgemeine Einfüge-/Ordnungsregeln. | M2.2–M2.4, M2.6 |
+| E1 | Entschieden: Erstübernahme als eine Spalte, gezieltes Erzeugen einer neuen Spalte rechts beim Fensterverschieben, Extensibility nach oben und Umordnen ganzer Spalten. Offen: Einfügeposition bei vorhandenem rechten Nachbarn und allgemeine Einfüge-/Ordnungsregeln. | M2.2–M2.4, M2.6 |
 | E2 | Entschieden: Spalten individuell reservieren; dauerhafte Anzahl aus dieser Auswahl ableiten. Identität und Reservierung beim Umordnen erhalten. Aufheben der Reservierung darf keinen belegten Workspace entfernen. | M2.1, M2.3, M2.4 |
 | E3 | Eine vollständig leere dynamische Spalte erst nach dem Verlassen entfernen; aktive und letzte verbleibende Spalte schützen. Neue Ziele bis zum Ende ihrer laufenden Erstellung/Fensterverschiebung vor Bereinigung schützen. Fensterbestand unmittelbar vor Entfernen erneut prüfen. | M2.3, M2.4, M2.6 |
 | E4 | Wenn der zuletzt verwendete Workspace entfernt wurde, beim nächsten Spaltenwechsel den obersten noch vorhandenen Workspace verwenden. Beim strikten Zeilenmodus einen unmöglichen Wechsel unterlassen und keine Spalten überspringen. Zyklische horizontale Navigation verwendet denselben Spaltenwechselmodus. | M2.5 |
@@ -66,7 +66,7 @@ Der Nutzer bezeichnet mit „Reset“ eine regelbasierte Neuordnung bereits vorh
 - Je zurücksortiertem Fenster einen eigenen Workspace verwenden und diese oberhalb der bereits vorhandenen Ziel-Workspaces stapeln.
 - Bestehende Fenster und ihre Inhalte erhalten. Der Befehl startet keine Anwendungen neu und stellt keine Prozesse wieder her.
 
-**Vereinbart am 2026-11-27:** Programmzuordnung und die darauf aufbauende Neuordnung werden gemeinsam in M4 geplant und umgesetzt. M2 bleibt beim Workspace-Kern. Der Neuordnen-Befehl wird als M4.7 im [Implementierungsplan](../IMPLEMENTATION_PLAN.md) geführt; er setzt bestehende Fenster anhand ihrer Programmzuordnung um. Ein pauschales Zurücksetzen aller Einstellungen ist damit nicht vereinbart.
+**Vereinbart am 2026-11-27:** Programmzuordnung und die darauf aufbauende Neuordnung werden gemeinsam in M4 geplant und umgesetzt. M2 bleibt beim Workspace-Kern. Der Neuordnen-Befehl wird als M4.7 im [Implementierungsplan](../IMPLEMENTATION_PLAN.md) geführt; er setzt bestehende Fenster anhand ihrer Programmzuordnung um. Ein pauschales Reset aller Einstellungen ist damit nicht vereinbart.
 
 Bei der weiteren Planung konkretisieren: Regel für ein ganzes Programm oder zusätzlich einzelne Fenster; stabile Programmidentifikation; Reihenfolge mehrerer zurücksortierter Fenster; Umgang mit bereits passenden Fenstern, fehlenden Zielspalten, Dialogen und sich während der Neuordnung ändernden Fenstern. Ein belegtes Fenster beziehungsweise ein Workspace darf bei Fehlschlag nicht verloren gehen.
 
@@ -76,11 +76,11 @@ Bei der weiteren Planung konkretisieren: Regel für ein ganzes Programm oder zus
 - Mindestens eine Spalte und mindestens ein Workspace bleiben erreichbar. Jede verbleibende Spalte besitzt nach abgeschlossener Bereinigung einen leeren End-Workspace. Der aktuell genutzte leere Workspace darf zusätzlich bestehen.
 - Erweitern oder Bereinigen einer Spalte verändert die Workspace-Anzahl anderer verbleibender Spalten nicht. Reservierte und später programmgebundene Spalten sind vor automatischer Entfernung geschützt.
 - Laufende Befehle, verspätete Signale und automatische Bereinigung dürfen weder doppelte Zuordnungen noch Operationen auf ungültigen Referenzen erzeugen. Übergangszustände und Zeitpunkt des Abgleichs ausdrücklich dokumentieren.
-- Bei teilweisem Fehlschlag den tatsächlich vorhandenen Zustand neu erfassen und sicher abgleichen. Kein destruktives Zurückrollen durch Entfernen belegter Workspaces. Fehler sichtbar erhalten; Fehlergrenzen sind Teil der dokumentierten Kern-Schnittstelle.
+- Bei teilweisem Fehlschlag den tatsächlich vorhandenen Zustand neu erfassen und sicher abgleichen. Kein destruktives Zurückrollen durch Entfernen belegter Workspaces. Fehler sichtbar erhalten; Fehlergrenzen sind Teil des dokumentierten Kern-Interfaces.
 
 Die Invarianten beschreiben die Anforderungen an die Umsetzung. Die konkrete Synchronisationsstrategie und benötigte APIs anhand des PoC und der M1-Verantwortungsgrenzen gesondert bewerten und abstimmen; M1 nimmt diese M2-Architektur nicht vorweg.
 
-## Arbeitspakete und Abnahme
+## Work Packages und Acceptance
 
 ### M2.1 – GNOME-unabhängiges Modell
 
@@ -88,7 +88,7 @@ Eingang: M1-Architekturentscheidung; Reservierungsregeln E2 vor ihrer Implementi
 
 Umfang: Spalten, Zellen, stabile Identitäten, aktive Position, letzte Position je Spalte, Reservierung und konfigurierbare Navigation modellieren. Keine konkreten GNOME-Objekte im fachlichen Modell voraussetzen.
 
-Abnahme: Ungleich lange Spalten und Änderungen daran erhalten die Invarianten. Ungültige Ziele und Konfigurationen haben definierte Ergebnisse. Drei horizontale Modi und beide Randmodi sind unabhängig von GNOME testbar. Keine leeren Abstraktionen für spätere Programmstarts oder Session-Restoration einführen.
+Acceptance: Ungleich lange Spalten und Änderungen daran erhalten die Invarianten. Ungültige Ziele und Konfigurationen haben definierte Ergebnisse. Drei horizontale Modi und beide Randmodi sind unabhängig von GNOME testbar. Keine leeren Abstraktionen für spätere Programmstarts oder Session-Restoration einführen.
 
 ### M2.2 – Native Anbindung und Abgleich
 
@@ -96,7 +96,7 @@ Eingang: M2.1, in M0 belegte APIs und bestätigte Regeln E1/E5/E6.
 
 Umfang: Bestand erfassen, native Referenzen zuordnen und eigene/externe Ereignisse abgleichen. Kurzfristige Änderungen zusammenführen, ohne reentrante Endlosschleifen zu erzeugen. Adapter-Ergebnisse und Fehler nachvollziehbar an das Modell melden.
 
-Abnahme: Hinzufügen, Entfernen und Umsortieren nativer Workspaces führt nach Abgleich zu gültigen Zuordnungen. Ungültig gewordene Referenzen und native Fehlerfälle sind getestet. Bereits vorhandene Fenster bleiben bei der Übernahme erhalten.
+Acceptance: Hinzufügen, Entfernen und Umsortieren nativer Workspaces führt nach Abgleich zu gültigen Zuordnungen. Ungültig gewordene Referenzen und native Fehlerfälle sind getestet. Bereits vorhandene Fenster bleiben bei der Übernahme erhalten.
 
 ### M2.3 – Horizontale Arbeitsbereiche
 
@@ -104,7 +104,7 @@ Eingang: M2.1/M2.2 und bestätigte Regeln E1–E3.
 
 Umfang: Spalte gezielt mit erstem leerem Workspace anlegen; beim Verschieben auf ein neues Ziel rechts eine neue Spalte erzeugen können. Spalten einzeln reservieren und ganze Spalten umordnen. Reservierung konfigurieren können, ohne M4 vorauszusetzen.
 
-Abnahme: Neue Spalte ist erreichbar und während ihrer Erstellung nutzbar. Andere Spalten behalten ihre Workspaces. Einzelne Reservierungen schützen vor automatischem Entfernen und begrenzen zusätzliche dynamische Spalten nicht. Beim Umordnen bleiben Spaltenidentitäten, Workspace-Zugehörigkeit und Reservierungen erhalten. Programmbezogenen Schutz im Modell testen; keine Startprogramme implementieren.
+Acceptance: Neue Spalte ist erreichbar und während ihrer Erstellung nutzbar. Andere Spalten behalten ihre Workspaces. Einzelne Reservierungen schützen vor automatischem Entfernen und begrenzen zusätzliche dynamische Spalten nicht. Beim Umordnen bleiben Spaltenidentitäten, Workspace-Zugehörigkeit und Reservierungen erhalten. Programmbezogenen Schutz im Modell testen; keine Startprogramme implementieren.
 
 ### M2.4 – Dynamische Erweiterung und Bereinigung
 
@@ -112,7 +112,7 @@ Eingang: M2.1–M2.3 und bestätigte Leerstands-, Reservierungs- und Bereinigung
 
 Umfang: Leeren End-Workspace je Spalte bereitstellen, gezielte Erweiterung nach oben unterstützen, leere Zwischenräume bereinigen und ungeschützte vollständig leere Spalten entfernen. Explizites Entfernen belegter Ziele sicher ablehnen.
 
-Abnahme: Fenster auf das leere Ende verschieben und genau einen neuen leeren End-Workspace erhalten. Fenster entfernen und nur die betroffene Spalte bereinigen. Aktive leere Workspaces, geschützte Spalten und laufende Fensteroperationen bleiben sicher. Erneute Bereinigung eines stabilen Zustands ändert nichts.
+Acceptance: Fenster auf das leere Ende verschieben und genau einen neuen leeren End-Workspace erhalten. Fenster entfernen und nur die betroffene Spalte bereinigen. Aktive leere Workspaces, geschützte Spalten und laufende Fensteroperationen bleiben sicher. Erneute Bereinigung eines stabilen Zustands ändert nichts.
 
 ### M2.5 – Navigation
 
@@ -120,7 +120,7 @@ Eingang: M2.1/M2.2, verfügbare Struktur aus M2.3/M2.4 und bestätigte Regel E4.
 
 Umfang: Vier Richtungen, alle vereinbarten Modi und ihre Standardwerte implementieren. Positionsmerker mit der Bereinigung abgeglichen halten.
 
-Abnahme: Erste/letzte/einzige Spalte und erster/letzter/einziger Workspace funktionieren mit Stoppen und zyklischem Wechsel. Zu kurze Zielspalten verursachen keine ungültigen Ziele. Im Standardmodus erinnert sich jede Spalte bei Hin- und Rückwechsel an ihre letzte Position. Navigation erzeugt keine zusätzlichen Workspaces.
+Acceptance: Erste/letzte/einzige Spalte und erster/letzter/einziger Workspace funktionieren mit Stoppen und zyklischem Wechsel. Zu kurze Zielspalten verursachen keine ungültigen Ziele. Im Standardmodus erinnert sich jede Spalte bei Hin- und Rückwechsel an ihre letzte Position. Navigation erzeugt keine zusätzlichen Workspaces.
 
 ### M2.6 – Fenster verschieben und folgen
 
@@ -128,7 +128,7 @@ Eingang: M2.2–M2.5, in M0 belegte Fensteroperationen und bestätigte Regeln E3
 
 Umfang: Ziel prüfen oder anlegen, einschließlich eines neuen Workspaces in einer neu erzeugten Spalte rechts; gewähltes vorhandenes Fenster verschieben, Ziel aktivieren und ausstehende Bereinigung kontrolliert abschließen.
 
-Abnahme: Ansicht folgt einem erfolgreich verschobenen Fenster. Ein währenddessen geschlossenes Fenster, verschwundenes Ziel oder fehlgeschlagener nativer Aufruf führt zu sicherem Abgleich und nachvollziehbarem Ergebnis. Keine fremden Fenster bewegen oder schließen; kein während der Operation belegtes Ziel als vermeintlich leer entfernen.
+Acceptance: Ansicht folgt einem erfolgreich verschobenen Fenster. Ein währenddessen geschlossenes Fenster, verschwundenes Ziel oder fehlgeschlagener nativer Aufruf führt zu sicherem Abgleich und nachvollziehbarem Ergebnis. Keine fremden Fenster bewegen oder schließen; kein während der Operation belegtes Ziel als vermeintlich leer entfernen.
 
 ### M2.7 – Lifecycle und Fehlerbehandlung
 
@@ -136,15 +136,15 @@ Eingang: Technische Lösung für Zuordnung während einer Deaktivierung und Ausw
 
 Umfang: Lebensdauer eigener Ressourcen und minimaler Zuordnungsdaten festlegen. Initialisierungsfehler bereinigen und Wiederaktivierung mit aktuellem Bestand abgleichen. Diese Arbeit begleitet M2.2–M2.6 von Anfang an.
 
-Abnahme: Wiederholtes Aktivieren/Deaktivieren/Wiederaktivieren erhält Fenster und rekonstruiert noch gültige Spaltenzuordnungen. Änderungen während der Deaktivierung verursachen keine veralteten Zugriffe. Keine doppelten Signalhandler, zurückbleibenden Arbeiten oder unberechtigten Einstellungsänderungen. Fehlgeschlagene Initialisierung und anschließende erfolgreiche Aktivierung real testen. Keine Wiederherstellung von Anwendungen oder Prozesszuständen vorsehen.
+Acceptance: Wiederholtes Aktivieren/Deaktivieren/Wiederaktivieren erhält Fenster und rekonstruiert noch gültige Spaltenzuordnungen. Änderungen während der Deaktivierung verursachen keine veralteten Zugriffe. Keine doppelten Signalhandler, zurückbleibenden Arbeiten oder unberechtigten Einstellungsänderungen. Fehlgeschlagene Initialisierung und anschließende erfolgreiche Aktivierung real testen. Keine Wiederherstellung von Anwendungen oder Prozesszuständen vorsehen.
 
 ### M2.8 – Integration und Dokumentation
 
 Eingang: M2.1–M2.7 sowie die tatsächlichen Qualitätsbefehle und separate Test-VM aus M1.
 
-Umfang: Szenarien unten mit automatisierten Modell-/Adaptertests und echten Integrationstests in der GNOME-51-Wayland-VM nachweisen. Tests begleiten jedes Arbeitspaket; sie werden nicht bis M2.8 aufgeschoben.
+Umfang: Szenarien unten mit automatisierten Modell-/Adaptertests und echten Integrationstests in der GNOME-51-Wayland-VM nachweisen. Tests begleiten jedes Work Package; sie werden nicht bis M2.8 aufgeschoben.
 
-Abnahme: Vereinbarte lokale Prüfungen und Paketprüfung bestehen. Kernbefehle, Konfiguration, Abgleichverhalten, Wiederaktivierung und Grenzen sind reproduzierbar dokumentiert. Testaufbau, Versionen und tatsächliche Ergebnisse festhalten. Nicht ausgeführte Pflichtprüfungen bleiben offen; Testdoubles belegen keine GNOME-Kompatibilität.
+Acceptance: Vereinbarte lokale Prüfungen und Paketprüfung bestehen. Kernbefehle, Konfiguration, Abgleichverhalten, Wiederaktivierung und Grenzen sind reproduzierbar dokumentiert. Testaufbau, Versionen und tatsächliche Ergebnisse festhalten. Nicht ausgeführte Pflichtprüfungen bleiben offen; Testdoubles belegen keine GNOME-Kompatibilität.
 
 ## Übergreifende Testszenarien
 
@@ -159,17 +159,17 @@ Abnahme: Vereinbarte lokale Prüfungen und Paketprüfung bestehen. Kernbefehle, 
 | Fensteroperation | Bestehendes und neues Ziel, automatisches Folgen und Bereinigung des leer gewordenen Ursprungs prüfen. |
 | Konkurrenz und Teilausfall | Fenster schließt oder erscheint während einer Operation; natives Ziel wird entfernt/umsortiert; Operation schlägt fehl. Erneuter Abgleich bewahrt gültige Fenster und Zuordnungen. |
 | Lifecycle | Mehrere Aus-/Einschaltzyklen, Änderungen während der Deaktivierung, fehlerhafte Initialisierung und anschließende Wiederaktivierung mit vorhandenen Testfenstern prüfen. |
-| GNOME-Integration | Tatsächliche native Dynamik, konfigurierte Monitorsituation und mögliche Konflikte mit Custom Hot Corners auf der Zielversion untersuchen; tatsächlich geprüfte Erweiterungsversionen dokumentieren. |
+| GNOME-Integration | Tatsächliche native Dynamik, konfigurierte Monitorsituation und mögliche Konflikte mit Custom Hot Corners auf der Zielversion untersuchen; tatsächlich geprüfte Extension-versionen dokumentieren. |
 
-Alle störenden Integrationstests ausschließlich in der separaten Testumgebung ausführen. Die [Teststrategie](testing.md) gilt; eine eventuelle andere Testumgebung und deren Abnahme vorher ausdrücklich abstimmen. Keine Benutzersitzung für Workspace- oder Lifecycle-Experimente verwenden.
+Alle störenden Integrationstests ausschließlich in der separaten Test-Environment ausführen. Die [Teststrategie](testing.md) gilt; eine eventuelle andere Test-Environment und deren Acceptance vorher ausdrücklich abstimmen. Keine Benutzersitzung für Workspace- oder Lifecycle-Experimente verwenden.
 
 ## Reihenfolge und Abschluss
 
-1. M0 nicht erneut öffnen. Der lokale M1-Checkout-Nachweis liegt vor; zuerst die verbleibende M1-VM-Abnahme abschließen; unabhängig davon E1–E7, native Dynamik und Test-/Konfigurationszugang prüfen und vor den betroffenen Implementierungen entscheiden.
-2. Nach M1-Abnahme den [Modellentwurf](m2-model.md) prüfen und zunächst Identitäten, geordnete Spalten, validierte Erstübernahme und bestätigte aktive Position mit Shell-freien Tests umsetzen; keine offenen Defaults festschreiben. Danach M2.1 schrittweise vervollständigen; M2.2 daran und am verifizierten nativen Verhalten anbinden.
+1. M0 nicht erneut öffnen. Der lokale M1-Checkout-Nachweis liegt vor; zuerst die verbleibende M1-VM-Acceptance abschließen; unabhängig davon E1–E7, native Dynamik und Test-/Konfigurationszugang prüfen und vor den betroffenen Implementierungen entscheiden.
+2. Nach M1-Acceptance den [Modellentwurf](m2-model.md) prüfen und zunächst Identitäten, geordnete Spalten, validierte Erstübernahme und bestätigte aktive Position mit Shell-freien Tests umsetzen; keine offenen Defaults festschreiben. Danach M2.1 schrittweise vervollständigen; M2.2 daran und am verifizierten nativen Verhalten anbinden.
 3. M2.3/M2.4 für die dynamische Struktur und M2.5/M2.6 für Navigation/Fensteroperationen schrittweise integrieren. Bereinigung und laufende Operationen gemeinsam testen.
 4. Lifecycle und Fehlerbehandlung aus M2.7 mitentwickeln; abschließend M2.8 mit realen VM-Nachweisen erfüllen.
 
-**Stopkriterien:** Ohne M1-Abnahme keine M2-Implementierung beginnen. Ohne benötigte Entscheidung keine betroffene Regel implementieren oder in Tests als beschlossen festschreiben. Bei unzuverlässigem Bestand, fehlgeschlagener nativer Operation oder unklarer Belegung keine destruktive Bereinigung freigeben; Fehler sichtbar halten und sicher abgleichen. Lokale Modelltests ersetzen keine reale Integration.
+**Stopkriterien:** Ohne M1-Acceptance keine M2-Implementierung beginnen. Ohne benötigte Entscheidung keine betroffene Regel implementieren oder in Tests als beschlossen festschreiben. Bei unzuverlässigem Bestand, fehlgeschlagener nativer Operation oder unklarer Belegung keine destruktive Bereinigung freigeben; Fehler sichtbar halten und sicher abgleichen. Lokale Modelltests ersetzen keine reale Integration.
 
 **Abschlusskriterium:** Dynamische Spalten einschließlich Reservierung, Bereinigung, sämtlichen Navigationsmodi und Fensterverschiebung funktionieren im laufenden GNOME-51-Wayland-Testsystem. Workspaces bleiben erreichbar und die Ansicht folgt verschobenen Fenstern. Deaktivieren schließt keine Benutzerfenster; Wiederaktivieren ordnet noch vorhandene Workspaces sicher zu. Automatisierte Prüfungen und reale Integrationstests bestehen, notwendige Entscheidungen sind getroffen und Dokumentation stimmt mit dem Verhalten überein. Die Planung allein schließt M2 nicht ab.
