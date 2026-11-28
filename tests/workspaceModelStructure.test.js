@@ -185,6 +185,18 @@ for (const [id, horizontalMode, edgeMode, fromA3, fromSlot] of NAVIGATION_TABLE)
     });
 }
 
+test('E4: strict row mode does not skip a too-short neighbour column', () => {
+    const model = new WorkspaceModel({columnId: 'A', workspaceIds: ['a0', 'a1', 'a2'], activeWorkspaceId: 'a2', reserved: false});
+    model.insertColumn('B', 'b0', 1, false);
+    model.insertColumn('C', 'c0', 2, false);
+    model.insertWorkspace('C', 'c1', 1);
+    model.insertWorkspace('C', 'c2', 2);
+    for (const edgeMode of ['stop', 'cycle']) {
+        model.configureNavigation({horizontalMode: 'sameRowStrict', edgeMode});
+        assert.deepEqual(model.navigationTarget('right', occupied), {kind: 'none', reason: 'noSameRow'});
+    }
+});
+
 test('N07: defaults are last position and stop; never-visited column starts at the top', () => {
     const model = new WorkspaceModel({columnId: 'A', workspaceIds: ['a0'], activeWorkspaceId: 'a0', reserved: false});
     model.insertColumn('B', 'b0', 1, false);
@@ -239,7 +251,7 @@ test('N11: entering a reserved empty column requests its first workspace', () =>
     assert.deepEqual(model.navigationTarget('right', occupied), {kind: 'createInColumn', columnId: 'B', index: 0});
 });
 
-test('N12: a removed memory falls back to the topmost workspace (E4 proposal)', () => {
+test('N12: a removed memory falls back to the topmost workspace (E4)', () => {
     const model = fixture({active: 'a0'});
     model.removeWorkspace('b1');
     assert.deepEqual(model.navigationTarget('right', occupied), {kind: 'workspace', workspaceId: 'b0'});

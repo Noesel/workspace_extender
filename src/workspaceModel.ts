@@ -348,7 +348,7 @@ export class WorkspaceModel {
             return {kind: 'createInColumn', columnId: column.id, index: 0};
         switch (this.#navigation.horizontalMode) {
         case 'lastPosition':
-            // A never-visited or removed memory falls back to the topmost workspace (E4 proposal).
+            // A never-visited or removed memory falls back to the topmost workspace (E4).
             return this.#workspace(column.lastActiveWorkspaceId ?? ids[0]);
         case 'sameRowClamped':
             return this.#workspace(ids[Math.min(sourceRow, ids.length - 1)]);

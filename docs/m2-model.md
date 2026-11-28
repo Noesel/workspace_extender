@@ -36,7 +36,7 @@ Programmzuordnung, Startprogramme und programmbezogenes Neuordnen gehören M4. D
 | Geordnete Spalten | Modell besitzt Spalten-ID, Workspace-ID-Liste und Reservierungswert jeder Spalte. Die Reihenfolge der Listen ist die logische Anordnung. |
 | Workspace-Identität | Eine ID pro logischem Workspace. Eine separate Zell-ID zusätzlich zur Workspace-ID ist nicht nötig: jede Zelle bezeichnet genau einen Workspace. |
 | Aktive Position | Modell hält die zuletzt bestätigte aktive Workspace-ID. Spalte und Zeile daraus ableiten; keine unabhängig veränderbaren Koordinaten doppelt speichern. |
-| Letzte Position je Spalte | Letzte bestätigte Workspace-ID der Spalte. „Noch nie besucht“ von „Merker durch Entfernung verloren“ unterscheiden, solange E4s Ersatzregel offen ist; ein verlorener Merker ist kein gültiges Navigationsziel. Konkrete Darstellung noch wählen. |
+| Letzte Position je Spalte | Letzte bestätigte Workspace-ID der Spalte. Nach E4 werden „nie besucht“ und „durch Entfernung verloren“ gleich behandelt (`null`, oberster Workspace); ein verlorener Merker ist kein gültiges Navigationsziel. |
 | Navigationseinstellung | Horizontalmodus und Randmodus; vorbelegte Werte letzte Position/stoppen. Nur gültige Werte übernehmen. Speicherung oder grafische Konfiguration ist hier nicht festgelegt. |
 | Belegung | Die GNOME-Anbindung liefert je Workspace `leer`, `belegt` oder `unbekannt` nach GNOMEs Regel: Fenster „auf allen Workspaces“ zählen nicht, minimierte Fenster und Dialoge zählen. Das Modell benötigt weder Fensterobjekte noch Fenstertitel, Programmkennungen oder vollständige Fensterlisten. Belegung dient der Abbildung, nicht eigenen Entfernungen. |
 | Vorübergehender Zielschutz | Ausführender Aufrufer besitzt die laufenden Erzeugungs-/Verschiebevorgänge und übergibt deren geschützte Workspace-IDs; nötigenfalls die im Aufbau befindliche Spalten-ID. Schutz muss vor der ersten Bereinigung gelten und bis zum bestätigten Abschluss oder sicheren Fehlerabgleich reichen. |
@@ -88,7 +88,7 @@ Auch bei gültigen Eingaben verändern reine Strukturprüfung, Zielberechnung un
 | Reservierung setzen/aufheben | Spalten-ID, boolescher Reservierungswert | Nur Reservierung ändern; gleicher Wert ist unverändert. Keine implizite native Entfernung oder Fensterbewegung. Spätere Bereinigung gesondert auswerten. |
 | Ganze Spalte umordnen | Spalten-ID, gültige Zielposition in der resultierenden Spaltenliste | Spaltenliste entsprechend umordnen; identische Position ist unverändert. Workspace-Reihenfolge innerhalb aller Spalten, Reservierung, aktive ID und Merker bleiben erhalten. Native Umsortierung folgt gesondert. |
 | Navigation konfigurieren | Gültiger Horizontal- und Randmodus | Werte übernehmen, ungültige Werte ohne Änderung ablehnen. Keine versteckte Rücksetzung einer bereits gültigen Einstellung. |
-| Navigationsziel bestimmen | Abgeglichene Struktur, bestätigte aktive ID, Richtung, aktuelle Modi/Merker | Bestehende Ziel-ID oder begründeter Stillstand beziehungsweise offene Entscheidung nach E4. Weder aktive ID noch Merker verändern; keine Erzeugung, Entfernung oder Fensterbewegung. |
+| Navigationsziel bestimmen | Abgeglichene Struktur, bestätigte aktive ID, Richtung, aktuelle Modi/Merker | Bestehende Ziel-ID oder begründeter Stillstand beziehungsweise Stillstand im strikten Zeilenmodus nach E4. Weder aktive ID noch Merker verändern; keine Erzeugung, Entfernung oder Fensterbewegung. |
 | Aktivierung bestätigen | Tatsächlich beobachtete aktive Workspace-ID | Aktive ID und Merker ihrer Spalte aktualisieren. Auch fremd ausgelöste Aktivierung berücksichtigen. Ein berechnetes Ziel oder fehlgeschlagener Aktivierungsversuch genügt nicht. |
 | Virtuellen Platz betreten | Spalten-ID, abgeglichener Bestand | Erstellungsauftrag mit Zielposition unter dem letzten nativen Workspace dieser Spalte. Keine nativen Aufrufe; die neue ID gilt erst nach bestätigter Erstellung als Bestand. |
 | Native Entfernung abgleichen | Von GNOME gemeldete entfernte ID | ID aus ihrer Spalte entfernen, Merker verwerfen. Eine unreservierte Spalte ohne native Workspaces entfällt; eine reservierte bleibt als logische Spalte. Unbekannte IDs als Abgleichbedarf melden. |
@@ -104,9 +104,9 @@ Horizontal wird entsprechend der Richtung eine Zielspalte bestimmt. Der Neue-Spa
 
 | Modus | Zielregel |
 | --- | --- |
-| Letzte Position, Standard | Gültigen Merker verwenden; bei noch nie besuchter Spalte deren obersten Workspace. Ersatz für einen entfernten Merker bleibt E4. |
+| Letzte Position, Standard | Gültigen Merker verwenden; bei noch nie besuchter Spalte deren obersten Workspace. Ein entfernter Merker wird wie „nie besucht“ behandelt (E4). |
 | Gleiche Zeile, begrenzen | Zeile `min(Quellzeile, Zielhöhe − 1)`. |
-| Nur vorhandene gleiche Zeile | Quellzeile muss in der Zielspalte existieren. Fehlt sie, ist dort kein Ziel vorhanden; ob weitere Spalten gesucht werden, bleibt E4. |
+| Nur vorhandene gleiche Zeile | Quellzeile muss in der Zielspalte existieren. Fehlt sie, ist dort kein Ziel vorhanden; weitere Spalten werden nicht durchsucht (E4). |
 
 Zyklische horizontale Übergänge verwenden denselben Horizontalmodus. Ein Übergang zum bereits aktiven Workspace ist wirkungslos und erzeugt nichts. Merker werden erst durch bestätigte Aktivierung fortgeschrieben. Nach Voranstellen oder Entfernen eines Vorgängers folgt der Merker seiner ID; zeilenbezogene Modi verwenden dagegen die neue aktuelle Zeilennummer.
 
@@ -174,10 +174,10 @@ Jede Tabellenzeile beginnt wieder im angegebenen Ausgangszustand. Rechts von C l
 | N02 | Letzte Position | Zyklisch | `b1` | `n`, nichts erzeugt | `a2` |
 | N03 | Gleiche Zeile, begrenzen | Stoppen | `b1` | `n`, nichts erzeugt | Unverändert `n` |
 | N04 | Gleiche Zeile, begrenzen | Zyklisch | `b1` | `n`, nichts erzeugt | `a0` |
-| N05 | Nur vorhandene gleiche Zeile | Stoppen | In B kein Ziel; Suchregel E4 offen | `n`, nichts erzeugt | Unverändert `n` |
-| N06 | Nur vorhandene gleiche Zeile | Zyklisch | In B kein Ziel; Suchregel E4 offen | `n`, nichts erzeugt | `a0` |
+| N05 | Nur vorhandene gleiche Zeile | Stoppen | In B kein Ziel (E4) | `n`, nichts erzeugt | Unverändert `n` |
+| N06 | Nur vorhandene gleiche Zeile | Zyklisch | In B kein Ziel (E4) | `n`, nichts erzeugt | `a0` |
 
-N05/N06 prüfen bereits verbindlich: kein ungültiges `b3`, kein Erzeugen und keine vorgetäuschte Aktivierung. Ob nach dem erfolglosen unmittelbaren Nachbarn weitergesucht wird, muss E4 entscheiden. Für einen trennscharfen Folgetest `A=[a0,a1,a2]`, `B=[b0]`, `C=[c0,c1,c2]`, aktiv `a2` verwenden: Stoppen des Wechsels oder `c2` hängen von dieser Entscheidung ab.
+N05/N06 prüfen bereits verbindlich: kein ungültiges `b3`, kein Erzeugen und keine vorgetäuschte Aktivierung. Nach E4 wird nicht weitergesucht: Im Folgefall `A=[a0,a1,a2]`, `B=[b0]`, `C=[c0,c1,c2]`, aktiv `a2`, gibt es kein Ziel, nicht `c2`.
 
 Zusätzlich erforderlich:
 
@@ -188,7 +188,7 @@ Zusätzlich erforderlich:
 | N09 | Links vom ersten, rechts vom Neue-Spalte-Platz `n`; hoch bei `a0`; runter bei leerem `a3` und bei belegtem `a3` | Beide Ränder und beide Richtungen mit Stoppen/zyklisch prüfen; vertikal zyklisch `a0↔a3` ohne Spaltenwechsel. Bei belegtem `a3` ist runter der virtuelle Platz und liefert einen Erstellungsauftrag statt eines Stillstands. |
 | N10 | Eine Spalte; eine Zelle je Spalte; insgesamt nur eine Zelle | Vorhandene gültige Ziele oder unveränderter Zustand, keine Erzeugung. Gleiche aktive Ziel-ID ist wirkungslos. |
 | N11 | Nur Ziel berechnen; Aktivierung scheitert; danach anderes tatsächliches Ziel bestätigen | Berechnung/Fehler verändern keine aktive ID oder Merker; bestätigte Aktivierung aktualisiert genau die betroffene Spalte. |
-| N12 | Gemerkte Zelle entfernen; anschließend in deren Spalte wechseln | Entfernte ID nie dereferenzieren; konkretes Ersatzziel erst nach E4 festschreiben. „Nie besucht“ weiterhin separat testen. |
+| N12 | Gemerkte Zelle entfernen; anschließend in deren Spalte wechseln | Entfernte ID nie dereferenzieren; nach E4 oberster verbleibender Workspace. „Nie besucht“ separat testen (N07). |
 | N13 | Von `c0` ein Fenster nach rechts verschieben; Ablage auf `n` bestätigen | `n` wird neue Spalte D mit einem Workspace; der neue native End-Workspace wird neuer Neue-Spalte-Platz. Übrige Spalten unverändert. |
 
 ### Abgleich- und Fehlergrenze
@@ -223,8 +223,8 @@ Keine Option dieser Tabelle ist durch ihre Erwähnung angenommen. Vor der jeweil
 | E1 | Allgemeines Einfügen/Erzeugen und Aktivierung | Position relativ zum aktiven Ziel oder explizit gewählter Position; beim Erzeugen aktivieren oder erst durch separaten Befehl. Primitive bekommen deshalb zunächst eine explizite Position und keine implizite Aktivierung. Besonders leeres neues oberes Ziel muss bis zur Nutzbarkeit geschützt sein. |
 | E1/E2 | Reservierung der allerersten übernommenen Spalte | Dynamisch übernehmen oder unmittelbar reservieren. Aktive Fläche/Mindeststruktur bleiben bei beiden sicher; späterer Leerstand kann verschieden behandelt werden. Kein Default dafür vereinbart. |
 | E3 | Zeitpunkt vollständig leerer dynamischer Spaltenbereinigung | Gelöst durch [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md): GNOME entfernt nach dem Verlassen. |
-| E4 | Merker wurde entfernt | Obersten verbleibenden Workspace wählen: einfach und vorhersehbar. Nächste verbleibende frühere Zeilenposition wählen: räumliche Nähe, benötigt zusätzliche Positionsinformation. |
-| E4 | Strikter Zeilenmodus trifft zu kurze Nachbarspalte | Wechsel unterlassen: unmittelbare Nachbarschaft. Bis zur nächsten passenden Spalte suchen: überspringt Bereiche, benötigt bei zyklischem Rand eine begrenzte Suche. |
+| E4 | Merker wurde entfernt | Entschieden: obersten verbleibenden Workspace wählen, wie bei einer nie besuchten Spalte. |
+| E4 | Strikter Zeilenmodus trifft zu kurze Nachbarspalte | Entschieden: Wechsel unterlassen, keine Spalten überspringen. |
 | E5 | Welche Fenster belegen eine Fläche? | Gelöst durch [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md) (GNOMEs Regel). Offen nur Nebenmonitore. |
 | E6 | Extern erzeugte Workspaces zuordnen | Einer bestimmten bestehenden Spalte nach klarer Positionsregel zuordnen; oder eigene Spalte erzeugen. Ohne vereinbarte Regel Konflikt melden, keine automatische Erstübernahme wiederholen. |
 | E6 | Externe native Umsortierung / unauflösbare Zuordnung | Logische Spalten bei überlebenden IDs beibehalten und native Ordnung gesondert behandeln; oder nach ausdrücklich vereinbarter Übernahmeregel neu ordnen. Bei nicht rekonstruierbarem Bestand: gemeinsame Spalte übernehmen oder sichere Restzuordnung mit sichtbarem Konflikt erhalten. Kein Fenster dafür verschieben/schließen. |

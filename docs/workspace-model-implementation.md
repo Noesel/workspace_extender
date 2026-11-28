@@ -41,7 +41,7 @@ Das Modell liefert nie Entfernungsaufträge, denn leere Workspaces entfernt GNOM
 
 `occupancy(id)` liefert `'empty'`, `'occupied'` oder `'unknown'` nach GNOMEs Regel. Unbekannte Belegung erzeugt nie einen Workspace. Der Neue-Spalte-Platz zählt horizontal als leere rechteste Spalte mit Zeile 0; hoch und runter haben dort kein Ziel.
 
-**Annahme zu E4 (noch zu bestätigen):** Ein entfernter Merker wird wie „nie besucht“ behandelt, also oberster Workspace. Im strikten Zeilenmodus ergibt eine zu kurze Nachbarspalte `noSameRow`; weitere Spalten werden nicht durchsucht.
+**E4 (entschieden 2026-11-28):** Ein entfernter Merker wird wie „nie besucht“ behandelt, also oberster Workspace. Im strikten Zeilenmodus ergibt eine zu kurze Nachbarspalte `noSameRow`; weitere Spalten werden nicht durchsucht.
 
 ## Lokale Prüfung
 
@@ -52,15 +52,14 @@ npm run check
 
 `test:model` kompiliert mit [tsconfig.model.json](../tsconfig.model.json) (strenge Optionen, ohne [Shell-Ambient-Typen](../src/ambient.d.ts)) und führt mit `node:test` aus:
 - [Grundtests](../tests/workspaceModel.test.js): 8 Fälle zu Erstübernahme, Validierung, Bestätigung und losgelösten Kopien.
-- [Struktur- und Navigationstests](../tests/workspaceModelStructure.test.js): 25 Fälle nach der Testmatrix der Spezifikation, T02–T16 und N01–N13.
+- [Struktur- und Navigationstests](../tests/workspaceModelStructure.test.js): 26 Fälle nach der Testmatrix der Spezifikation, T02–T16, N01–N13 und der E4-Folgefall.
 
-Am 2026-11-28 geprüft: `npm run typecheck` und alle 33 Modelltests bestanden. Zwei absichtlich eingebaute Fehler im kompilierten Modell wurden jeweils von einem Test erkannt (Exitstatus 1): virtueller Platz bei unbekannter Belegung (N09) und Entfernen der letzten Spalte (T13). Danach wurde neu gebaut.
+Am 2026-11-28 geprüft: `npm run typecheck` und alle 33 Modelltests bestanden (inzwischen 34). Zwei absichtlich eingebaute Fehler im kompilierten Modell wurden jeweils von einem Test erkannt (Exitstatus 1): virtueller Platz bei unbekannter Belegung (N09) und Entfernen der letzten Spalte (T13). Danach wurde neu gebaut.
 
 Diese Prüfungen belegen keine Ausführung unter GJS und keine GNOME-Kompatibilität.
 
 ## Offen
 
-- Bestätigung der E4-Annahme oben.
 - Schutz programmgebundener Spalten (M4-Vorbereitung) als eigener Prüffall; das Modell kennt bisher nur Reservierung.
 - Abgleich extern erzeugter oder umsortierter Workspaces (E6). Es gibt noch keine Operation „bestätigte Bestandsänderung übernehmen“.
 - Zuordnung bei kurzer Deaktivierung im Speicher (E7, M2.7).
