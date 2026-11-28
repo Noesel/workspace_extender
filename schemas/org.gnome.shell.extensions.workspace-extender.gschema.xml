@@ -25,5 +25,15 @@
       <summary>Move the focused window into a new column directly to the right</summary>
       <description>Creates a column right of the window's column, moves the window there and follows it. From the last column it uses the new-column slot. Unused by GNOME 51 defaults (checked 2026-11-28).</description>
     </key>
+    <key name="move-column-left" type="as">
+      <default><![CDATA[['<Super><Control><Alt>Left']]]></default>
+      <summary>Move the current stack one position to the left</summary>
+      <description>The whole stack with its workspaces and windows changes place with its left neighbour. Unused by GNOME 51 defaults (checked 2026-11-29).</description>
+    </key>
+    <key name="move-column-right" type="as">
+      <default><![CDATA[['<Super><Control><Alt>Right']]]></default>
+      <summary>Move the current stack one position to the right</summary>
+      <description>The whole stack with its workspaces and windows changes place with its right neighbour. Unused by GNOME 51 defaults (checked 2026-11-29).</description>
+    </key>
   </schema>
 </schemalist>

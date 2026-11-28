@@ -22,9 +22,13 @@ export class WorkspaceKeybindings {
     #active = false;
     #own: string[] = [];
 
-    /** Register an extension-owned shortcut whose keys come from the extension's GSettings. */
-    addOwn(name: string, settings: Gio.Settings, handler: WindowHandler): void {
-        Main.wm.addKeybinding(name, settings, Meta.KeyBindingFlags.PER_WINDOW, MODES,
+    /**
+     * Register an extension-owned shortcut whose keys come from the extension's GSettings.
+     * Per-window shortcuts receive the focused window and only fire when there is one.
+     */
+    addOwn(name: string, settings: Gio.Settings, handler: WindowHandler, perWindow = true): void {
+        Main.wm.addKeybinding(name, settings,
+            perWindow ? Meta.KeyBindingFlags.PER_WINDOW : Meta.KeyBindingFlags.NONE, MODES,
             (_display, window, event) => {
                 try {
                     handler(window ?? null, event.get_time());

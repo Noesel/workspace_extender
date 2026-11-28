@@ -19,6 +19,9 @@ const COMBOS = {
     moveRight: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.LEFTALT, KEY.RIGHT],
     moveLeft: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.LEFTALT, KEY.LEFT],
     newColumnRight: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.RIGHT],
+    moveUp: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.LEFTALT, KEY.UP],
+    moveColumnLeft: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTALT, KEY.LEFT],
+    moveColumnRight: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTALT, KEY.RIGHT],
 };
 
 export default class IntegrationProbe extends Extension {
@@ -166,6 +169,88 @@ export default class IntegrationProbe extends Extension {
         await this._step('right', 'C|AD|B|_*');
     }
 
+    async _focusAndStep(windows, name, combo, expected) {
+        const window = windows.get(name);
+        window.activate(global.get_current_time());
+        await this._until(() => global.display.focus_window === window, `${name} focused`, 3000);
+        // Freshly mapped windows may still take focus; require it to be stable.
+        await this._wait(300);
+        this._check(global.display.focus_window === window, `${name} still focused`,
+            this._names.get(global.display.focus_window) ?? null);
+        await this._step(combo, expected);
+    }
+
+    // M2 completion criterion: three stacks with four, two and one workspaces, all
+    // reachable and independently extendable; plus external changes and stack moves.
+    async _shapeScenario(windows) {
+        await this._wait(1500);
+        await this._focusAndStep(windows, 'V', 'newColumnRight', 'PQRSTU|V*|_');
+        await this._step('left', 'PQRSTU*|V|_');
+        await this._focusAndStep(windows, 'U', 'newColumnRight', 'PQRST|U*|V|_');
+        await this._step('left', 'PQRST*|U|V|_');
+        await this._focusAndStep(windows, 'T', 'moveRight', 'PQRS|TU*|V|_');
+        await this._focusAndStep(windows, 'T', 'moveUp', 'PQRS|U|T*|V|_');
+        await this._step('left', 'PQRS*|U|T|V|_');
+        await this._focusAndStep(windows, 'S', 'moveUp', 'PQR|S*|U|T|V|_');
+        await this._step('down', 'PQR*|S|U|T|V|_');
+        await this._focusAndStep(windows, 'R', 'moveUp', 'PQ|RS*|U|T|V|_');
+        await this._focusAndStep(windows, 'R', 'moveUp', 'PQ|S|R*|U|T|V|_');
+        await this._step('down', 'PQ|S*|R|U|T|V|_');
+        await this._step('down', 'PQ*|S|R|U|T|V|_');
+        await this._focusAndStep(windows, 'Q', 'moveUp', 'P|QS*|R|U|T|V|_');
+        await this._focusAndStep(windows, 'Q', 'moveUp', 'P|S|QR*|U|T|V|_');
+        await this._focusAndStep(windows, 'Q', 'moveUp', 'P|S|R|Q*|U|T|V|_');
+        this._check(true, 'stacks of 4, 2 and 1 workspaces built');
+
+        // Every workspace is reachable.
+        await this._step('down', 'P|S|R*|Q|U|T|V|_');
+        await this._step('down', 'P|S*|R|Q|U|T|V|_');
+        await this._step('down', 'P*|S|R|Q|U|T|V|_');
+        await this._step('down', 'P*|S|R|Q|U|T|V|_');
+        await this._step('right', 'P|S|R|Q|U|T*|V|_');
+        await this._step('down', 'P|S|R|Q|U*|T|V|_');
+        await this._step('right', 'P|S|R|Q|U|T|V*|_');
+        await this._step('right', 'P|S|R|Q|U|T|V|_*');
+        await this._step('left', 'P|S|R|Q|U|T|V*|_');
+        await this._step('left', 'P|S|R|Q|U*|T|V|_');
+        // Stack 2 grows independently; leaving the new empty top removes it again.
+        await this._step('up', 'P|S|R|Q|U|T*|V|_');
+        await this._step('up', 'P|S|R|Q|U|T|_*|V|_');
+        await this._step('down', 'P|S|R|Q|U|T*|V|_');
+
+        await this._step('down', 'P|S|R|Q|U*|T|V|_');
+        // M2.2/E6: a workspace appended and placed by someone else joins the stack of
+        // its native predecessor (here after Q, the top of stack 1).
+        const manager = global.workspace_manager;
+        const time = global.get_current_time();
+        const external = manager.append_new_workspace(false, time);
+        manager.reorder_workspace(external, 4);
+        windows.get('T').change_workspace(external);
+        await this._wait(800);
+        const afterExternal = this._layout();
+        this._check(afterExternal === 'P|S|R|Q|T|U*|V|_', 'external workspace placed after Q', afterExternal);
+        external.activate(global.get_current_time());
+        await this._wait(300);
+        await this._step('down', 'P|S|R|Q*|T|U|V|_');
+        await this._step('up', 'P|S|R|Q|T*|U|V|_');
+
+        // M2.2: an external reorder while enabled is reconciled back to the stack order.
+        manager.reorder_workspace(windows.get('V').get_workspace(), 0);
+        await this._wait(800);
+        const afterReorder = this._layout();
+        this._check(afterReorder === 'P|S|R|Q|T*|U|V|_', 'external reorder reconciled', afterReorder);
+
+        // M2.3: whole stacks move; they keep their workspaces and windows.
+        await this._step('moveColumnRight', 'U|P|S|R|Q|T*|V|_');
+        await this._step('moveColumnRight', 'U|V|P|S|R|Q|T*|_');
+        await this._step('moveColumnRight', 'U|V|P|S|R|Q|T*|_');
+        await this._step('moveColumnLeft', 'U|P|S|R|Q|T*|V|_');
+        await this._step('left', 'U*|P|S|R|Q|T|V|_');
+        await this._step('right', 'U|P|S|R|Q|T*|V|_');
+        this._check([...windows.values()].every(window => global.get_window_actors().some(a => a.meta_window === window)),
+            'all probe windows still exist');
+    }
+
     async _reenable() {
         Main.extensionManager.enableExtension(PRODUCT);
         await this._until(() => this._productState() === ExtensionState.ACTIVE, 'product re-enabled');
@@ -177,8 +262,10 @@ export default class IntegrationProbe extends Extension {
     }
 
     async _run(token) {
-        const failureMode = GLib.getenv('WORKSPACE_EXTENDER_M2_MODE') === 'failure';
-        this._report.mode = failureMode ? 'failure' : 'normal';
+        const mode = GLib.getenv('WORKSPACE_EXTENDER_M2_MODE') ?? 'normal';
+        const failureMode = mode === 'failure';
+        const names = mode === 'shape' ? ['P', 'Q', 'R', 'S', 'T', 'U', 'V'] : ['A', 'B', 'C', 'D'];
+        this._report.mode = mode;
         const expectedState = failureMode ? ExtensionState.ERROR : ExtensionState.ACTIVE;
         await this._until(() => this._productState() === expectedState, 'product extension started');
         this._check(true, failureMode ? 'first enable failed (ERROR)' : 'product extension active');
@@ -187,7 +274,7 @@ export default class IntegrationProbe extends Extension {
             windows = new Map(global.get_window_actors().map(actor => actor.meta_window)
                 .filter(window => window.get_title()?.startsWith(`${token}:`))
                 .map(window => [window.get_title().slice(token.length + 1), window]));
-            return ['A', 'B', 'C', 'D'].every(name => windows.has(name));
+            return names.every(name => windows.has(name));
         }, 'probe windows mapped');
         this._names = new Map([...windows].map(([name, window]) => [window, name]));
         Main.overview.hide();
@@ -197,7 +284,11 @@ export default class IntegrationProbe extends Extension {
         await this._wait(500);
         const start = this._layout();
         this._report.start = start;
-        this._check(start === 'ABCD*|_', 'start: one column plus GNOME end workspace', start);
+        this._check(start === `${names.join('')}*|_`, 'start: one column plus GNOME end workspace', start);
+        if (mode === 'shape') {
+            await this._shapeScenario(windows);
+            return;
+        }
         if (failureMode) {
             await this._failureScenario();
             return;

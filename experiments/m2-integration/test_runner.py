@@ -61,5 +61,13 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(entry.read_text().count(run.FAILURE_ANCHOR), 1)
         self.assertIn(run.FAILURE_MARKER, run.FAILURE_INJECTION)
 
+    def test_shape_and_failure_modes_are_exclusive(self):
+        with self.assertRaisesRegex(RuntimeError, 'either'):
+            run.run_probe(None, fail_first_enable=True, shape=True)
+
+    def test_shape_window_client_opens_seven_windows(self):
+        source = run.SHAPE_WINDOW_CLIENT.read_text()
+        self.assertIn("['P', 'Q', 'R', 'S', 'T', 'U', 'V']", source)
+
 if __name__ == '__main__':
     unittest.main()

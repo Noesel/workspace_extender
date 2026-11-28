@@ -43,6 +43,10 @@ Begründung: gewohnte Bedienung ohne neue Konflikte. Eigene neue Kürzel würden
 
 Ein eigenes Kürzel „Fenster in neue Spalte rechts“ erzeugt direkt rechts neben der aktuellen Spalte eine neue Spalte, die übrigen rücken nach rechts. Das Fenster wird verschoben, die Ansicht folgt. Erzeugen, Verschieben und Aktivieren geschehen in einem synchronen Schritt ([Entscheidung 0002](0002-m2-native-dynamic-workspaces.md)). Am rechten Rand ist das gleichwertig mit „Fenster nach rechts verschieben“ auf den Neue-Spalte-Platz. Standardbelegung: **Super+Ctrl+Shift+Rechts** (`move-to-new-column-right` im Schema, änderbar). Am 2026-11-28 im Test-VM-Gast über alle GNOME-51-Keybinding-Schemas geprüft und dort frei. Shift steht wie bei GNOMEs eigenen Kürzeln für „Fenster mitnehmen“. Registriert über `Main.wm.addKeybinding()`, beim Deaktivieren mit `removeKeybinding()` entfernt. Im VM-Integrationstest bestanden.
 
+### Stapel umsortieren (M2.3)
+
+**Super+Ctrl+Alt+Links/Rechts** (`move-column-left`/`move-column-right`, änderbar) verschiebt den aktuellen Stapel samt Workspaces und Fenstern um eine Position. Der Stapel bleibt aktiv, und am Rand passiert nichts. Am 2026-11-29 im Test-VM-Gast über alle GNOME-51-Keybinding-Schemas geprüft und dort frei. Registriert ohne Fensterbezug (`Meta.KeyBindingFlags.NONE`), weil kein fokussiertes Fenster nötig ist. Im VM-Integrationstest bestanden.
+
 ### Konfiguration: GSettings-Schema
 
 Einstellungen (Horizontalmodus, Randmodus, reservierte Spalten, das eigene Kürzel) liegen in einem GSettings-Schema der Extension. Damit sind sie per `gsettings` ohne grafische Oberfläche setz- und testbar, und eine spätere Einstellungsseite kann direkt daran anschließen. Die Paketierung (`scripts/package_extension.py` und ihre Tests) liefert die Schema-Quelle mit. Im Test-VM-Gast geprüft: `gnome-extensions pack` packt kein kompiliertes Schema, `gnome-extensions install` erzeugt `schemas/gschemas.compiled`, und ohne diese Datei schlägt `getSettings()` in GNOME 51 fehl.

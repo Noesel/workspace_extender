@@ -22,7 +22,7 @@ M2 umfasst Modell, native Anbindung, dynamisches Erstellen und Bereinigen, indiv
 | Bedeutung von leer | GNOMEs eigene Regel gilt (gemessen in GNOME 51): Fenster „auf allen Workspaces“ zählen nicht; minimierte Fenster und Dialoge zählen als belegt. Fehlender Fensterfokus ist kein Löschgrund. |
 | Dauerhafte Spalten | Für M2 gestrichen ([Entscheidung 0005](decisions/0005-m2-no-reserved-stacks-e6.md)): Ein Stapel existiert, solange er Fenster hat; der letzte verbleibende Stapel bleibt immer erhalten. Wiedervorlage mit Programmzuordnungen in M4. |
 | Erste Übernahme | Beim allerersten Einschalten vorhandene native Workspaces in ihrer bestehenden Reihenfolge als eine vertikale Spalte übernehmen. Fenster bleiben auf ihren Workspaces. |
-| Spalten umordnen | Ganze Spalten verschieben können. Ihre Workspaces und Reservierungen bleiben derselben Spalte zugeordnet. |
+| Spalten umordnen | Ganze Spalten verschieben können. Ihre Workspaces bleiben derselben Spalte zugeordnet. Umgesetzt mit Super+Ctrl+Alt+Links/Rechts (2026-11-29, in GNOME 51 frei, VM-Test bestanden). |
 | Neues Ziel rechts | Ein Fenster gezielt auf einen neuen Desktop rechts verschieben können und dem Fenster folgen. Von der letzten Spalte aus genügt „Fenster nach rechts verschieben“: Es landet auf dem Neue-Spalte-Platz, der dadurch zur neuen Spalte wird. Die Einfügeposition zwischen bestehenden Spalten (E1) ist noch offen. |
 | Stapel mit Schwerkraft | Spalten sind Stapel auf einem gemeinsamen Boden; neue Workspaces kommen oben drauf, leere fallen weg und der Rest rutscht nach ([Entscheidung 0004](decisions/0004-m2-stacks-with-gravity.md)). Einfügen unter die Basis ist gestrichen. |
 | Programmzuordnungen | Spalten mit festgelegten Startprogrammen/Programmzuordnungen sollen auch leer erhalten bleiben. M2 berücksichtigt diese Schutzregel im Modell; Erkennung und automatische Zuordnung der Programme folgen in M4. |
@@ -154,12 +154,12 @@ Acceptance: Vereinbarte lokale Prüfungen und Paketprüfung bestehen. Kernbefehl
 | Navigationskombinationen | Drei horizontale Modi mit beiden Randmodi prüfen; erste/letzte/einzige Position, zu kurze Zielspalte und gelöschte letzte Position abdecken. |
 | Dynamische Bereinigung | Leeren Zwischen-Workspace nach dem Verlassen entfernen; ein leeres Ende pro stabiler Spalte behalten; aktive und gerade neu erzeugte Ziele schützen. |
 | Spaltenschutz | Dauerhafte Spalten und im Modell programmgebundene Spalten bleiben leer erhalten; zusätzliche ungeschützte leere Spalten verschwinden gemäß bestätigter Regel. Ohne M4 keine reale Programmzuordnung behaupten. |
-| Spalten umordnen | Reservierte und dynamische Spalten an andere Positionen verschieben; Identitäten, Fensterzugehörigkeit, aktive Zelle und gemerkte Positionen erhalten. |
+| Spalten umordnen | Spalten an andere Positionen verschieben; Identitäten, Fensterzugehörigkeit, aktive Zelle und gemerkte Positionen erhalten. |
 | Neue Spalte rechts | Fenster gezielt in eine neue rechte Spalte verschieben, dem Fenster folgen und auf der Zielspalte stapeln; reine Navigation erzeugt weiterhin keine neuen Ziele. |
 | Fensteroperation | Bestehendes und neues Ziel, automatisches Folgen und Bereinigung des leer gewordenen Ursprungs prüfen. |
 | Konkurrenz und Teilausfall | Fenster schließt oder erscheint während einer Operation; natives Ziel wird entfernt/umsortiert; Operation schlägt fehl. Erneuter Abgleich bewahrt gültige Fenster und Zuordnungen. |
 | Lifecycle | Mehrere Aus-/Einschaltzyklen, Änderungen während der Deaktivierung, fehlerhafte Initialisierung und anschließende Wiederaktivierung mit vorhandenen Testfenstern prüfen. |
-| GNOME-Integration | Tatsächliche native Dynamik, konfigurierte Monitorsituation und mögliche Konflikte mit Custom Hot Corners auf der Zielversion untersuchen; tatsächlich geprüfte Extension-Versionen dokumentieren. |
+| GNOME-Integration | Tatsächliche native Dynamik und die konfigurierte Monitorsituation auf der Zielversion untersuchen; tatsächlich geprüfte Extension-Versionen dokumentieren. Konflikte mit Custom Hot Corners werden nicht mehr gefordert: Nutzerentscheidung vom 2026-11-29, die Extension ersetzt diesen Workflow. |
 
 Alle störenden Integrationstests ausschließlich in der separaten Test-Environment ausführen. Die [Teststrategie](testing.md) gilt; eine eventuelle andere Test-Environment und deren Acceptance vorher ausdrücklich abstimmen. Keine Benutzersitzung für Workspace- oder Lifecycle-Experimente verwenden.
 

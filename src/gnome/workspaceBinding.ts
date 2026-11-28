@@ -2,6 +2,7 @@
 // Maps native Meta.Workspace objects to model IDs, reconciles native changes and
 // executes navigation. Follows decision 0002: GNOME's native dynamic workspaces
 // stay active, the binding never removes workspaces and never changes settings.
+import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import {WorkspaceModel, type Direction, type NavigationSettings, type Occupancy,
     type WorkspaceSnapshot} from '../workspaceModel.js';
@@ -31,12 +32,17 @@ export class WorkspaceBinding {
     #nextColumn = 1;
     // Set while the binding itself changes native state, so its own signals are not re-interpreted.
     #busy = false;
+    #pendingReconcile: number | null = null;
 
     constructor(manager: Meta.WorkspaceManager, saved: BindingState | null = null) {
         this.#manager = manager;
         this.#dynamic = Meta.prefs_get_dynamic_workspaces();
         this.#model = this.#restore(saved) ?? this.#adoptAll();
-        for (const name of ['workspace-added', 'workspace-removed', 'workspaces-reordered', 'active-workspace-changed'] as const)
+        // GNOME appends a new workspace first and may move it right afterwards (for example
+        // when a window is dropped between overview thumbnails), so additions are
+        // reconciled once the main loop is idle; everything else immediately.
+        this.#signals.push({object: manager, id: manager.connect('workspace-added', () => this.#scheduleReconcile())});
+        for (const name of ['workspace-removed', 'workspaces-reordered', 'active-workspace-changed'] as const)
             this.#signals.push({object: manager, id: manager.connect(name, () => this.#reconcile())});
         // Changes made while the extension was disabled are reconciled here.
         this.#reconcile();
@@ -176,7 +182,26 @@ export class WorkspaceBinding {
         });
     }
 
+    /** Move the active stack one place left or right; it stays active (M2.3). */
+    moveActiveColumn(direction: 'left' | 'right'): void {
+        this.#reconcile();
+        if (this.#model.activeIsNewColumnSlot || this.#model.snapshot.activeWorkspaceId === null)
+            return;
+        const {columnId, columnIndex} = this.#model.activePosition;
+        const target = columnIndex + (direction === 'left' ? -1 : 1);
+        if (target < 0 || target >= this.#model.snapshot.columns.length)
+            return;
+        this.#asOwner(() => {
+            this.#model.moveColumn(columnId, target);
+            this.#applyOrder();
+        });
+    }
+
     destroy(): void {
+        if (this.#pendingReconcile !== null) {
+            GLib.source_remove(this.#pendingReconcile);
+            this.#pendingReconcile = null;
+        }
         for (const {object, id} of this.#signals)
             object.disconnect(id);
         this.#signals = [];
@@ -209,6 +234,16 @@ export class WorkspaceBinding {
             this.#busy = false;
         }
         this.#reconcile();
+    }
+
+    #scheduleReconcile(): void {
+        if (this.#pendingReconcile !== null)
+            return;
+        this.#pendingReconcile = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this.#pendingReconcile = null;
+            this.#reconcile();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     /** Bring the model in line with the native state; idempotent and reentrancy-safe. */

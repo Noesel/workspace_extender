@@ -28,6 +28,7 @@ UUID = 'm2-integration-probe@workspace-extender.invalid'
 PRODUCT = 'workspace-extender@local.invalid'
 PRODUCT_ZIP = HERE.parents[1] / 'build' / f'{PRODUCT}.shell-extension.zip'
 MODE_VARIABLE = 'WORKSPACE_EXTENDER_M2_MODE'
+SHAPE_WINDOW_CLIENT = HERE / 'windows.js'
 FAILURE_MARKER = 'M2_INIT_PROBE'
 # Disposable instrumentation of the unpacked test copy only (as in the M1 failure test):
 # the first enable() fails after the shortcuts were taken over; later ones succeed.
@@ -89,7 +90,8 @@ def run_session(root):
                 if client is None and (runtime / DISPLAY).exists():
                     env = os.environ.copy()
                     env.update(WAYLAND_DISPLAY=DISPLAY, GDK_BACKEND='wayland')
-                    client = subprocess.Popen(['gjs', '-m', str(WINDOW_CLIENT)],
+                    window_client = SHAPE_WINDOW_CLIENT if os.environ.get(MODE_VARIABLE) == 'shape' else WINDOW_CLIENT
+                    client = subprocess.Popen(['gjs', '-m', str(window_client)],
                                               env=env, stdout=log, stderr=subprocess.STDOUT)
                 if client is not None and client.poll() is not None:
                     raise RuntimeError(f'Test window client exited with {client.returncode}')
@@ -127,7 +129,9 @@ def run_session(root):
             m0.stop(shell)
 
 
-def run_probe(output, fail_first_enable=False):
+def run_probe(output, fail_first_enable=False, shape=False):
+    if fail_first_enable and shape:
+        raise RuntimeError('Choose either --fail-first-enable or --shape')
     for tool in ('gnome-shell', 'gjs', 'gsettings', 'dbus-run-session', 'rpm'):
         if not shutil.which(tool):
             raise RuntimeError(f'Missing prerequisite: {tool}')
@@ -137,7 +141,7 @@ def run_probe(output, fail_first_enable=False):
     with tempfile.TemporaryDirectory(prefix='workspace-m2-integration-') as name:
         root = Path(name)
         env = m0.isolated_environment(root)
-        env[MODE_VARIABLE] = 'failure' if fail_first_enable else 'normal'
+        env[MODE_VARIABLE] = 'failure' if fail_first_enable else 'shape' if shape else 'normal'
         target = root / 'data' / 'gnome-shell' / 'extensions' / UUID
         target.parent.mkdir(parents=True)
         shutil.copytree(HERE / 'extension', target)
@@ -207,7 +211,7 @@ def run_probe(output, fail_first_enable=False):
         }
         report['sourceSha256'] = {
             str(path.relative_to(HERE.parents[1])): hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in [Path(__file__).resolve(), WINDOW_CLIENT, M0_RUNNER, PRODUCT_ZIP,
+            for path in [Path(__file__).resolve(), WINDOW_CLIENT, SHAPE_WINDOW_CLIENT, M0_RUNNER, PRODUCT_ZIP,
                          HERE / 'extension' / 'extension.js', HERE / 'extension' / 'metadata.json']
         }
         if output:
@@ -223,10 +227,12 @@ def main():
     parser.add_argument('--output', type=Path, help='write the observed result as JSON')
     parser.add_argument('--fail-first-enable', action='store_true',
                         help='make the first enable() of an unpacked test copy fail after taking over shortcuts')
+    parser.add_argument('--shape', action='store_true',
+                        help='run the 4/2/1 stack acceptance scenario with seven windows')
     parser.add_argument('--session', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     try:
-        return run_session(args.session) if args.session else run_probe(args.output, args.fail_first_enable)
+        return run_session(args.session) if args.session else run_probe(args.output, args.fail_first_enable, args.shape)
     except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
         print(f'M2 integration probe failed: {error}', file=sys.stderr)
         return 1

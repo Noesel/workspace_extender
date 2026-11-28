@@ -11,6 +11,7 @@ Solange die Extension aktiv ist, bekommen GNOMEs eigene Workspace-Kürzel die zw
 | Ctrl+Alt+Links/Rechts, Super+Bild↑/↓, Super+Alt+Links/Rechts | vorige/nächste Spalte; rechts der letzten Spalte liegt der Neue-Spalte-Platz (GNOMEs leerer End-Workspace) |
 | Ctrl+Alt+Hoch/Runter | im Stapel hoch/runter ([Entscheidung 0004](decisions/0004-m2-stacks-with-gravity.md)); über einem belegten obersten Workspace entsteht beim Hineinwechseln ein neuer leerer, runter endet an der Basis |
 | dieselben Kürzel mit Shift | Fenster mitnehmen und folgen; „Fenster nach rechts“ aus der letzten Spalte erzeugt eine neue Spalte |
+| Super+Ctrl+Alt+Links/Rechts (eigene Kürzel, änderbar) | den aktuellen Stapel samt Workspaces und Fenstern eine Position nach links/rechts verschieben; er bleibt aktiv (M2.3) |
 | Super+Ctrl+Shift+Rechts (eigenes Kürzel, änderbar) | Fenster in einen neuen Stapel direkt rechts des eigenen Stapels; die übrigen rücken nach rechts, die Ansicht folgt (E1) |
 
 - Leere Workspaces entfernt GNOME selbst, sobald man sie verlässt ([Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Die Extension ändert keine Desktop-Einstellungen und löscht keine Workspaces.
@@ -24,7 +25,7 @@ gsettings --schemadir ~/.local/share/gnome-shell/extensions/workspace-extender@l
   set org.gnome.shell.extensions.workspace-extender edge-mode cycle
 ```
 
-`horizontal-mode`: `lastPosition` (Standard), `sameRowClamped`, `sameRowStrict`. `edge-mode`: `stop` (Standard), `cycle`. `move-to-new-column-right`: Liste von Tastenkombinationen, Standard `['<Super><Control><Shift>Right']`. Diese Kombination ist unter den GNOME-51-Standardkürzeln frei (im Gast am 2026-11-28 über alle Keybinding-Schemas geprüft).
+`horizontal-mode`: `lastPosition` (Standard), `sameRowClamped`, `sameRowStrict`. `edge-mode`: `stop` (Standard), `cycle`. `move-to-new-column-right`, `move-column-left`, `move-column-right`: Listen von Tastenkombinationen, Standard `['<Super><Control><Shift>Right']`, `['<Super><Control><Alt>Left']`, `['<Super><Control><Alt>Right']`. Diese Kombination ist unter den GNOME-51-Standardkürzeln frei (im Gast am 2026-11-28 über alle Keybinding-Schemas geprüft).
 
 ## Aufbau
 
@@ -41,7 +42,8 @@ Wichtige Abgleichsregeln der Anbindung:
 - Ein Fenster auf dem Neue-Spalte-Platz macht ihn zur neuen Spalte. GNOME legt dann selbst einen neuen leeren End-Workspace an.
 - GNOME behält am Ende der Liste genau einen leeren Workspace. Ein leerer Platz oben auf der letzten Spalte ersetzt deshalb den Neue-Spalte-Platz, solange er aktiv ist. Danach wird er wieder zum Neue-Spalte-Platz.
 - Fenster „auf allen Workspaces“ werden nicht verschoben und zählen nicht als Belegung.
-- **E6** ([Entscheidung 0005](decisions/0005-m2-no-reserved-stacks-e6.md)): Ein extern entstandener Workspace mitten in der Liste kommt in den Stapel seines nativen Vorgängers.
+- **E6** ([Entscheidung 0005](decisions/0005-m2-no-reserved-stacks-e6.md)): Ein extern entstandener Workspace mitten in der Liste kommt in den Stapel seines nativen Vorgängers. GNOME hängt neue Workspaces zuerst ans Ende und sortiert sie gegebenenfalls direkt danach um, etwa beim Ablegen eines Fensters zwischen zwei Übersichts-Vorschaubildern. Neu hinzugekommene Workspaces ordnet die Anbindung deshalb erst ein, wenn GNOME damit fertig ist (Idle-Zeitpunkt). Diese ausstehende Arbeit wird beim Deaktivieren abgebrochen.
+- Ein extern umsortierter, bereits zugeordneter Workspace wird in die Stapelreihenfolge zurückgesetzt.
 
 ## Sitzungsgedächtnis
 
