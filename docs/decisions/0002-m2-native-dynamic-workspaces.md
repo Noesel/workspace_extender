@@ -17,7 +17,8 @@ Der Nutzer hat eine Lösung an der Wurzel verlangt: beste Linux-Usability, kein 
 Die Extension arbeitet **mit** GNOMEs nativer Dynamik und ändert keine Desktop-Einstellung:
 
 - Spalten existieren im Modell. Native Workspaces gibt es nur dort, wo Fenster sind oder der Nutzer gerade arbeitet.
-- Das leere untere Ende jeder Spalte ist ein **virtueller Platz** im Modell. Beim Hineinwechseln erzeugt die Extension in einem synchronen Schritt einen nativen Workspace, sortiert ihn an die Spaltenposition und aktiviert ihn.
+- Jede Spalte endet unten mit genau einem leeren Platz. Ist ihr letzter nativer Workspace belegt, ist dieser Platz **virtuell**: Beim Hineinwechseln erzeugt die Extension in einem synchronen Schritt einen nativen Workspace, sortiert ihn an die Spaltenposition und aktiviert ihn. Ist der letzte native Workspace leer, ist er selbst der Platz.
+- Rechts von der letzten Spalte liegt der **Neue-Spalte-Platz**: GNOMEs leerer End-Workspace. Horizontal wird er wie eine leere rechteste Spalte erreicht; Richtungsnavigation erzeugt dabei nichts, weil GNOME diesen Workspace selbst bereithält. Erst ein dort abgelegtes Fenster macht ihn zu einer neuen Spalte; GNOME legt dann einen neuen End-Workspace an. (Nutzerentscheidung 2026-11-28: „wie GNOME“.)
 - Leere, reservierte Spalten bleiben als **logische Spalte** ohne nativen Workspace bestehen.
 - Leere Workspaces entfernt ausschließlich GNOME. Die Extension entfernt selbst keine Workspaces und gleicht Entfernungen über native Signale ab.
 - Ob ein Workspace leer ist, entscheidet GNOMEs eigene Regel.
@@ -61,5 +62,5 @@ Headless mit Software-Rendering und deaktivierten Animationen, ein virtueller Mo
 
 ## Offen
 
-- Rechter Rand: GNOMEs leerer End-Workspace als „neue Spalte rechts“ für Navigation und Fensterverschiebung nutzen (GNOME-typisch), oder am Rand stoppen und ihn ignorieren. Das bisher vereinbarte Randverhalten „stoppen“ ist bis zu dieser Entscheidung unverändert.
+- Einfügeposition einer neuen Spalte zwischen bestehenden Spalten (E1). Am rechten Rand ist sie durch den Neue-Spalte-Platz entschieden.
 - Zuordnung extern erzeugter Workspaces (E6).

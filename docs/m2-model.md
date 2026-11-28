@@ -23,7 +23,7 @@ Eine spätere M2.1-Acceptance verlangt implementierte, GNOME-unabhängige Tests 
 | Gezieltes neues Ziel rechts | Für ein ausdrücklich ausgewähltes Fenster eine neue dynamische Spalte rechts erzeugen, Fenster dorthin bewegen und nach Erfolg folgen. Einfügeposition bei vorhandenem rechten Nachbarn bleibt offen. |
 | Nach oben erweitern | Oberhalb vorhandener Workspaces derselben Spalte gezielt ergänzen können. Der virtuelle untere Platz bleibt; eine automatische obere Reserve ist nicht vereinbart. |
 | Horizontal navigieren | Drei Modi: letzte Position der Zielspalte; gleiche Zeile mit Begrenzung; nur vorhandene gleiche Zeile. Standard: letzte Position, beim ersten Besuch oberster Workspace. |
-| Randverhalten | Stoppen oder zyklisch, Standard stoppen. Richtungsnavigation erzeugt keine Spalten; das Betreten des virtuellen unteren Platzes ist erlaubt. Offen: GNOMEs leerer End-Workspace als „neue Spalte rechts“ ([Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). |
+| Randverhalten | Stoppen oder zyklisch, Standard stoppen. Rechter Rand ist der Neue-Spalte-Platz (GNOMEs leerer End-Workspace, [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Richtungsnavigation erzeugt keine Spalten; das Betreten des virtuellen unteren Platzes erzeugt dort just-in-time einen nativen Workspace. |
 | Erstübernahme | Beim allerersten Einschalten vorhandene native Workspaces in ihrer Reihenfolge als eine Spalte übernehmen; Fenster bleiben auf ihren Workspaces. |
 | Fensterbewegung | Bestehende und neue Ziele unterstützen; nach erfolgreichem Verschieben Ziel aktivieren und folgen. Native Teilfehler dürfen nicht als vollständiger Erfolg erscheinen. |
 
@@ -63,7 +63,9 @@ Die folgenden Bedingungen gelten für einen **erfolgreich abgeglichenen Struktur
 5. Reservierung erhält die logische Spalte, auch wenn GNOME ihren letzten nativen Workspace entfernt hat. Aufheben der Reservierung entfernt keinen belegten Workspace.
 6. Das Modell erzeugt keine Entfernungsaufträge. Native Entfernungen durch GNOME werden anhand der ID abgeglichen; unbekannte Belegung und fehlender Fensterfokus ändern daran nichts.
 
-**Virtueller Platz:** Unter dem letzten nativen Workspace jeder Spalte liegt genau ein virtueller leerer Platz; er hat keine native ID. Wird er betreten (Navigation oder Fensterverschiebung), liefert das Modell einen Erstellungsauftrag mit Zielposition. Die GNOME-Anbindung erzeugt, sortiert und aktiviert beziehungsweise belegt den Workspace im selben synchronen Schritt, weil GNOME nicht aktive leere Workspaces sofort entfernt (gemessen). Erst die bestätigte Erstellung macht die neue ID zum Bestand; ein fehlgeschlagener Auftrag hinterlässt keinen erfundenen Workspace.
+**Virtueller Platz:** Jede Spalte endet mit genau einem leeren Platz. Ist ihr letzter nativer Workspace leer, ist er selbst dieser Platz. Ist er belegt, liegt darunter ein virtueller Platz ohne native ID. Wird er betreten (Navigation oder Fensterverschiebung), liefert das Modell einen Erstellungsauftrag mit Zielposition. Die GNOME-Anbindung erzeugt, sortiert und aktiviert beziehungsweise belegt den Workspace im selben synchronen Schritt, weil GNOME nicht aktive leere Workspaces sofort entfernt (gemessen). Erst die bestätigte Erstellung macht die neue ID zum Bestand; ein fehlgeschlagener Auftrag hinterlässt keinen erfundenen Workspace.
+
+**Neue-Spalte-Platz:** Rechts von der letzten Spalte liegt der **Neue-Spalte-Platz**: GNOMEs leerer End-Workspace. Horizontal wird er wie eine leere rechteste Spalte erreicht; Richtungsnavigation erzeugt dabei nichts, weil GNOME diesen Workspace selbst bereithält. Erst ein dort abgelegtes Fenster macht ihn zu einer neuen Spalte; GNOME legt dann einen neuen End-Workspace an. Das Modell führt seine native ID getrennt von den Spalten.
 
 Leere native Workspaces innerhalb einer Spalte, etwa nach dem Schließen des letzten Fensters, sind Übergangszustände. GNOME entfernt sie nach dem Verlassen; das Modell entfernt die gemeldete ID aus ihrer Spalte und verwirft betroffene Merker. Erstübernahme und externe Ereignisse werden ebenso abgeglichen, ohne Fenster zu verschieben.
 
@@ -96,9 +98,9 @@ Ein allgemeines Ereignisprotokoll, ein Command-Bus, Repository-Interfaces oder e
 
 ### Navigation im Detail
 
-Zeilen werden für die Zielberechnung von oben ab 0 gezählt; diese Nummern sind keine IDs. Vertikal wird ausschließlich in der aktuellen Spalte zwischen bestehenden Einträgen gewechselt. Am oberen/unteren Ende gilt Stoppen oder zyklisch erster/letzter Eintrag.
+Zeilen werden für die Zielberechnung von oben ab 0 gezählt; diese Nummern sind keine IDs. Vertikal wird ausschließlich in der aktuellen Spalte zwischen bestehenden Einträgen gewechselt. Unter einem belegten letzten Eintrag ist der virtuelle Platz das untere Ende. Am oberen/unteren Ende gilt Stoppen oder zyklisch erster/letzter Eintrag.
 
-Horizontal wird entsprechend der Richtung eine Zielspalte bestimmt. An der äußeren Grenze gilt Stoppen oder zyklisch gegenüberliegende Spalte. In der Zielspalte gilt:
+Horizontal wird entsprechend der Richtung eine Zielspalte bestimmt. Der Neue-Spalte-Platz zählt horizontal als leere rechteste Spalte mit Zeile 0. An der äußeren Grenze gilt Stoppen oder zyklisch gegenüberliegende Spalte. In der Zielspalte gilt:
 
 | Modus | Zielregel |
 | --- | --- |
@@ -164,16 +166,16 @@ Alle nachstehenden Fälle sind **spezifiziert, noch nicht als M2-Tests implement
 
 Strukturfixture: `A=[a0,a1,a2,a3]`, `B=[b0,b1]`, `C=[c0]`. Merker zunächst `B=b1`, `C=c0`. Navigation wird isoliert ausgewertet; Bereinigung verändert dieses Fixture nicht nebenbei. Reservierung allein würde leere Zwischenzeilen nicht vor Bereinigung schützen.
 
-Jede Tabellenzeile beginnt wieder im angegebenen Ausgangszustand. Für den Randtest rechts ab `c0` ist der Merker von A ausdrücklich `a2`.
+Jede Tabellenzeile beginnt wieder im angegebenen Ausgangszustand. Rechts von C liegt der Neue-Spalte-Platz `n`. Für den Randtest rechts ab `n` ist der Merker von A ausdrücklich `a2`.
 
-| ID | Horizontalmodus | Randmodus | Rechts ab `a3` | Rechts ab äußerem `c0` |
-| --- | --- | --- | --- | --- |
-| N01 | Letzte Position | Stoppen | `b1` | Unverändert `c0` |
-| N02 | Letzte Position | Zyklisch | `b1` | `a2` |
-| N03 | Gleiche Zeile, begrenzen | Stoppen | `b1` | Unverändert `c0` |
-| N04 | Gleiche Zeile, begrenzen | Zyklisch | `b1` | `a0` |
-| N05 | Nur vorhandene gleiche Zeile | Stoppen | In B kein Ziel; Suchregel E4 offen | Unverändert `c0` |
-| N06 | Nur vorhandene gleiche Zeile | Zyklisch | In B kein Ziel; Suchregel E4 offen | `a0` |
+| ID | Horizontalmodus | Randmodus | Rechts ab `a3` | Rechts ab `c0` | Rechts ab äußerem `n` |
+| --- | --- | --- | --- | --- | --- |
+| N01 | Letzte Position | Stoppen | `b1` | `n`, nichts erzeugt | Unverändert `n` |
+| N02 | Letzte Position | Zyklisch | `b1` | `n`, nichts erzeugt | `a2` |
+| N03 | Gleiche Zeile, begrenzen | Stoppen | `b1` | `n`, nichts erzeugt | Unverändert `n` |
+| N04 | Gleiche Zeile, begrenzen | Zyklisch | `b1` | `n`, nichts erzeugt | `a0` |
+| N05 | Nur vorhandene gleiche Zeile | Stoppen | In B kein Ziel; Suchregel E4 offen | `n`, nichts erzeugt | Unverändert `n` |
+| N06 | Nur vorhandene gleiche Zeile | Zyklisch | In B kein Ziel; Suchregel E4 offen | `n`, nichts erzeugt | `a0` |
 
 N05/N06 prüfen bereits verbindlich: kein ungültiges `b3`, kein Erzeugen und keine vorgetäuschte Aktivierung. Ob nach dem erfolglosen unmittelbaren Nachbarn weitergesucht wird, muss E4 entscheiden. Für einen trennscharfen Folgetest `A=[a0,a1,a2]`, `B=[b0]`, `C=[c0,c1,c2]`, aktiv `a2` verwenden: Stoppen des Wechsels oder `c2` hängen von dieser Entscheidung ab.
 
@@ -183,10 +185,11 @@ Zusätzlich erforderlich:
 | --- | --- | --- |
 | N07 | Standardwerte laden; eine noch nie besuchte Spalte erreichen | Letzte-Position-Modus und Stoppen; erster Besuch oberster Workspace. |
 | N08 | Zwischen Spalten hin und zurück aktivieren; danach oben einfügen und Spalten umordnen | Bestätigte letzte IDs wiederfinden, nicht alte Zeilennummern. Zeilenmodi folgen dagegen aktuellen Zeilen. |
-| N09 | Links vom ersten, rechts vom letzten; hoch bei `a0`, runter bei `a3` | Beide Ränder und beide Richtungen mit Stoppen/zyklisch prüfen; vertikal zyklisch `a0↔a3`, ohne Spaltenwechsel. |
+| N09 | Links vom ersten, rechts vom Neue-Spalte-Platz `n`; hoch bei `a0`; runter bei leerem `a3` und bei belegtem `a3` | Beide Ränder und beide Richtungen mit Stoppen/zyklisch prüfen; vertikal zyklisch `a0↔a3` ohne Spaltenwechsel. Bei belegtem `a3` ist runter der virtuelle Platz und liefert einen Erstellungsauftrag statt eines Stillstands. |
 | N10 | Eine Spalte; eine Zelle je Spalte; insgesamt nur eine Zelle | Vorhandene gültige Ziele oder unveränderter Zustand, keine Erzeugung. Gleiche aktive Ziel-ID ist wirkungslos. |
 | N11 | Nur Ziel berechnen; Aktivierung scheitert; danach anderes tatsächliches Ziel bestätigen | Berechnung/Fehler verändern keine aktive ID oder Merker; bestätigte Aktivierung aktualisiert genau die betroffene Spalte. |
 | N12 | Gemerkte Zelle entfernen; anschließend in deren Spalte wechseln | Entfernte ID nie dereferenzieren; konkretes Ersatzziel erst nach E4 festschreiben. „Nie besucht“ weiterhin separat testen. |
+| N13 | Von `c0` ein Fenster nach rechts verschieben; Ablage auf `n` bestätigen | `n` wird neue Spalte D mit einem Workspace; der neue native End-Workspace wird neuer Neue-Spalte-Platz. Übrige Spalten unverändert. |
 
 ### Abgleich- und Fehlergrenze
 
@@ -227,12 +230,12 @@ Keine Option dieser Tabelle ist durch ihre Erwähnung angenommen. Vor der jeweil
 | E6 | Externe native Umsortierung / unauflösbare Zuordnung | Logische Spalten bei überlebenden IDs beibehalten und native Ordnung gesondert behandeln; oder nach ausdrücklich vereinbarter Übernahmeregel neu ordnen. Bei nicht rekonstruierbarem Bestand: gemeinsame Spalte übernehmen oder sichere Restzuordnung mit sichtbarem Konflikt erhalten. Kein Fenster dafür verschieben/schließen. |
 | E7 | Zuordnung bei kurzer Deaktivierung | Sitzungsgebunden im Speicher halten oder geeigneten minimalen sitzungsgebundenen Speicher verwenden. Ort, Lebensdauer und Verhalten nach nativer Bereinigung untersuchen; keine M5-Wiederherstellung daraus machen. |
 
-Die Strategie gegenüber GNOMEs eigener Dynamik ist entschieden: [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md). Neu offen ist nur das Verhalten am rechten Rand gegenüber GNOMEs leerem End-Workspace.
+Die Strategie gegenüber GNOMEs eigener Dynamik ist entschieden: [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md). Der rechte Rand ist der Neue-Spalte-Platz (GNOMEs leerer End-Workspace).
 
 ## Erster Implementierungsschritt nach M1
 
 Nach tatsächlicher M1-Acceptance und Prüfung dieser Entwurfsvorschläge zunächst **nur Identitäten, geordnete Spalten, validierte Erstübernahme, Strukturinvarianten und bestätigte aktive Position** mit GNOME-unabhängigen Tests für Übernahme und ungültige Bestände aus T01/T02 implementieren. Für Reservierung der Erstspalte einen expliziten Eingabewert verwenden; keinen offenen Produktdefault erfinden. Den kleinsten Testzugang dabei anhand der dann abgenommenen M1-Basis nachweisen.
 
-Darauf können explizite Strukturänderungen mit T03/T04, Reservierung/Spaltenumordnung und reine Navigationszielberechnung mit N01–N12 folgen, soweit E4 geklärt ist. Abgleich nativer Entfernungen, native Synchronisation und Fensteroperationen anschließend nach den jeweils nötigen Entscheidungen integrieren. Keine M2-Codeänderung vor M1-Acceptance aus dieser vorbereitenden Spezifikation ableiten.
+Darauf können explizite Strukturänderungen mit T03/T04, Reservierung/Spaltenumordnung und reine Navigationszielberechnung mit N01–N13 folgen, soweit E4 geklärt ist. Abgleich nativer Entfernungen, native Synchronisation und Fensteroperationen anschließend nach den jeweils nötigen Entscheidungen integrieren. Keine M2-Codeänderung vor M1-Acceptance aus dieser vorbereitenden Spezifikation ableiten.
 
 **Nachweisstand dieses Dokuments:** Quellen und vorhandene Konfiguration lesend untersucht; zwei unabhängige Leseprüfungen zu Modellumfang und Testfällen eingearbeitet. Die spätere Testmatrix ist eine Spezifikation, kein Testprotokoll. M2.1-Implementierung, GNOME-Integration und deren Acceptancen bleiben offen. Die Prüfung bestätigt die Trennung von Zielberechnung und tatsächlicher Aktivierung sowie von Erstellungsbedarf und bestätigtem Bestand. Native Dynamik, Test-/Konfigurationszugang und offene E1–E7 bleiben Entscheidungsvoraussetzungen; diese Spezifikation wählt dafür keine Lösung.
