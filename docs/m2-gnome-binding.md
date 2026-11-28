@@ -53,6 +53,8 @@ GNOME deaktiviert Extensions beim Sperren des Bildschirms und aktiviert sie dana
 
 Ist der gespeicherte Zustand ungültig, wird er verworfen und alles neu als eine Spalte übernommen. Nach dem Abmelden oder einem Shell-Neustart gibt es kein Gedächtnis mehr; das ist keine Session-Wiederherstellung (M5).
 
+**Manueller Sperrbildschirm-Test am 2026-11-29** in der grafischen Wayland-Sitzung des Test-VM-Gasts (Paket aus Commit `f60108f`): Der Nutzer hat zwei Stapel angelegt, den Bildschirm gesperrt und wieder entsperrt. Beide Stapel waren danach erhalten, und die Navigation zwischen ihnen funktionierte. Anschließend war die Extension per SSH `ACTIVE`, und das Benutzerjournal enthielt seit der Anmeldung keine Meldung der Extension.
+
 ## Paket
 
 `npm run package` erzeugt `build/workspace-extender@local.invalid.shell-extension.zip` mit `metadata.json`, `extension.js`, `workspaceModel.js`, `gnome/workspaceBinding.js`, `gnome/keybindings.js` und der Schema-Quelle. `gnome-extensions pack` liefert kein kompiliertes Schema mit. Das erzeugt `gnome-extensions install` beim Installieren; ohne `gschemas.compiled` schlägt `getSettings()` in GNOME 51 fehl. Beides wurde im Test-VM-Gast geprüft.
@@ -81,7 +83,7 @@ Keine Fehlermeldungen der Extension im Sitzungsprotokoll, alle Fenster erhalten.
 
 ## Bekannte Lücken dieses Stands
 
-- M2.7 ist noch nicht vollständig abgenommen: Ein echter Sperrbildschirm-Zyklus im Gast, eine fehlgeschlagene Initialisierung mit anschließender erfolgreicher Aktivierung und der Nachweis, dass keine Signalhandler doppelt verbunden sind, stehen aus. Getestet sind Deaktivieren und Wiederaktivieren über GNOMEs Extension-Verwaltung, also derselbe Codepfad wie beim Sperren.
+- M2.7 ist noch nicht vollständig abgenommen: Eine fehlgeschlagene Initialisierung mit anschließender erfolgreicher Aktivierung und der Nachweis, dass keine Signalhandler doppelt verbunden sind, stehen aus.
 - Das Kürzel „Fenster in neue Spalte direkt rechts“ (E1) fehlt; seine Standardbelegung ist offen.
 - Reservierte Spalten sind noch nicht einstellbar, weil ihre Identifikation im Schema offen ist. Die erste übernommene Spalte ist unreserviert; die letzte verbleibende Spalte bleibt immer erhalten.
 - Solange man auf dem leeren Platz oben auf der letzten Spalte steht, gibt es rechts keinen Neue-Spalte-Platz.
