@@ -1,8 +1,12 @@
 import type Gio from 'gi://Gio';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
-import {WorkspaceBinding} from './gnome/workspaceBinding.js';
+import {WorkspaceBinding, type BindingState} from './gnome/workspaceBinding.js';
 import {WorkspaceKeybindings} from './gnome/keybindings.js';
 import type {EdgeMode, HorizontalMode} from './workspaceModel.js';
+
+// Column layout kept between disable() and enable() within one Shell process,
+// for example across the screen lock (M2.7). Memory only, ends with the session.
+let sessionState: BindingState | null = null;
 
 /**
  * Two-dimensional workspaces (M2). Owns the GNOME binding, the shortcut takeover
@@ -20,7 +24,7 @@ export default class WorkspaceExtender extends Extension {
         try {
             const settings = this.getSettings();
             this.#settings = settings;
-            const binding = new WorkspaceBinding(global.workspace_manager);
+            const binding = new WorkspaceBinding(global.workspace_manager, sessionState);
             this.#binding = binding;
             this.#applySettings();
             this.#settingsId = settings.connect('changed', () => this.#applySettings());
@@ -41,6 +45,8 @@ export default class WorkspaceExtender extends Extension {
             this.#settings.disconnect(this.#settingsId);
         this.#settingsId = null;
         this.#settings = null;
+        if (this.#binding)
+            sessionState = this.#binding.exportState();
         this.#binding?.destroy();
         this.#binding = null;
     }

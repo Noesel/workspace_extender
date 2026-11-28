@@ -3,9 +3,22 @@
 // executes navigation. Follows decision 0002: GNOME's native dynamic workspaces
 // stay active, the binding never removes workspaces and never changes settings.
 import Meta from 'gi://Meta';
-import {WorkspaceModel, type Direction, type NavigationSettings, type Occupancy} from '../workspaceModel.js';
+import {WorkspaceModel, type Direction, type NavigationSettings, type Occupancy,
+    type WorkspaceSnapshot} from '../workspaceModel.js';
 
 type Signal = {object: {disconnect(id: number): void}; id: number};
+
+/**
+ * What survives a disable/enable cycle within the same GNOME session (M2.7), for
+ * example the screen lock. Only logical IDs and native workspace references; no
+ * window data. It lives in memory only and ends with the Shell process.
+ */
+export interface BindingState {
+    readonly snapshot: WorkspaceSnapshot;
+    readonly workspaces: ReadonlyArray<readonly [Meta.Workspace, string]>;
+    readonly nextWorkspace: number;
+    readonly nextColumn: number;
+}
 
 export class WorkspaceBinding {
     readonly #manager: Meta.WorkspaceManager;
@@ -19,9 +32,58 @@ export class WorkspaceBinding {
     // Set while the binding itself changes native state, so its own signals are not re-interpreted.
     #busy = false;
 
-    constructor(manager: Meta.WorkspaceManager) {
+    constructor(manager: Meta.WorkspaceManager, saved: BindingState | null = null) {
         this.#manager = manager;
         this.#dynamic = Meta.prefs_get_dynamic_workspaces();
+        this.#model = this.#restore(saved) ?? this.#adoptAll();
+        for (const name of ['workspace-added', 'workspace-removed', 'workspaces-reordered', 'active-workspace-changed'] as const)
+            this.#signals.push({object: manager, id: manager.connect(name, () => this.#reconcile())});
+        // Changes made while the extension was disabled are reconciled here.
+        this.#reconcile();
+    }
+
+    /** State for the next enable() in this session; see BindingState. */
+    exportState(): BindingState {
+        return {
+            snapshot: this.#model.snapshot,
+            workspaces: [...this.#ids],
+            nextWorkspace: this.#nextWorkspace,
+            nextColumn: this.#nextColumn,
+        };
+    }
+
+    // Columns from the same session; workspaces that vanished meanwhile are removed
+    // by the following reconciliation. Invalid state falls back to a first adoption.
+    #restore(saved: BindingState | null): WorkspaceModel | null {
+        if (!saved)
+            return null;
+        try {
+            const model = WorkspaceModel.restore(saved.snapshot);
+            const present = new Set(this.#natives());
+            this.#nextWorkspace = saved.nextWorkspace;
+            this.#nextColumn = saved.nextColumn;
+            for (const [workspace, id] of saved.workspaces) {
+                if (present.has(workspace))
+                    this.#register(workspace, id);
+                else
+                    this.#ids.set(workspace, id);
+            }
+            const known = new Set(this.#ids.values());
+            const snapshot = model.snapshot;
+            for (const id of [...snapshot.columns.flatMap(column => column.workspaceIds), snapshot.newColumnSlotId]) {
+                if (id !== null && !known.has(id))
+                    model.removeWorkspace(id);
+            }
+            return model;
+        } catch (error) {
+            logError(error as object, 'Workspace Extender: session state discarded');
+            this.#releaseWorkspaces();
+            return null;
+        }
+    }
+
+    // First adoption: all workspaces in their order as one column; no window moves.
+    #adoptAll(): WorkspaceModel {
         const natives = this.#natives();
         const last = natives.at(-1);
         // With native dynamics, GNOME's trailing empty workspace is the new-column slot.
@@ -29,24 +91,21 @@ export class WorkspaceBinding {
         const columnWorkspaces = slot ? natives.slice(0, -1) : natives;
         for (const workspace of natives)
             this.#register(workspace);
-        const active = manager.get_active_workspace();
+        const active = this.#manager.get_active_workspace();
         const first = columnWorkspaces[0];
         if (!first)
             throw new Error('No native workspace to adopt');
-        // First adoption: all workspaces in their order as one column; no window moves.
-        this.#model = new WorkspaceModel({
+        const model = new WorkspaceModel({
             columnId: this.#freshColumnId(),
             workspaceIds: columnWorkspaces.map(workspace => this.#id(workspace)),
             activeWorkspaceId: this.#id(active === slot ? first : active),
             reserved: false,
         });
         if (slot)
-            this.#model.setNewColumnSlot(this.#id(slot));
+            model.setNewColumnSlot(this.#id(slot));
         if (active === slot)
-            this.#model.confirmActiveWorkspace(this.#id(active));
-        for (const name of ['workspace-added', 'workspace-removed', 'workspaces-reordered', 'active-workspace-changed'] as const)
-            this.#signals.push({object: manager, id: manager.connect(name, () => this.#reconcile())});
-        this.#reconcile();
+            model.confirmActiveWorkspace(this.#id(active));
+        return model;
     }
 
     get model(): WorkspaceModel {
@@ -91,6 +150,10 @@ export class WorkspaceBinding {
         for (const {object, id} of this.#signals)
             object.disconnect(id);
         this.#signals = [];
+        this.#releaseWorkspaces();
+    }
+
+    #releaseWorkspaces(): void {
         for (const signals of this.#workspaceSignals.values()) {
             for (const {object, id} of signals)
                 object.disconnect(id);
@@ -205,10 +268,10 @@ export class WorkspaceBinding {
         });
     }
 
-    #register(workspace: Meta.Workspace): void {
+    #register(workspace: Meta.Workspace, id: string | null = null): void {
         if (this.#ids.has(workspace))
             return;
-        this.#ids.set(workspace, `workspace-${this.#nextWorkspace++}`);
+        this.#ids.set(workspace, id ?? `workspace-${this.#nextWorkspace++}`);
         // Window changes decide whether the new-column slot became a column.
         this.#workspaceSignals.set(workspace, (['window-added', 'window-removed'] as const).map(name =>
             ({object: workspace, id: workspace.connect(name, () => this.#reconcile())})));

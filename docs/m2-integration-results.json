@@ -73,8 +73,8 @@
     },
     {
       "combo": "up",
-      "expected": "ACD|B*|_",
-      "layout": "ACD|B*|_"
+      "expected": "ACD|_*|B|_",
+      "layout": "ACD|_*|B|_"
     },
     {
       "combo": "down",
@@ -82,9 +82,39 @@
       "layout": "ACD*|B|_"
     },
     {
+      "combo": "right",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "moveLeft",
+      "expected": "ABCD*|_",
+      "layout": "ABCD*|_"
+    },
+    {
+      "combo": "right",
+      "expected": "ABCD|_*",
+      "layout": "ABCD|_*"
+    },
+    {
       "combo": "left",
-      "expected": "ACD|B|_*",
-      "layout": "ACD|B|_*"
+      "expected": "ABCD*|_",
+      "layout": "ABCD*|_"
+    },
+    {
+      "combo": "up",
+      "expected": "ABCD|_*",
+      "layout": "ABCD|_*"
+    },
+    {
+      "combo": "down",
+      "expected": "ABCD*|_",
+      "layout": "ABCD*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "ABCD|_*",
+      "layout": "ABCD|_*"
     }
   ],
   "checks": [
@@ -173,9 +203,9 @@
       "detail": "ACD*|B|_"
     },
     {
-      "name": "up -> ACD|B*|_",
+      "name": "up -> ACD|_*|B|_",
       "passed": true,
-      "detail": "ACD|B*|_"
+      "detail": "ACD|_*|B|_"
     },
     {
       "name": "down -> ACD*|B|_",
@@ -183,9 +213,39 @@
       "detail": "ACD*|B|_"
     },
     {
-      "name": "left -> ACD|B|_*",
+      "name": "right -> ACD|B*|_",
       "passed": true,
-      "detail": "ACD|B|_*"
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "moveLeft -> ABCD*|_",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "right -> ABCD|_*",
+      "passed": true,
+      "detail": "ABCD|_*"
+    },
+    {
+      "name": "left -> ABCD*|_",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "up -> ABCD|_*",
+      "passed": true,
+      "detail": "ABCD|_*"
+    },
+    {
+      "name": "down -> ABCD*|_",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "left -> ABCD|_*",
+      "passed": true,
+      "detail": "ABCD|_*"
     },
     {
       "name": "all probe windows still exist",
@@ -198,7 +258,7 @@
   "clientAliveAtCompletion": true,
   "productLog": [],
   "runtime": {
-    "completedUtc": "2026-11-28T22:27:38.514788+00:00",
+    "completedUtc": "2026-11-28T23:01:41.251422+00:00",
     "shell": "GNOME Shell 51.0",
     "gjs": "gjs 1.90.0",
     "packages": [
@@ -212,8 +272,8 @@
     "experiments/m2-integration/run.py": "e42983d1cd70d6aa77170a810164e9931c402fb4ea1bdee8d91375ef2f8976e8",
     "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
     "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
-    "build/workspace-extender@local.invalid.shell-extension.zip": "7e0e6a31e5a57656917ab6658c3bdb7a886d8cec425aa1fd8286f25a41299af0",
-    "experiments/m2-integration/extension/extension.js": "8b63904781de8e2ef7fdd3d638647b3728e061a7e6d2ed04f0329616330115c9",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "a23a35d874e7c7fcd21db07f654cb51e0ba2ea21122d93c56c4105798fee940f",
+    "experiments/m2-integration/extension/extension.js": "40791b39200b4a2f9ebd10c1a917a814696171af45ad0b0524fa29eea91f4e44",
     "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
   }
 }

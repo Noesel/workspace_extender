@@ -26,6 +26,7 @@ IDs vergibt der Aufrufer; das Modell erzeugt, normalisiert oder archiviert keine
 | `setNewColumnSlot(id \| null)` | GNOMEs aktuellen leeren End-Workspace melden. |
 | `promoteNewColumnSlot(columnId, reserved)` | ein Fenster liegt auf dem Neue-Spalte-Platz: er wird neue Spalte am rechten Ende. |
 | `removeWorkspace(id)` | eine von GNOME gemeldete Entfernung abgleichen. Eine unreservierte, leer gewordene Spalte entfällt; eine reservierte und die letzte verbleibende Spalte bleiben als logische Spalte. Eine unbekannte ID liefert `{kind: 'unknown'}`. |
+| `WorkspaceModel.restore(snapshot)` | ein Modell aus einem früheren Snapshot derselben Sitzung wiederherstellen (M2.7); der Snapshot wird wie jede Eingabe validiert. |
 | `navigationTarget(direction, occupancy)` | Ziel berechnen, ohne etwas zu ändern (siehe unten). |
 | `nativeOrder` | alle IDs spaltenweise plus Neue-Spalte-Platz; nach dieser Reihenfolge sortiert die Anbindung die native Liste. |
 
@@ -52,7 +53,7 @@ npm run check
 
 `test:model` kompiliert mit [tsconfig.model.json](../tsconfig.model.json) (strenge Optionen, ohne [Shell-Ambient-Typen](../src/ambient.d.ts)) und führt mit `node:test` aus:
 - [Grundtests](../tests/workspaceModel.test.js): 8 Fälle zu Erstübernahme, Validierung, Bestätigung und losgelösten Kopien.
-- [Struktur- und Navigationstests](../tests/workspaceModelStructure.test.js): 26 Fälle nach der Testmatrix der Spezifikation, T02–T16, N01–N13 und der E4-Folgefall.
+- [Struktur- und Navigationstests](../tests/workspaceModelStructure.test.js): 29 Fälle nach der Testmatrix der Spezifikation, T02–T16, N01–N13, der E4-Folgefall und drei Fälle zur Wiederherstellung (M2.7).
 
 Am 2026-11-28 geprüft: `npm run typecheck` und alle 33 Modelltests bestanden (inzwischen 34). Zwei absichtlich eingebaute Fehler im kompilierten Modell wurden jeweils von einem Test erkannt (Exitstatus 1): virtueller Platz bei unbekannter Belegung (N09) und Entfernen der letzten Spalte (T13). Danach wurde neu gebaut.
 
@@ -62,7 +63,6 @@ Diese Prüfungen belegen keine Ausführung unter GJS und keine GNOME-Kompatibili
 
 - Schutz programmgebundener Spalten (M4-Vorbereitung) als eigener Prüffall; das Modell kennt bisher nur Reservierung.
 - Abgleich extern erzeugter oder umsortierter Workspaces (E6). Es gibt noch keine Operation „bestätigte Bestandsänderung übernehmen“.
-- Zuordnung bei kurzer Deaktivierung im Speicher (E7, M2.7).
 
 ## Integrationsgrenze
 

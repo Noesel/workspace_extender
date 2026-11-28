@@ -130,6 +130,60 @@ export class WorkspaceModel {
         this.#activeWorkspaceId = initial.activeWorkspaceId;
     }
 
+    /**
+     * Rebuild a model from an earlier snapshot of the same GNOME session (M2.7), for
+     * example after the screen lock disabled and re-enabled the extension. The
+     * snapshot is validated like any other input; workspaces that disappeared in
+     * the meantime are reconciled afterwards with removeWorkspace().
+     */
+    static restore(snapshot: WorkspaceSnapshot): WorkspaceModel {
+        if (snapshot === null || typeof snapshot !== 'object' || !Array.isArray(snapshot.columns) ||
+                snapshot.columns.length === 0)
+            throw new TypeError('Snapshot must contain at least one column');
+        const columnIds = new Set<string>();
+        const workspaceIds = new Set<string>();
+        const columns: MutableColumn[] = snapshot.columns.map(column => {
+            if (column === null || typeof column !== 'object' || !Array.isArray(column.workspaceIds))
+                throw new TypeError('Invalid column in snapshot');
+            requireId(column.id, 'Column ID');
+            if (columnIds.has(column.id))
+                throw new RangeError('Duplicate column ID');
+            columnIds.add(column.id);
+            requireBoolean(column.reserved, 'Reservation');
+            const ids = [...column.workspaceIds];
+            for (const id of ids) {
+                requireId(id, 'Workspace ID');
+                if (workspaceIds.has(id))
+                    throw new RangeError('Duplicate workspace ID');
+                workspaceIds.add(id);
+            }
+            const memory = column.lastActiveWorkspaceId;
+            if (memory !== null && !ids.includes(memory))
+                throw new RangeError('Remembered workspace is not in its column');
+            return {id: column.id, workspaceIds: ids, reserved: column.reserved, lastActiveWorkspaceId: memory};
+        });
+        const slot = snapshot.newColumnSlotId;
+        if (slot !== null) {
+            requireId(slot, 'Workspace ID');
+            if (workspaceIds.has(slot))
+                throw new RangeError('New-column slot belongs to a column');
+        }
+        const active = snapshot.activeWorkspaceId;
+        if (active !== null) {
+            requireId(active, 'Active workspace ID');
+            if (!workspaceIds.has(active) && active !== slot)
+                throw new RangeError('Active workspace ID is not in the inventory');
+        }
+        // Start from a valid placeholder model, then replace its whole state with the
+        // validated snapshot; the placeholder IDs never become visible.
+        const model = new WorkspaceModel({columnId: 'restoring', workspaceIds: ['restoring'],
+            activeWorkspaceId: 'restoring', reserved: false});
+        model.#columns = columns;
+        model.#activeWorkspaceId = active;
+        model.#newColumnSlotId = slot;
+        return model;
+    }
+
     /** Detached values: mutating a snapshot cannot change this model. */
     get snapshot(): WorkspaceSnapshot {
         return {

@@ -17,6 +17,7 @@ const COMBOS = {
     up: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.UP],
     down: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.DOWN],
     moveRight: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.LEFTALT, KEY.RIGHT],
+    moveLeft: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.LEFTALT, KEY.LEFT],
 };
 
 export default class IntegrationProbe extends Extension {
@@ -97,6 +98,12 @@ export default class IntegrationProbe extends Extension {
         this._check(layout === expected, `${combo} -> ${expected}`, layout);
     }
 
+    async _reenable() {
+        Main.extensionManager.enableExtension(PRODUCT);
+        await this._until(() => this._productState() === ExtensionState.ACTIVE, 'product re-enabled');
+        await this._wait(300);
+    }
+
     _productState() {
         return Main.extensionManager.lookup(PRODUCT)?.state;
     }
@@ -150,12 +157,26 @@ export default class IntegrationProbe extends Extension {
         await this._step('right', 'ACD|B*|_');
         await this._step('left', 'ACD*|B|_');
 
-        // Re-enable: adopts the current workspaces as one column again (first adoption).
-        Main.extensionManager.enableExtension(PRODUCT);
-        await this._until(() => this._productState() === ExtensionState.ACTIVE, 'product re-enabled');
-        await this._wait(300);
-        await this._step('up', 'ACD|B*|_');
+        // Re-enable within the same session: the two stacks are kept (M2.7), so up
+        // grows stack 1 instead of treating both workspaces as one stack.
+        await this._reenable();
+        await this._step('up', 'ACD|_*|B|_');
         await this._step('down', 'ACD*|B|_');
+        await this._step('right', 'ACD|B*|_');
+
+        // Changes while disabled are reconciled: GNOME's own move empties stack 2,
+        // GNOME removes it, and after re-enabling only one stack is left.
+        Main.extensionManager.disableExtension(PRODUCT);
+        await this._until(() => this._productState() === ExtensionState.INACTIVE, 'product disabled again');
+        windows.get('B').activate(global.get_current_time());
+        await this._wait(300);
+        await this._step('moveLeft', 'ABCD*|_');
+        await this._reenable();
+        await this._step('right', 'ABCD|_*');
+        await this._step('left', 'ABCD*|_');
+        // GNOME keeps one empty workspace at the end: the new one on top replaces the slot while active.
+        await this._step('up', 'ABCD|_*');
+        await this._step('down', 'ABCD*|_');
 
         // Settings: cyclic edges via GSettings, applied live.
         const settings = new Gio.Settings({
@@ -165,7 +186,7 @@ export default class IntegrationProbe extends Extension {
         });
         settings.set_string('edge-mode', 'cycle');
         await this._wait(300);
-        await this._step('left', 'ACD|B|_*');
+        await this._step('left', 'ABCD|_*');
         settings.reset('edge-mode');
         await this._wait(300);
 

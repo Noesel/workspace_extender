@@ -278,3 +278,44 @@ test('replacing the slot while it is active makes the active workspace unknown',
     assert.deepEqual(model.removeWorkspace('n2'), {kind: 'newColumnSlotRemoved', activeLost: false});
     assert.equal(model.snapshot.newColumnSlotId, null);
 });
+
+test('M2.7: restoring a snapshot reproduces the model and keeps navigating', () => {
+    const model = fixture({active: 'b1'});
+    model.setReserved('C', true);
+    const restored = WorkspaceModel.restore(model.snapshot);
+    assert.deepEqual(restored.snapshot, model.snapshot);
+    assert.deepEqual(restored.nativeOrder, model.nativeOrder);
+    assert.deepEqual(restored.navigationTarget('left', occupied), model.navigationTarget('left', occupied));
+    restored.removeWorkspace('c0');
+    assert.equal(ids(restored), 'A=[a0,a1,a2,a3] B=[b0,b1] C=[]', 'reserved column survives reconciliation');
+    assert.equal(ids(model), 'A=[a0,a1,a2,a3] B=[b0,b1] C=[c0]', 'restore owns a copy');
+});
+
+test('M2.7: restore accepts an unknown active workspace and an active slot', () => {
+    const model = fixture({active: 'b1'});
+    model.removeWorkspace('b1');
+    assert.equal(WorkspaceModel.restore(model.snapshot).snapshot.activeWorkspaceId, null);
+    model.confirmActiveWorkspace('n');
+    assert.ok(WorkspaceModel.restore(model.snapshot).activeIsNewColumnSlot);
+});
+
+test('M2.7: invalid snapshots are rejected', () => {
+    const valid = fixture().snapshot;
+    const variant = change => {
+        const snapshot = structuredClone(valid);
+        change(snapshot);
+        return snapshot;
+    };
+    for (const [snapshot, errorType] of [
+        [null, TypeError],
+        [variant(s => { s.columns = []; }), TypeError],
+        [variant(s => { s.columns[1].id = 'A'; }), RangeError],
+        [variant(s => { s.columns[1].workspaceIds.push('a0'); }), RangeError],
+        [variant(s => { s.columns[0].reserved = 'yes'; }), TypeError],
+        [variant(s => { s.columns[0].lastActiveWorkspaceId = 'b0'; }), RangeError],
+        [variant(s => { s.newColumnSlotId = 'c0'; }), RangeError],
+        [variant(s => { s.activeWorkspaceId = 'foreign'; }), RangeError],
+        [variant(s => { s.columns[2].workspaceIds = [' ']; }), TypeError],
+    ])
+        assert.throws(() => WorkspaceModel.restore(snapshot), errorType);
+});

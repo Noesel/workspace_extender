@@ -230,7 +230,7 @@ Keine Option dieser Tabelle ist durch ihre Erwähnung angenommen. Vor der jeweil
 | E5 | Welche Fenster belegen eine Fläche? | Gelöst durch [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md) (GNOMEs Regel). Offen nur Nebenmonitore. |
 | E6 | Extern erzeugte Workspaces zuordnen | Einer bestimmten bestehenden Spalte nach klarer Positionsregel zuordnen; oder eigene Spalte erzeugen. Ohne vereinbarte Regel Konflikt melden, keine automatische Erstübernahme wiederholen. |
 | E6 | Externe native Umsortierung / unauflösbare Zuordnung | Logische Spalten bei überlebenden IDs beibehalten und native Ordnung gesondert behandeln; oder nach ausdrücklich vereinbarter Übernahmeregel neu ordnen. Bei nicht rekonstruierbarem Bestand: gemeinsame Spalte übernehmen oder sichere Restzuordnung mit sichtbarem Konflikt erhalten. Kein Fenster dafür verschieben/schließen. |
-| E7 | Zuordnung bei kurzer Deaktivierung | Sitzungsgebunden im Speicher halten oder geeigneten minimalen sitzungsgebundenen Speicher verwenden. Ort, Lebensdauer und Verhalten nach nativer Bereinigung untersuchen; keine M5-Wiederherstellung daraus machen. |
+| E7 | Zuordnung bei kurzer Deaktivierung | Entschieden: sitzungsgebunden im Speicher des Extension-Moduls; Wiederherstellung über `WorkspaceModel.restore()` und anschließenden Abgleich ([GNOME-Anbindung](m2-gnome-binding.md#sitzungsgedächtnis)). |
 
 Die Strategie gegenüber GNOMEs eigener Dynamik ist entschieden: [Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md). Der rechte Rand ist der Neue-Spalte-Platz (GNOMEs leerer End-Workspace).
 
