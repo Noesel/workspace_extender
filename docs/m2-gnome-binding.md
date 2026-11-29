@@ -1,4 +1,6 @@
-# M2 – GNOME-Anbindung (erster ausprobierbarer Stand)
+# M2 – GNOME-Anbindung
+
+> Abgenommen am 2026-11-29: [M2-Abnahme](m2-acceptance.md). Das 4/2/1-Szenario steht in [m2-integration-shape-results.json](m2-integration-shape-results.json).
 
 Stand: 2026-11-28, Branch `2-feature/m2-workspace-model`. Dieser Stand ist ein Entwicklungsstand und nicht zum Einsatz auf dem eigenen Desktop gedacht. Ausprobieren nur in der [Test-VM](vm-readiness.md).
 
@@ -66,7 +68,7 @@ Ist der gespeicherte Zustand ungültig, wird er verworfen und alles neu als eine
 
 [experiments/m2-integration](../experiments/m2-integration/README.md) startet im Test-VM-Gast eine isolierte GNOME-Shell-51-Sitzung mit dem gebauten Paket und einem Probe-Helper. Der Helper drückt die Kürzel über eine virtuelle Tastatur und prüft nach jedem Schritt die native Anordnung.
 
-Ergebnis vom 2026-11-28 ([m2-integration-results.json](m2-integration-results.json), `passed: true`, getestetes ZIP SHA-256 `18e20babb019ff8c11fdb8ba637b9967d78d3069d059a14c59e86e57e2340bd2`, Quellhashes im Bericht). Die Spalte „Anordnung“ nutzt diese Schreibweise: `|` trennt Workspaces, `*` markiert den aktiven, `_` steht für leer.
+Ergebnis vom 2026-11-28 ([m2-integration-results.json](m2-integration-results.json), `passed: true`, getestetes ZIP SHA-256 `a88f2fdc73212a09248c806332cc036f280b3a70edec18e51117893380c53c20`, Commit `f049e45`, Quellhashes im Bericht). Die Spalte „Anordnung“ nutzt diese Schreibweise: `|` trennt Workspaces, `*` markiert den aktiven, `_` steht für leer.
 
 | Schritt | Anordnung danach |
 | --- | --- |

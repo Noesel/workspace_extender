@@ -95,24 +95,24 @@ Die Sprachwahl TypeScript/GJS und das Branch-Namensschema sind geklärt. Reposit
 
 Abhängigkeit: M1.
 
-**Planungsstand:** Produktregeln gemeinsam konkretisiert; ergänzende Entscheidungen und technische Nachweise offen. Der [M2-Detailplan](docs/m2-plan.md) definiert Umfang, vereinbarte Standardwerte, offene Entscheidungspunkte E1–E7, Akzeptanzkriterien je Work Package und die Testmatrix. Umsetzung und Acceptance stehen aus.
+**Planungsstand:** Produktregeln gemeinsam konkretisiert; ergänzende Entscheidungen und technische Nachweise offen. Der [M2-Detailplan](docs/m2-plan.md) definiert Umfang, vereinbarte Standardwerte, offene Entscheidungspunkte E1–E7, Akzeptanzkriterien je Work Package und die Testmatrix. Umgesetzt und am 2026-11-29 abgenommen ([M2-Abnahme](docs/m2-acceptance.md)); noch nicht auf `development`.
 
 Die vorbereitende [M2.1-Modellspezifikation](docs/m2-model.md) liegt vor: Datenbesitz, stabile Identitäten, Operationsverträge und Testfälle sind beschrieben. Erster vorgesehener Implementierungsschnitt nach der erforderlichen M1-Acceptance: Identitäten, geordnete Spalten, validierte Erstübernahme und bestätigte aktive Position mit GNOME-unabhängigen Tests. Reservierung der Erstspalte als explizite Eingabe behandeln; keine offenen Produktdefaults erfinden. Der Entwurf ist noch keine angenommene Architektur oder ausgeführte Testsuite.
 
 Vereinbart sind drei horizontale Navigationsmodi (Standard: letzte Position je Spalte), einstellbares Stoppen/zyklischer Wechsel am Rand (Standard: stoppen), dynamische Bereinigung mit leerem Ende je Spalte (umgesetzt über GNOMEs native Dynamik und einen virtuellen Platz je Spalte, [Entscheidung 0002](docs/decisions/0002-m2-native-dynamic-workspaces.md)), individuell reservierbare Spalten plus zusätzliche dynamische Spalten, Umordnen ganzer Spalten, Erstübernahme vorhandener Workspaces in eine Spalte, gezieltes Verschieben eines Fensters in eine neue Spalte rechts, Extensibility nach oben, Schutz später programmgebundener Spalten, Folgen verschobener Fenster und Erhalt der noch gültigen Spaltenzuordnung bei Wiederaktivierung innerhalb derselben Sitzung. Programmzuordnung und programmbezogene Neuordnung vorhandener Fenster („Reset“) gehören gemäß gemeinsamer Entscheidung zu M4. Wiederherstellung nach Neustart bleibt M5.
 
-- [ ] M2.1 – Modell für horizontale Arbeitsbereiche und ihre unabhängigen vertikalen Workspaces implementieren; Zustandsinvarianten definieren und testen.
-- [ ] M2.2 – Logische Struktur mit nativen GNOME-Workspaces verbinden und Änderungen synchronisieren.
-- [ ] M2.3 – Horizontale Arbeitsbereiche dynamisch erstellen, einzeln reservieren und umordnen; neue Spalte als Ziel einer Fensterverschiebung bereitstellen.
-- [ ] M2.4 – Vertikale Workspaces unabhängig voneinander erstellen und erweitern; abgestimmte Regeln für Einfügen, Entfernen und leere Workspaces implementieren.
-- [ ] M2.5 – Navigation horizontal und vertikal inklusive Grenzverhalten umsetzen.
-- [ ] M2.6 – Fenster zwischen bestehenden Workspaces sowie direkt auf neu erstellte Workspaces verschieben.
-- [ ] M2.7 – Aktivieren, Deaktivieren und Wiederaktivieren absichern; unerwartete native Änderungen und Fehlerfälle behandeln.
-- [ ] M2.8 – Kernfunktionen automatisiert testen, auf GNOME integrieren und dokumentieren.
+- [x] M2.1 – Modell für horizontale Arbeitsbereiche und ihre unabhängigen vertikalen Workspaces implementieren; Zustandsinvarianten definieren und testen.
+- [x] M2.2 – Logische Struktur mit nativen GNOME-Workspaces verbinden und Änderungen synchronisieren.
+- [x] M2.3 – Horizontale Arbeitsbereiche dynamisch erstellen, einzeln reservieren und umordnen; neue Spalte als Ziel einer Fensterverschiebung bereitstellen.
+- [x] M2.4 – Vertikale Workspaces unabhängig voneinander erstellen und erweitern; abgestimmte Regeln für Einfügen, Entfernen und leere Workspaces implementieren.
+- [x] M2.5 – Navigation horizontal und vertikal inklusive Grenzverhalten umsetzen.
+- [x] M2.6 – Fenster zwischen bestehenden Workspaces sowie direkt auf neu erstellte Workspaces verschieben.
+- [x] M2.7 – Aktivieren, Deaktivieren und Wiederaktivieren absichern; unerwartete native Änderungen und Fehlerfälle behandeln.
+- [x] M2.8 – Kernfunktionen automatisiert testen, auf GNOME integrieren und dokumentieren.
 
 **Abschlusskriterium:** Beispielsweise können drei Spalten mit vier, zwei und einem Workspace unabhängig voneinander erweitert werden. Alle Workspaces sind erreichbar. Ein Fenster kann auf einen neu erstellten Workspace verschoben werden. Beim Deaktivieren werden keine Benutzerfenster unbeabsichtigt geschlossen. Die Zahlen sind ein Testszenario, keine feste Produktvorgabe.
 
-Zusätzlich gelten die im [M2-Detailplan](docs/m2-plan.md) beschriebenen Acceptance-Criteria für Reservierung, Bereinigung, alle Navigationsmodi, Wiederaktivierung und reale GNOME-Integration. Die Planung markiert keines der Work Packages als abgeschlossen.
+Zusätzlich gelten die im [M2-Detailplan](docs/m2-plan.md) beschriebenen Acceptance-Criteria für Reservierung, Bereinigung, alle Navigationsmodi, Wiederaktivierung und reale GNOME-Integration. Abweichungen vom ursprünglichen Plan sind in den Entscheidungen 0002–0005 und im [Abnahmeprotokoll](docs/m2-acceptance.md) festgehalten.
 
 ## Milestone M3 – Bedienung und Alltagstauglichkeit
 
@@ -242,6 +242,14 @@ Status: **abgeschlossen; M0.1–M0.6 nachgewiesen, M0.7 durch ausdrückliche Nut
 - Grenze: Headless-Nachweis ist keine VM-Acceptance. Reale Touchpad-Gesten, Performance, mehrere Monitore und Zusammenarbeit mit anderen Extensions sind noch nicht geprüft. Die ergänzte Gestenanforderung ist unter M3.1/M3.7 erfasst und in M0 anhand des vorhandenen GNOME-51-Source-Codes eingeordnet.
 
 Die abgestimmte TypeScript-/GNOME-51-Development-Baseline ist inzwischen in M1 eingerichtet; verbleibende Nachweise stehen unten. Die separate M1-Test-VM und deren Lifecycle-Acceptance sind am 2026-11-28 nachgewiesen. Die native Workspace-Einstellungsstrategie wird erst vor M2 abgestimmt.
+
+### M2 – Abnahme vom 2026-11-29
+
+Status: **abgenommen; M2.1–M2.8 erfüllt** auf Branch `2-feature/m2-workspace-model`, getesteter Commit `f049e45`. Ein Merge nach `development` erfolgt nur auf ausdrückliche Anweisung.
+
+- Nachweise: frischer Checkout mit `npm ci`, `npm run check` und Paketprüfung; drei VM-Integrationsläufe in GNOME 51.0 (normal 39/39, Fehlstart 8/8, 4/2/1-Szenario 57/57 Prüfungen); manueller Sperrbildschirm-Test und Ausprobieren durch den Nutzer. Details und Kriterienabgleich: [M2-Abnahme](docs/m2-acceptance.md).
+- Geänderte Regeln: native Dynamik und virtuelle Plätze (0002), Kürzel/Konfiguration/Modellbasis (0003), Stapel mit Schwerkraft (0004), keine Nutzerreservierungen und E6 (0005); Custom Hot Corners nicht mehr gefordert.
+- Grenzen: ein Monitor, GNOME 51.0, keine injizierten Mutter-Fehler, Handler nur funktional geprüft, Shell-interne Kürzel-Schnittstelle, Darstellung erst in M3.
 
 ### M1 – Umsetzung vom 2026-11-27
 

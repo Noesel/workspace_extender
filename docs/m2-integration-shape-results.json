@@ -1,0 +1,517 @@
+{
+  "shell": "51.0",
+  "steps": [
+    {
+      "combo": "newColumnRight",
+      "expected": "PQRSTU|V*|_",
+      "layout": "PQRSTU|V*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "PQRSTU*|V|_",
+      "layout": "PQRSTU*|V|_"
+    },
+    {
+      "combo": "newColumnRight",
+      "expected": "PQRST|U*|V|_",
+      "layout": "PQRST|U*|V|_"
+    },
+    {
+      "combo": "left",
+      "expected": "PQRST*|U|V|_",
+      "layout": "PQRST*|U|V|_"
+    },
+    {
+      "combo": "moveRight",
+      "expected": "PQRS|TU*|V|_",
+      "layout": "PQRS|TU*|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "PQRS|U|T*|V|_",
+      "layout": "PQRS|U|T*|V|_"
+    },
+    {
+      "combo": "left",
+      "expected": "PQRS*|U|T|V|_",
+      "layout": "PQRS*|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "PQR|S*|U|T|V|_",
+      "layout": "PQR|S*|U|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "PQR*|S|U|T|V|_",
+      "layout": "PQR*|S|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "PQ|RS*|U|T|V|_",
+      "layout": "PQ|RS*|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "PQ|S|R*|U|T|V|_",
+      "layout": "PQ|S|R*|U|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "PQ|S*|R|U|T|V|_",
+      "layout": "PQ|S*|R|U|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "PQ*|S|R|U|T|V|_",
+      "layout": "PQ*|S|R|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "P|QS*|R|U|T|V|_",
+      "layout": "P|QS*|R|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "P|S|QR*|U|T|V|_",
+      "layout": "P|S|QR*|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "P|S|R|Q*|U|T|V|_",
+      "layout": "P|S|R|Q*|U|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "P|S|R*|Q|U|T|V|_",
+      "layout": "P|S|R*|Q|U|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "P|S*|R|Q|U|T|V|_",
+      "layout": "P|S*|R|Q|U|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "P*|S|R|Q|U|T|V|_",
+      "layout": "P*|S|R|Q|U|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "P*|S|R|Q|U|T|V|_",
+      "layout": "P*|S|R|Q|U|T|V|_"
+    },
+    {
+      "combo": "right",
+      "expected": "P|S|R|Q|U|T*|V|_",
+      "layout": "P|S|R|Q|U|T*|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "P|S|R|Q|U*|T|V|_",
+      "layout": "P|S|R|Q|U*|T|V|_"
+    },
+    {
+      "combo": "right",
+      "expected": "P|S|R|Q|U|T|V*|_",
+      "layout": "P|S|R|Q|U|T|V*|_"
+    },
+    {
+      "combo": "right",
+      "expected": "P|S|R|Q|U|T|V|_*",
+      "layout": "P|S|R|Q|U|T|V|_*"
+    },
+    {
+      "combo": "left",
+      "expected": "P|S|R|Q|U|T|V*|_",
+      "layout": "P|S|R|Q|U|T|V*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "P|S|R|Q|U*|T|V|_",
+      "layout": "P|S|R|Q|U*|T|V|_"
+    },
+    {
+      "combo": "up",
+      "expected": "P|S|R|Q|U|T*|V|_",
+      "layout": "P|S|R|Q|U|T*|V|_"
+    },
+    {
+      "combo": "up",
+      "expected": "P|S|R|Q|U|T|_*|V|_",
+      "layout": "P|S|R|Q|U|T|_*|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "P|S|R|Q|U|T*|V|_",
+      "layout": "P|S|R|Q|U|T*|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "P|S|R|Q|U*|T|V|_",
+      "layout": "P|S|R|Q|U*|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "P|S|R|Q*|T|U|V|_",
+      "layout": "P|S|R|Q*|T|U|V|_"
+    },
+    {
+      "combo": "up",
+      "expected": "P|S|R|Q|T*|U|V|_",
+      "layout": "P|S|R|Q|T*|U|V|_"
+    },
+    {
+      "combo": "moveColumnRight",
+      "expected": "U|P|S|R|Q|T*|V|_",
+      "layout": "U|P|S|R|Q|T*|V|_"
+    },
+    {
+      "combo": "moveColumnRight",
+      "expected": "U|V|P|S|R|Q|T*|_",
+      "layout": "U|V|P|S|R|Q|T*|_"
+    },
+    {
+      "combo": "moveColumnRight",
+      "expected": "U|V|P|S|R|Q|T*|_",
+      "layout": "U|V|P|S|R|Q|T*|_"
+    },
+    {
+      "combo": "moveColumnLeft",
+      "expected": "U|P|S|R|Q|T*|V|_",
+      "layout": "U|P|S|R|Q|T*|V|_"
+    },
+    {
+      "combo": "left",
+      "expected": "U*|P|S|R|Q|T|V|_",
+      "layout": "U*|P|S|R|Q|T|V|_"
+    },
+    {
+      "combo": "right",
+      "expected": "P|S|R|Q|T*|V|_",
+      "layout": "P|S|R|Q|T*|V|_"
+    },
+    {
+      "combo": "left",
+      "expected": "P|S|R|Q|T*|V|_",
+      "layout": "P|S|R|Q|T*|V|_"
+    },
+    {
+      "combo": "right",
+      "expected": "P|S|R|Q|T|V*|_",
+      "layout": "P|S|R|Q|T|V*|_"
+    }
+  ],
+  "checks": [
+    {
+      "name": "product extension active",
+      "passed": true
+    },
+    {
+      "name": "start: one column plus GNOME end workspace",
+      "passed": true,
+      "detail": "PQRSTUV*|_"
+    },
+    {
+      "name": "V still focused",
+      "passed": true,
+      "detail": "V"
+    },
+    {
+      "name": "newColumnRight -> PQRSTU|V*|_",
+      "passed": true,
+      "detail": "PQRSTU|V*|_"
+    },
+    {
+      "name": "left -> PQRSTU*|V|_",
+      "passed": true,
+      "detail": "PQRSTU*|V|_"
+    },
+    {
+      "name": "U still focused",
+      "passed": true,
+      "detail": "U"
+    },
+    {
+      "name": "newColumnRight -> PQRST|U*|V|_",
+      "passed": true,
+      "detail": "PQRST|U*|V|_"
+    },
+    {
+      "name": "left -> PQRST*|U|V|_",
+      "passed": true,
+      "detail": "PQRST*|U|V|_"
+    },
+    {
+      "name": "T still focused",
+      "passed": true,
+      "detail": "T"
+    },
+    {
+      "name": "moveRight -> PQRS|TU*|V|_",
+      "passed": true,
+      "detail": "PQRS|TU*|V|_"
+    },
+    {
+      "name": "T still focused",
+      "passed": true,
+      "detail": "T"
+    },
+    {
+      "name": "moveUp -> PQRS|U|T*|V|_",
+      "passed": true,
+      "detail": "PQRS|U|T*|V|_"
+    },
+    {
+      "name": "left -> PQRS*|U|T|V|_",
+      "passed": true,
+      "detail": "PQRS*|U|T|V|_"
+    },
+    {
+      "name": "S still focused",
+      "passed": true,
+      "detail": "S"
+    },
+    {
+      "name": "moveUp -> PQR|S*|U|T|V|_",
+      "passed": true,
+      "detail": "PQR|S*|U|T|V|_"
+    },
+    {
+      "name": "down -> PQR*|S|U|T|V|_",
+      "passed": true,
+      "detail": "PQR*|S|U|T|V|_"
+    },
+    {
+      "name": "R still focused",
+      "passed": true,
+      "detail": "R"
+    },
+    {
+      "name": "moveUp -> PQ|RS*|U|T|V|_",
+      "passed": true,
+      "detail": "PQ|RS*|U|T|V|_"
+    },
+    {
+      "name": "R still focused",
+      "passed": true,
+      "detail": "R"
+    },
+    {
+      "name": "moveUp -> PQ|S|R*|U|T|V|_",
+      "passed": true,
+      "detail": "PQ|S|R*|U|T|V|_"
+    },
+    {
+      "name": "down -> PQ|S*|R|U|T|V|_",
+      "passed": true,
+      "detail": "PQ|S*|R|U|T|V|_"
+    },
+    {
+      "name": "down -> PQ*|S|R|U|T|V|_",
+      "passed": true,
+      "detail": "PQ*|S|R|U|T|V|_"
+    },
+    {
+      "name": "Q still focused",
+      "passed": true,
+      "detail": "Q"
+    },
+    {
+      "name": "moveUp -> P|QS*|R|U|T|V|_",
+      "passed": true,
+      "detail": "P|QS*|R|U|T|V|_"
+    },
+    {
+      "name": "Q still focused",
+      "passed": true,
+      "detail": "Q"
+    },
+    {
+      "name": "moveUp -> P|S|QR*|U|T|V|_",
+      "passed": true,
+      "detail": "P|S|QR*|U|T|V|_"
+    },
+    {
+      "name": "Q still focused",
+      "passed": true,
+      "detail": "Q"
+    },
+    {
+      "name": "moveUp -> P|S|R|Q*|U|T|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q*|U|T|V|_"
+    },
+    {
+      "name": "stacks of 4, 2 and 1 workspaces built",
+      "passed": true
+    },
+    {
+      "name": "down -> P|S|R*|Q|U|T|V|_",
+      "passed": true,
+      "detail": "P|S|R*|Q|U|T|V|_"
+    },
+    {
+      "name": "down -> P|S*|R|Q|U|T|V|_",
+      "passed": true,
+      "detail": "P|S*|R|Q|U|T|V|_"
+    },
+    {
+      "name": "down -> P*|S|R|Q|U|T|V|_",
+      "passed": true,
+      "detail": "P*|S|R|Q|U|T|V|_"
+    },
+    {
+      "name": "down -> P*|S|R|Q|U|T|V|_",
+      "passed": true,
+      "detail": "P*|S|R|Q|U|T|V|_"
+    },
+    {
+      "name": "right -> P|S|R|Q|U|T*|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q|U|T*|V|_"
+    },
+    {
+      "name": "down -> P|S|R|Q|U*|T|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q|U*|T|V|_"
+    },
+    {
+      "name": "right -> P|S|R|Q|U|T|V*|_",
+      "passed": true,
+      "detail": "P|S|R|Q|U|T|V*|_"
+    },
+    {
+      "name": "right -> P|S|R|Q|U|T|V|_*",
+      "passed": true,
+      "detail": "P|S|R|Q|U|T|V|_*"
+    },
+    {
+      "name": "left -> P|S|R|Q|U|T|V*|_",
+      "passed": true,
+      "detail": "P|S|R|Q|U|T|V*|_"
+    },
+    {
+      "name": "left -> P|S|R|Q|U*|T|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q|U*|T|V|_"
+    },
+    {
+      "name": "up -> P|S|R|Q|U|T*|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q|U|T*|V|_"
+    },
+    {
+      "name": "up -> P|S|R|Q|U|T|_*|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q|U|T|_*|V|_"
+    },
+    {
+      "name": "down -> P|S|R|Q|U|T*|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q|U|T*|V|_"
+    },
+    {
+      "name": "down -> P|S|R|Q|U*|T|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q|U*|T|V|_"
+    },
+    {
+      "name": "external workspace placed after Q",
+      "passed": true,
+      "detail": "P|S|R|Q|T|U*|V|_"
+    },
+    {
+      "name": "down -> P|S|R|Q*|T|U|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q*|T|U|V|_"
+    },
+    {
+      "name": "up -> P|S|R|Q|T*|U|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q|T*|U|V|_"
+    },
+    {
+      "name": "external reorder reconciled",
+      "passed": true,
+      "detail": "P|S|R|Q|T*|U|V|_"
+    },
+    {
+      "name": "moveColumnRight -> U|P|S|R|Q|T*|V|_",
+      "passed": true,
+      "detail": "U|P|S|R|Q|T*|V|_"
+    },
+    {
+      "name": "moveColumnRight -> U|V|P|S|R|Q|T*|_",
+      "passed": true,
+      "detail": "U|V|P|S|R|Q|T*|_"
+    },
+    {
+      "name": "moveColumnRight -> U|V|P|S|R|Q|T*|_",
+      "passed": true,
+      "detail": "U|V|P|S|R|Q|T*|_"
+    },
+    {
+      "name": "moveColumnLeft -> U|P|S|R|Q|T*|V|_",
+      "passed": true,
+      "detail": "U|P|S|R|Q|T*|V|_"
+    },
+    {
+      "name": "left -> U*|P|S|R|Q|T|V|_",
+      "passed": true,
+      "detail": "U*|P|S|R|Q|T|V|_"
+    },
+    {
+      "name": "active emptied workspace kept while active",
+      "passed": true,
+      "detail": "_*|P|S|R|Q|T|V|_"
+    },
+    {
+      "name": "right -> P|S|R|Q|T*|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q|T*|V|_"
+    },
+    {
+      "name": "left -> P|S|R|Q|T*|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q|T*|V|_"
+    },
+    {
+      "name": "right -> P|S|R|Q|T|V*|_",
+      "passed": true,
+      "detail": "P|S|R|Q|T|V*|_"
+    },
+    {
+      "name": "all remaining probe windows still exist",
+      "passed": true
+    }
+  ],
+  "mode": "shape",
+  "start": "PQRSTUV*|_",
+  "passed": true,
+  "productState": 1,
+  "clientAliveAtCompletion": true,
+  "productLog": [],
+  "runtime": {
+    "completedUtc": "2026-11-28T23:29:27.637154+00:00",
+    "shell": "GNOME Shell 51.0",
+    "gjs": "gjs 1.90.0",
+    "packages": [
+      "mutter-51.0-1.fc45.x86_64",
+      "gjs-1.90.0-1.fc45.x86_64"
+    ],
+    "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
+    "sessionExitCode": 0,
+    "mode": "shape",
+    "instrumentedEntrySha256": null
+  },
+  "sourceSha256": {
+    "experiments/m2-integration/run.py": "15841960b676cea7fdf675306c94c55de81146b37e981d16b6082264f3952d9e",
+    "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
+    "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
+    "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "a88f2fdc73212a09248c806332cc036f280b3a70edec18e51117893380c53c20",
+    "experiments/m2-integration/extension/extension.js": "270342a4750207f75bef3d88f58f3c91634ca93bae864c65dfa778012e951423",
+    "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
+  }
+}
