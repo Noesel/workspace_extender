@@ -1,0 +1,153 @@
+# M3 – Bedienung und Stapelkarte
+
+Status: **geplant; nicht implementiert.** Planungsrichtung D01–D08 jeweils Option A, bestätigt am 2026-12-03 ([Planentscheidungen](planentscheidungen.md)). Dieser Plan ist keine Implementierungsfreigabe; die Umsetzung beginnt erst auf ausdrücklichen Auftrag.
+
+Grundlage: [Implementierungsplan](../IMPLEMENTATION_PLAN.md#milestone-m3--bedienung-und-alltagstauglichkeit), [M2-Abnahme](m2-acceptance.md), [Machbarkeit der eigenen Übersicht](m3-overview-feasibility.md), Entscheidungen [0002](decisions/0002-m2-native-dynamic-workspaces.md)–[0005](decisions/0005-m2-no-reserved-stacks-e6.md).
+
+## Umfang
+
+**Im ersten M3-Lieferumfang:**
+
+| Bereich | Inhalt | Entscheidung |
+|---|---|---|
+| Stapelkarte | Zweite Übersichtsstufe zeigt die 2D-Karte; Suche und Dash bleiben nativ; App-Knopf und Super+A öffnen das originale App-Raster. | D01-A |
+| Desktop wählen | Klick oder Enter auf eine Kachel aktiviert den Desktop und schließt die Übersicht. | bestätigte Bedienregel |
+| Desktop umsortieren | Ganzen nativen Workspace samt Fenstern an einer Einfügemarke ablegen, innerhalb eines Stapels und zwischen Stapeln; Übersicht bleibt offen. | D03-A |
+| Überlauf | Lesbare Kacheln; die Karte scrollt als Ganzes; Randscrollen beim Ziehen; Tastaturbedienung. | D06-A |
+| Erste Stufe | Unverändert GNOMEs Fensteransicht des aktiven Desktops (nur Regressionstest). | D05-A |
+| Neuer Desktop oben | Eigene belegbare Aktion: fokussiertes Fenster auf einen neuen Desktop ganz oben im aktuellen Stapel, folgen. | D07-A |
+| Panel | Kompakte 2D-Anzeige statt der linearen Punkte. | D08-A, M3.9 |
+| Umfang Monitore | GNOME 51/Wayland, Karte auf dem Primärmonitor; zweiter Monitor bleibt nativ und wird geprüft. | D04-A |
+
+**Getrennt abgenommen, kein Blocker für den ersten Lieferumfang:** gerichtete Tastaturanimation (M3.8, D08-A) und der optionale 2D-Gestenmodus (M3.7, D02-A, standardmäßig aus).
+
+**Nicht in M3:** „+“-Ziele und Fenster-Drops in der Karte (zurückgestellt), Walzen je Spalte (D06-B), Karte auf Zweitmonitoren (D04-B), App-Regeln (M4), Wiederherstellung (M5).
+
+## Architektur (Vorschlag, als Entscheidung 0006 festzuhalten)
+
+Vier Schichten mit einer Abhängigkeitsrichtung von oben nach unten. Die beiden oberen sind ohne GNOME Shell testbar.
+
+| Schicht | Datei (Vorschlag) | Verantwortung | Test |
+|---|---|---|---|
+| Modell | `src/workspaceModel.ts` (erweitert) | IDs, Stapel, Reihenfolge; neue Operationen `moveWorkspace` und Zielberechnung „neu oben“. | Node, Shell-frei |
+| Kartengeometrie | `src/map/stackMapLayout.ts` (neu) | Reine Funktionen: Kachelpositionen auf gemeinsamem Boden, Ausschnitt und Scroll-Grenzen, Einfügemarke aus Zeigerposition, Tastaturnachbarn. Keine St-/Clutter-Objekte. | Node, Shell-frei |
+| GNOME-Anbindung | `src/gnome/workspaceBinding.ts` (erweitert) | Ausführung nach ID mit Neuvalidierung unmittelbar vor der Aktion; Änderungsbenachrichtigung an Abonnenten. Einziger Besitzer nativer Workspace-Operationen. | VM-Integration |
+| Shell-UI | `src/gnome/overviewIntegration.ts`, `src/ui/stackMap.ts`, `src/ui/panelIndicator.ts` (neu) | Übersichtsadapter nach dem Muster des [Versuchs](../experiments/m3-overview/README.md); St-Kartenansicht; Panel-Anzeige. Die Ansicht führt keine eigene Workspace-Liste und sendet nur Aktionen. | VM-Integration, später Hardware |
+
+Regeln über alle Schichten:
+
+- Die Karte liest ausschließlich Snapshots und erhält bei jeder Modelländerung einen neuen. Sie hält während eines Ziehvorgangs nur IDs, nie native Indizes.
+- Jede Aktion aus der UI wird in der Anbindung gegen den aktuellen Abgleich geprüft. Ist eine ID verschwunden, wird die Aktion verworfen und die Karte neu gezeichnet; keine Ersatzaktion über einen alten Index.
+- Fehler in Übersichtsadapter, Karte oder Panel bauen nur die betroffene UI zurück. Der M2-Kern und seine Kürzel bleiben nutzbar (D04 Grenze).
+- Private Shell-Zugriffe nur im jeweiligen Adapter, je Zugriff kommentiert mit GNOME-Version und Begründung. Keine Änderung globaler Prototypen.
+
+## Neue Modellverträge
+
+### `moveWorkspace(workspaceId, targetColumnId, index)` – D03
+
+- Verschiebt eine bestehende ID; `index` ist die Position im Zielstapel nach dem Entfernen aus der Quelle.
+- Quelle gleich Ziel: Umordnen im Stapel. Ergebnis gleich Ausgangslage: No-op, keine native Reorder-Kette.
+- Wird der Quellstapel leer, entfällt er wie bei `removeWorkspace` (außer er ist der einzige).
+- Aktiver Desktop bleibt aktiv; `lastActiveWorkspaceId` wandert mit, falls sie auf die verschobene ID zeigt; im Quellstapel wird sie dann `null` (Fallback Basis, E4).
+- Neuer-Spalte-Platz ist weder Quelle noch Ziel.
+- `index = 0` ist erlaubt: Der verschobene Desktop wird neue Basis (Q1, entschieden 2026-12-03).
+- Ergänzend `moveWorkspaceToNewColumn(workspaceId, columnIndex)`: Ablegen in einer Lücke zwischen Stapeln oder rechts außen erzeugt einen neuen logischen Stapel mit genau diesem Desktop (Q2, entschieden 2026-12-03). Es entsteht kein zusätzlicher nativer Workspace. Wird dadurch der Quellstapel leer, entfällt er wie oben.
+
+### Ziel für „neuer Desktop oben“ – D07
+
+- Ergebnis wie `NavigationTarget`: `createInColumn` mit `index = Stapelhöhe` des Fensterstapels, oder `none` mit Grund.
+- `none` (am Ort bleiben), wenn das Fenster bereits auf dem obersten Desktop des Stapels liegt und dort das einzige zählende Fenster ist (Gravitationsregel).
+- Fenster auf allen Workspaces und Fenster auf dem Neuer-Spalte-Platz: `none`.
+- Die Anbindung führt wie bisher „erzeugen, einsortieren, Fenster verschieben, aktivieren“ in einem synchronen Schritt aus ([0002](decisions/0002-m2-native-dynamic-workspaces.md)).
+
+### Änderungsbenachrichtigung
+
+Die Anbindung meldet nach jedem abgeschlossenen Abgleich, ob sich Snapshot oder aktive ID geändert haben. Einfacher Callback-Satz ohne GObject-Signal, damit Modell und Geometrie Shell-frei bleiben. Keine Benachrichtigung während `#busy`.
+
+## Work Packages
+
+Reihenfolge nach Risiko und Nutzen: zuerst der kleine, sicher testbare Kern, dann die riskante Übersichtsintegration mit frühen Abbruchpunkten. Jedes Paket bringt seine Tests und Doku mit.
+
+### P1 – Modellverträge (M3.2/M3.3)
+
+Umfang: `moveWorkspace`, Zielberechnung D07, Änderungsbenachrichtigung, Kartengeometrie als reine Funktionen.
+
+Akzeptanz (Node-Tests): 4/2/1 mit Verschieben innerhalb und zwischen Stapeln, unter die Basis und in eine Lücke als neuer Stapel; letzter Desktop eines Stapels (Stapel entfällt); einziger Stapel; aktive Kachel; gemerkte Position; No-op-Drop; unbekannte oder verschwundene IDs; wiederholter Drop. Geometrie: gemeinsamer Boden bei ungleichen Höhen, Scroll-Grenzen, Einfügemarke an Stapelrändern, Tastaturnachbarn bei Lücken.
+
+### P2 – Anbindung und D07-Kürzel (M3.2)
+
+Umfang: `activateWorkspace(id)`, `moveWorkspace(...)` mit Neuvalidierung, Befehl „Fenster auf neuen Desktop oben“, GSettings-Schlüssel und Kürzel.
+
+Akzeptanz: Erweiterung des [M2-Integrationstests](../experiments/m2-integration/README.md) in der VM: Verschieben ohne Fensterverlust, Fenster bleiben auf demselben nativen Workspace-Objekt, native Reihenfolge stimmt mit dem Modell, Ziel verschwindet zwischen Planung und Ausführung, D07 vom Basis-, Mittel- und Spitzendesktop, Lifecycle-Zyklen. Freies Standardkürzel auf GNOME 51 wie in [0003](decisions/0003-m2-input-configuration-model.md) prüfen.
+
+### P3 – Panel-Anzeige (M3.9, D08)
+
+Umfang: 2D-Punkte am Aktivitäten-Knopf; Klick und Fokus wie nativ; Originalanzeige beim Deaktivieren zurück.
+
+Akzeptanz: VM: Anzeige folgt Navigation, Umsortieren und externer Änderung; Rückbau stellt den ursprünglichen Actor wieder her; Bildschirmleser liefert sinnvolle Bezeichnung; mit ausgeschalteten Animationen voll bedienbar. Früh lieferbarer Nutzen, unabhängig von der Karte.
+
+### P4 – Übersichtsadapter und getrennte Einstiege (M3.3, D01) · **Gate G1**
+
+Umfang: Adapter aus dem Versuch in Produktcode überführen (TypeScript, eigene Datei, Rückbau mit Originalobjekten). Zusätzlich neu: Einstieg unterscheiden – zweite Hoch-Stufe und zweimal Super (Q4) zeigen die Karte, App-Knopf und Super+A zeigen das originale App-Raster; `selectApp(id)` bleibt funktionsfähig.
+
+Akzeptanz: Die 49 Prüfungen des Versuchs gelten als Regressionsliste, ergänzt um: jeder Einstiegspfad landet in der erwarteten Ansicht; Wechsel zwischen Karte und App-Raster ohne zweite aktive Eingabefläche; Suche aus beiden Ansichten; Deaktivieren aus beiden Ansichten.
+
+**G1 – Abbruchpunkt:** Lassen sich die Einstiege nur durch Kopie oder Ersatz der nativen Übersichtssteuerung trennen, oder korrigieren sich Signalhandler gegenseitig, wird gestoppt und D01-B (separat aufrufbare Karte) mit dem Nutzer besprochen. Der M2-Kern ist davon nicht betroffen.
+
+### P5 – Karte mit einfachen Kacheln (M3.3, D03/D06) · **Gate G2**
+
+Umfang: Kacheln ohne Live-Vorschau (Nummer, App-Symbole der Fenster). Auswahl per Klick/Enter, Tastaturnavigation in beiden Achsen, Scrollen des Ausschnitts, Ziehen ganzer Desktops mit Einfügemarke, Abbruch per Escape oder Ablegen außerhalb, Randscrollen, Umordnen per Tastatur (Vorschlag: gegriffene Kachel mit Pfeiltasten bewegen).
+
+Akzeptanz: VM: 4/2/1 und ein hoher Stapel (Überlauf); aktiver Desktop oberhalb der Basis; externe Änderung während des Ziehens; Ziel verschwindet; Rückbau aus Karte, Suche und Sperrbildschirm. Fenster und native Workspaces bleiben erhalten.
+
+**G2 – erste Hardwaremessung:** dieselben Abläufe auf echter Grafik gegen GNOMEs Normalübersicht derselben Sitzung (Bildzeiten, Eingabeverzögerung, Speicher nach wiederholten Zyklen). Ruckelt bereits diese Fassung, Umsortieren vereinfachen oder auf D03-B zurückfallen, bevor Vorschauen hinzukommen.
+
+### P6 – Live-Vorschauen (M3.3/M3.5) · **Gate G3**
+
+Umfang: Fensterinhalte als Clutter-Clones nach dem Muster von GNOMEs Workspace-Vorschauen; nur sichtbare und benachbarte Kacheln; während des Ziehens nur die gegriffene Kachel bewegen.
+
+Akzeptanz: Messung wie G2 mit vielen Fenstern, Skalierungswechsel und wiederholten Zyklen.
+
+**G3:** Kosten nur durch Vorschauen verursacht → Vorschauen vereinfachen (z. B. statische Momentaufnahme beim Öffnen, kleinere Auflösung), Ziehen bleibt. Keine erfundene FPS-Schwelle; Ausreißer, Fokusverlust oder wachsender Speicher sind die Gründe.
+
+### P7 – Gerichtete Tastaturanimation (M3.8, D08) · separat
+
+Zuerst ein isolierter Versuch, ob GNOMEs Workspace-Animation pro Wechsel die Richtung sicher ergänzen lässt, ohne die Layoutumschaltung shellweit zu ändern. Kein tragfähiger Weg → GNOMEs Übergang bleibt, Ergebnis dokumentiert. Kein Blocker für P1–P6.
+
+### P8 – Optionaler 2D-Gestenmodus (M3.7, D02) · separat
+
+Standardmäßig aus. Nur auf physischem Touchpad entwickel- und abnehmbar. Erst nach P4, weil der Modus die Gestenübergabe an die Übersicht nicht stören darf. Darf aus dem ersten Release herausfallen.
+
+### P9 – Härtung und Alltag (M3.4–M3.6, D04)
+
+Zweiter Monitor mit beiden GNOME-Einstellungen („Workspaces nur auf dem Hauptbildschirm“ an/aus); Skalierung; Bildschirmleser und Tastaturfokus; reduzierte Animationen; Konflikte mit anderen Übersichts-/Kürzel-Extensions; Benutzeranleitung; Alltagstest mit mehreren VS-Code- und Agentenfenstern; Feedback einarbeiten.
+
+## Testumgebung
+
+| Nachweis | Umgebung |
+|---|---|
+| Modell, Geometrie | lokal, `npm run check` |
+| Lifecycle, Adapter, Anbindung | vorhandene KVM-VM, Headless-Wayland, ein virtueller Monitor ([Testanleitung](testing.md)) |
+| Leistung (G2/G3), Touchpad (P8), echter Zweitmonitor | separates Testbenutzerkonto auf einem Rechner mit echter Grafik und Touchpad (Q3, entschieden 2026-12-03); die Arbeitssitzung wird nicht verwendet. Einrichtung und Ablauf vor G2 in der [Testanleitung](testing.md) dokumentieren. |
+
+Die VM liefert Software-Rendering und keine echten Touchpad-Ereignisse. Ihre Ergebnisse dürfen nicht als Leistungs- oder Gestenabnahme berichtet werden.
+
+## Entscheidungen und offene Punkte
+
+| ID | Frage | Stand | Betrifft |
+|---|---|---|---|
+| Q1 | Darf ein Desktop beim Umsortieren unter die bisherige Basis gelegt werden? | **Entschieden 2026-12-03: ja.** Er wird neue Basis; [0004](decisions/0004-m2-stacks-with-gravity.md) strich nur das Neuanlegen unter der Basis. | P1, P5 |
+| Q2 | Erzeugt Ablegen in einer Lücke zwischen Stapeln bzw. rechts außen einen neuen Stapel? | **Entschieden 2026-12-03: ja.** | P1, P5 |
+| Q3 | Wo laufen Hardware-, Touchpad- und Zweitmonitortests? | **Entschieden 2026-12-03:** separates Testbenutzerkonto auf echter Hardware, nie die Arbeitssitzung. | G2, G3, P8, P9 |
+| Q4 | Was zeigt zweimaliges Drücken von Super (nativ: App-Raster)? | **Entschieden 2026-12-03: Stapelkarte**, als Tastatur-Gegenstück zur zweiten Hoch-Geste. Super+A und App-Knopf bleiben App-Raster. Eigener Abnahmefall in P4. | P4 |
+| Q5 | Standardkürzel für D07. | Vorschlag: Super+Ctrl+Shift+Hoch, analog zu „neue Spalte rechts“; vor P2 auf GNOME 51 auf Freiheit prüfen. | P2 |
+
+## Branch und Reihenfolge
+
+1. Entscheidung 0006 (Architektur M3, einschließlich Q1, Q2 und Q4) schreiben; Q5 vor P2 prüfen.
+2. Feature-Branch `3-feature/m3-stack-map` von `development` bzw. nach Merge von M2 anlegen – nur auf Auftrag.
+3. P1 → P2 → P3 (P3 parallel möglich) → P4/G1 → P5/G2 → P6/G3 → P9. P7 und P8 laufen getrennt und blockieren das erste Release nicht.
+
+**Stopkriterien:** G1–G3 wie oben. Ohne echte Hardware keine Leistungs- oder Gestenaussage. Keine Kompatibilitätszusage über GNOME 51/Wayland und die geprüften Monitorkombinationen hinaus.
+
+**Abschlusskriterium M3 (erster Lieferumfang):** P1–P6 und P9 abgenommen, Abnahmeprotokoll `docs/m3-acceptance.md` mit tatsächlichen Läufen; P7/P8 entweder abgenommen oder ausdrücklich als nicht enthalten dokumentiert.

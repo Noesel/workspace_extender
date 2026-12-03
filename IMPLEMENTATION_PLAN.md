@@ -1,6 +1,6 @@
 # Implementation Plan – Dynamische GNOME-Workspaces
 
-Status: Entwurf; M0 abgeschlossen, TypeScript/GJS ausdrücklich abgestimmt; M1 in Umsetzung, Acceptance offen
+Status: M0 und M1 abgeschlossen, M2 auf dem Feature-Branch abgenommen; M3 in Planung. M4–M7 sind offen. [Planentscheidungen D01–D14](docs/planentscheidungen.md) am 2026-12-03 jeweils mit Option A als Planungsrichtung bestätigt; keine Umsetzungsfreigabe.
 
 Grundlage: [PROJECT_VISION.md](PROJECT_VISION.md). Die Vision definiert das gewünschte Produkt; dieser Plan beschreibt eine vorgeschlagene Reihenfolge überprüfbarer Work Packages. Er übernimmt ausdrücklich abgestimmte Entscheidungen, legt aber keine weiteren Technologien, Termine, Versionen oder konkrete M2-Architektur fest. Die Arbeitsregeln für Coding-Agenten stehen in [AGENTS.md](AGENTS.md).
 
@@ -79,9 +79,9 @@ Abhängigkeit: M0; vorbereitende Arbeiten dürfen früher beginnen.
 1. M0 und M1.1–M1.7 sind nachgewiesen; diese Grundlagen nicht erneut umsetzen. Das M1-Artefakt enthält noch keinen Workspace-Kern. Die [M1-Acceptance](docs/m1-acceptance.md) vom 2026-11-28 gilt für die Revision `5e73252`.
 2. M1.3/M1.4: frischer Checkout von `5e73252`, lokale Check-Pipeline sowie Deployment, Deinstallation und Wiederinstallation in der Test-VM bestanden.
 3. M1.7: separate KVM-VM mit GNOME 51/Wayland eingerichtet, Reset-Verfahren erprobt und vollständige Lifecycle-, Fehler-, Fenster-, Neustart- und Uninstall-Acceptance bestanden ([VM-Bereitschaft](docs/vm-readiness.md)).
-4. Mit geprüftem finalem Artefakt in der separaten GNOME-51-Wayland-VM Installation, Lifecycle, Fehler/Wiederanlauf, Fenstererhalt, Neustart, Deinstallation und Reset nach [Testanleitung](docs/testing.md) tatsächlich nachweisen. Erst danach M1 insgesamt als accepted markieren.
+4. Installation, Lifecycle einschließlich Fehlerbereinigung, Fenstererhalt, Neustart und Deinstallation des M1-Artefakts wurden gemäß [M1-Abnahme](docs/m1-acceptance.md) geprüft.
 
-Nach der abgeschlossenen VM-Acceptance dürfen offene M2-Produktfragen und der Modellentwurf geprüft werden; M2 wird jetzt nicht implementiert. Offen bleiben E1–E7 des [M2-Detailplans](docs/m2-plan.md), die Strategie gegenüber nativen dynamischen Workspaces samt Einstellungsbesitz sowie der konkrete M2-Test-/Befehlszugang und die Konfiguration ohne grafische Oberfläche. Diese Entscheidungen sind keine fehlenden M1.1/M1.2-Nachweise.
+Die anschließend entschiedenen M2-Regeln und die Nachweise stehen im [M2-Detailplan](docs/m2-plan.md) und in der [Abnahme](docs/m2-acceptance.md).
 
 **Stopkriterien:** Kein geeigneter zugelassener Host, fehlendes Budget oder kein abgestimmter Reset-Plan: keine VM-Einrichtung beginnen. Ohne erfolgreich erprobtes Reset keine Lifecycle-Acceptance beginnen. Falsche Gastversion/Sitzung, fehlgeschlagene lokale Prüfungen, nicht nachvollziehbares Artefakt oder gefährdete Testfenster: betroffenen Test stoppen, Befund sichern und Ursache klären; den aktiven Desktop nicht als Ersatz verwenden. Fehlende Pflichtnachweise halten M1 offen.
 
@@ -95,15 +95,15 @@ Die Sprachwahl TypeScript/GJS und das Branch-Namensschema sind geklärt. Reposit
 
 Abhängigkeit: M1.
 
-**Planungsstand:** Produktregeln gemeinsam konkretisiert; ergänzende Entscheidungen und technische Nachweise offen. Der [M2-Detailplan](docs/m2-plan.md) definiert Umfang, vereinbarte Standardwerte, offene Entscheidungspunkte E1–E7, Akzeptanzkriterien je Work Package und die Testmatrix. Umgesetzt und am 2026-11-29 abgenommen ([M2-Abnahme](docs/m2-acceptance.md)); noch nicht auf `development`.
+**Stand:** M2.1–M2.8 sind auf dem Feature-Branch abgenommen ([M2-Abnahme](docs/m2-acceptance.md)). Der [Detailplan](docs/m2-plan.md) dokumentiert die damaligen Entscheidungen und Tests.
 
-Die vorbereitende [M2.1-Modellspezifikation](docs/m2-model.md) liegt vor: Datenbesitz, stabile Identitäten, Operationsverträge und Testfälle sind beschrieben. Erster vorgesehener Implementierungsschnitt nach der erforderlichen M1-Acceptance: Identitäten, geordnete Spalten, validierte Erstübernahme und bestätigte aktive Position mit GNOME-unabhängigen Tests. Reservierung der Erstspalte als explizite Eingabe behandeln; keine offenen Produktdefaults erfinden. Der Entwurf ist noch keine angenommene Architektur oder ausgeführte Testsuite.
+Die [M2.1-Modellspezifikation](docs/m2-model.md) beschreibt den ursprünglichen Entwurf. Die tatsächlich umgesetzten Regeln stehen in den Entscheidungen 0002–0005 und im Abnahmeprotokoll.
 
-Vereinbart sind drei horizontale Navigationsmodi (Standard: letzte Position je Spalte), einstellbares Stoppen/zyklischer Wechsel am Rand (Standard: stoppen), dynamische Bereinigung mit leerem Ende je Spalte (umgesetzt über GNOMEs native Dynamik und einen virtuellen Platz je Spalte, [Entscheidung 0002](docs/decisions/0002-m2-native-dynamic-workspaces.md)), individuell reservierbare Spalten plus zusätzliche dynamische Spalten, Umordnen ganzer Spalten, Erstübernahme vorhandener Workspaces in eine Spalte, gezieltes Verschieben eines Fensters in eine neue Spalte rechts, Extensibility nach oben, Schutz später programmgebundener Spalten, Folgen verschobener Fenster und Erhalt der noch gültigen Spaltenzuordnung bei Wiederaktivierung innerhalb derselben Sitzung. Programmzuordnung und programmbezogene Neuordnung vorhandener Fenster („Reset“) gehören gemäß gemeinsamer Entscheidung zu M4. Wiederherstellung nach Neustart bleibt M5.
+Vereinbart sind drei horizontale Navigationsmodi (Standard: letzte Position je Spalte), einstellbares Stoppen/zyklischer Wechsel am Rand (Standard: stoppen), dynamische Bereinigung mit leerem Ende je Spalte (umgesetzt über GNOMEs native Dynamik und einen virtuellen Platz je Spalte, [Entscheidung 0002](docs/decisions/0002-m2-native-dynamic-workspaces.md)), dynamische Spalten ohne Nutzerreservierung ([Entscheidung 0005](docs/decisions/0005-m2-no-reserved-stacks-e6.md)), Umordnen ganzer Spalten, Erstübernahme vorhandener Workspaces in eine Spalte, gezieltes Verschieben eines Fensters in eine neue Spalte rechts, Extensibility nach oben, Schutz später programmgebundener Spalten, Folgen verschobener Fenster und Erhalt der noch gültigen Spaltenzuordnung bei Wiederaktivierung innerhalb derselben Sitzung. Programmzuordnung und programmbezogene Neuordnung vorhandener Fenster („Reset“) gehören gemäß gemeinsamer Entscheidung zu M4. Wiederherstellung nach Neustart bleibt M5.
 
 - [x] M2.1 – Modell für horizontale Arbeitsbereiche und ihre unabhängigen vertikalen Workspaces implementieren; Zustandsinvarianten definieren und testen.
 - [x] M2.2 – Logische Struktur mit nativen GNOME-Workspaces verbinden und Änderungen synchronisieren.
-- [x] M2.3 – Horizontale Arbeitsbereiche dynamisch erstellen, einzeln reservieren und umordnen; neue Spalte als Ziel einer Fensterverschiebung bereitstellen.
+- [x] M2.3 – Horizontale Arbeitsbereiche dynamisch erstellen und umordnen; neue Spalte als Ziel einer Fensterverschiebung bereitstellen.
 - [x] M2.4 – Vertikale Workspaces unabhängig voneinander erstellen und erweitern; abgestimmte Regeln für Einfügen, Entfernen und leere Workspaces implementieren.
 - [x] M2.5 – Navigation horizontal und vertikal inklusive Grenzverhalten umsetzen.
 - [x] M2.6 – Fenster zwischen bestehenden Workspaces sowie direkt auf neu erstellte Workspaces verschieben.
@@ -112,13 +112,87 @@ Vereinbart sind drei horizontale Navigationsmodi (Standard: letzte Position je S
 
 **Abschlusskriterium:** Beispielsweise können drei Spalten mit vier, zwei und einem Workspace unabhängig voneinander erweitert werden. Alle Workspaces sind erreichbar. Ein Fenster kann auf einen neu erstellten Workspace verschoben werden. Beim Deaktivieren werden keine Benutzerfenster unbeabsichtigt geschlossen. Die Zahlen sind ein Testszenario, keine feste Produktvorgabe.
 
-Zusätzlich gelten die im [M2-Detailplan](docs/m2-plan.md) beschriebenen Acceptance-Criteria für Reservierung, Bereinigung, alle Navigationsmodi, Wiederaktivierung und reale GNOME-Integration. Abweichungen vom ursprünglichen Plan sind in den Entscheidungen 0002–0005 und im [Abnahmeprotokoll](docs/m2-acceptance.md) festgehalten.
+Zusätzlich gelten die im [M2-Detailplan](docs/m2-plan.md) beschriebenen Abnahmekriterien für Bereinigung, alle Navigationsmodi, Wiederaktivierung und reale GNOME-Integration. Abweichungen vom ursprünglichen Plan sind in den Entscheidungen 0002–0005 und im [Abnahmeprotokoll](docs/m2-acceptance.md) festgehalten.
 
 ## Milestone M3 – Bedienung und Alltagstauglichkeit
 
 **Ziel:** Die Kernfunktionalität ist ohne Entwicklerwerkzeuge komfortabel im Alltag nutzbar.
 
 Abhängigkeit: M2.
+
+### Planungsrichtung vom 2026-12-03 (D01–D08, jeweils Option A)
+
+Bestätigt mit „alle a“; Details, Grenzen und Rückfalloptionen in den [Planentscheidungen](docs/planentscheidungen.md). Diese Richtung löst die unten als „offen“ oder „nicht beschlossen“ markierten Punkte der Feature-Notizen ab, soweit sie dieselbe Frage betreffen. Sie ist keine Implementierungsfreigabe und kein praktischer Nachweis.
+
+- **D01 – Ort der Karte:** Zweite Hoch-Stufe der Übersicht (bisher App-Raster) zeigt die Stapelkarte; Suche und Dash bleiben nativ. App-Knopf und Super+A öffnen weiterhin das originale App-Raster – eigener Abnahmetest.
+- **D02 – Drei-Finger-Wisch:** Hoch/Runter bleibt standardmäßig bei GNOMEs Übersicht. Stapelwechsel zunächst per Taste; freie 2D-Gestennavigation nur als getrennter, abschaltbarer Modus, standardmäßig aus, bis eine saubere Eingabeübergabe auf physischem Touchpad belegt ist.
+- **D03 – Ganze Desktops sortieren:** Nativen Workspace samt Fenstern behalten; Modellzuordnung und native Reihenfolge erst beim Loslassen ändern. Keine Fenstermigration als Ersatz. Rückfall auf reine Auswahl (D03-B), falls Identität, Abbruch oder Leistung nicht belastbar sind.
+- **D04 – Umfang:** GNOME 51/Wayland, Karte auf dem Primärmonitor; zweiter Monitor bleibt nativ und wird mit beiden GNOME-Monitoreinstellungen geprüft. Nur geprüfte Kombinationen ausweisen.
+- **D05 – Erste Stufe:** GNOMEs Fensteransicht des tatsächlich aktiven Desktops bleibt unverändert, auch mitten im Stapel.
+- **D06 – Überlauf:** Lesbare Kachelgröße; Karte als Ganzes scrollen, gemeinsamer Boden bleibt erkennbar. Verdeckte Ziele beim Ziehen per Randscrollen und Tastatur erreichbar. Walzen je Spalte (D06-B) bleiben Alternative.
+- **D07 – Neuer Desktop mit Fenster:** Eigene belegbare Aktion: fokussiertes Fenster auf einen neuen Desktop ganz oben im aktuellen Stapel verschieben und folgen; ist es dort bereits das einzige Fenster, am Ort bleiben. M2-Kürzel bleiben unverändert.
+- **D08 – Panel und Animation:** Kompakte 2D-Anzeige (M3.9) zuerst; gerichtete Tastaturanimation (M3.8) getrennt absichern, bei Unzuverlässigkeit GNOMEs Übergang belassen.
+
+**Detailplan:** [M3-Plan](docs/m3-plan.md) mit Work Packages P1–P9, Abbruchpunkten G1–G3 und Detailentscheidungen Q1–Q5 (Q1–Q4 am 2026-12-03 entschieden; geplant, nicht implementiert).
+
+**Validierungsreihenfolge:** Dieselbe Karte zuerst mit einfachen Kacheln, dann mit Live-Vorschauen messen, um Sortier- und Darstellungskosten zu trennen. Praktischer Nachweis auf isolierter GNOME-Sitzung mit echter Grafik und physischem Touchpad gemäß [Planentscheidungen](docs/planentscheidungen.md#folgen-der-paketbestätigung).
+
+### Feature-Notizen aus der gemeinsamen Planung vom 2026-11-29
+
+Status: **M3.1 in Planung; begrenzter Integrationsversuch erfolgreich, keine produktive M3-Implementierung oder vollständige Abnahme.**
+
+**Aktuelle Präzisierung: Fenster per Hotkey, „+“-Ziele vorerst zurückgestellt.** Der Nutzer möchte die „+“-Desktops zunächst vernachlässigen: In der großen Stapelkarte fehlt die große Einzelfensteransicht der ersten Übersichtsstufe als offensichtliche Ziehquelle. Fenster zunächst im normalen Desktop fokussieren und per Richtungskürzel verschieben beziehungsweise ein neues Ziel mit Fenster anlegen. Einzelne Fenster aus Kachelvorschauen herausziehbar zu machen wäre eine zusätzliche UI-Funktion; sie wird vorerst nicht vorausgesetzt. App-Symbole im Dash sind keine eindeutige Auswahl eines vorhandenen Fensters. Die Karte dient zunächst der Auswahl und dem bedingt befürworteten Umordnen ganzer Desktops. Der frühere „+“-Wunsch bleibt als spätere Idee erhalten. Damit sind die nachfolgenden historischen „+“- und Fenster-Drop-Notizen vorerst kein aktiver Umsetzungsumfang.
+
+**Vorhandene Grundlage, keine neue M3-Implementierung:** M2 übernimmt die zugewiesenen GNOME-Fensterkürzel für vier Richtungen, verschiebt das fokussierte Fenster und folgt ihm. Die im Testgast gelesene Belegung ist unter anderem Ctrl+Alt+Shift+Pfeil; individuelle Nutzerbelegungen bleiben erhalten. Ein eigenes Kürzel erzeugt eine neue Spalte rechts und nimmt das Fenster mit (Standard Super+Ctrl+Shift+Rechts; [Entscheidung 0003](docs/decisions/0003-m2-input-configuration-model.md)). Ein neues Ziel oben folgt den vorhandenen Belegungsregeln: Das mitgenommene Fenster zählt bei der Quellbelegung nicht mit. Ein zusätzliches Kürzel, das unabhängig von diesen Regeln immer ein neues Ziel im Stapel erzeugt, ist noch nicht beschlossen. Die Bedeutung eines Fenster-Klicks innerhalb der großen Karte ist damit nicht definiert.
+
+**Verbindlicher Schritt vor der Implementierung (ausdrücklicher Nutzerwunsch vom 2026-11-29):** Der Nutzer möchte vor Beginn der M3-Implementierung die gesamte Machbarkeitseinschätzung erhalten und gemeinsam besprechen. Einzelne vorläufige Einschätzungen während der Planung ersetzen diese Gesamtschau nicht. Sie umfasst den gemeinsam geplanten M3-Umfang und insbesondere:
+
+- Umsetzbarkeit je Funktion auf GNOME 51, geeignete vorhandene Bausteine, erforderliche Shell-interne Eingriffe und technische Grenzen; überprüfte Fakten, Annahmen und noch fehlende praktische Nachweise klar unterscheiden.
+- Zusammenspiel von integrierter Übersicht, 2D-Anzeige, „+“-Zielen, Fensterziehen, gerichteten Übergängen und optionalen Touchpad-Gesten.
+- Platzbedarf bei hohen oder vielen Stapeln, Bedienbarkeit, Performance, Barrierefreiheit, Lifecycle und mögliche Konflikte mit GNOME oder anderen Extensions.
+- Konkrete Tipps und Tricks, Verbesserungsvorschläge und einfachere beziehungsweise zuverlässigere Lösungswege mit ihren Vor- und Nachteilen. Die integrierte und die separate Übersicht sowie relevante Layoutalternativen bewerten.
+- Aufwand und Wartungsfolgen qualitativ einordnen; einen begründeten Umsetzungsvorschlag, Alternativen und einen passenden Validierungsplan vorlegen. Bei verbleibender Unsicherheit benennen, welche isolierte Untersuchung sie auflösen könnte.
+
+**Reihenfolge:** Anforderungen gemeinsam klären → vollständige Einschätzung vorlegen und besprechen → Umsetzungsumfang gemeinsam festlegen → implementieren. Die bisherigen Layoutvorschläge und die Präferenz für Integration gelten nicht als Freigabe zum Implementieren. Falls vor der Gesamteinschätzung ein Code-Prototyp für einen praktischen Machbarkeitsnachweis nötig erscheint, dessen Umfang zunächst gemeinsam abstimmen.
+
+**Nutzerpräferenz: integrierte Übersicht.** Die zweidimensionale Stapelanordnung soll vorzugsweise innerhalb von GNOMEs Übersicht erscheinen. Voraussetzung ist eine technisch tragfähige Integration in die Zielversion GNOME 51. Eine separate Übersicht ist eine mögliche Alternative, falls die integrierte Lösung nicht vertretbar ist; diese Alternative ist nicht beschlossen.
+
+**Zurückgestellter Feature-Wunsch: virtuelles „+“-Ziel oberhalb jedes Stapels.** Über dem obersten Workspace soll ein noch nicht existierender Desktop als Platzhalter mit „+“ erscheinen. Der Nutzer möchte ein vorhandenes Fenster darauf ziehen und ablegen können. Erst beim Ablegen wird der neue Workspace in genau diesem Stapel erzeugt, das Fenster dorthin verschoben und die Ansicht folgt zum neuen Workspace. Der Platzhalter selbst benötigt keinen vorab erzeugten nativen Workspace. Das entspricht der bisherigen Regel „erzeugen, Fenster verschieben, aktivieren“ aus [Entscheidung 0002](docs/decisions/0002-m2-native-dynamic-workspaces.md). Fenster und Inhalte bleiben erhalten.
+
+- Noch zu konkretisieren: Zustand bei abgebrochenem Ziehen oder Fehlern, Darstellung bei bereits vorhandenem leerem oberstem Workspace sowie Verbleib in der Übersicht oder Schließen der Übersicht nach erfolgreichem Ablegen. Ein Klick auf „+“ ohne Fenster ist bislang nicht festgelegt.
+- Die vom Nutzer gezeigte GNOME-Übersicht mit kleiner Vorschauleiste und großer Fensteransicht dient als Ausgangspunkt für die Gestaltung; kein Screenshot mit Fensterinhalten wird im Repository gespeichert.
+
+**Bestätigte Bedienregeln der Stapelkarte:** Beim Umordnen ganzer Desktops bleibt die Übersicht offen, damit mehrere Desktops nacheinander sortiert werden können. Ein Klick auf eine Desktop-Vorschau aktiviert diesen Desktop und schließt die Übersicht. Einzelne Fenster-Drops und „+“-Ziele sind inzwischen vorerst zurückgestellt; die früheren Detailfragen dazu werden bei einer Wiederaufnahme geklärt. Die Regeln beschreiben geplantes Verhalten, keine implementierte Funktion.
+
+**Platzbedarf: offen, gemeinsam zu entscheiden.** Hohe Stapel dürfen die Darstellung nicht unbegrenzt in die Höhe treiben oder Vorschauen unbrauchbar klein machen. Als Gestaltungsvorschlag steht eine 2D-Karte mit begrenzter Bildschirmfläche, gemeinsamer Verschiebung des sichtbaren Ausschnitts und bei Bedarf Zoom zur Diskussion. Gemeinsames Verschieben würde die Ausrichtung auf einem gemeinsamen Boden erhalten. Erreichbarkeit verdeckter „+“-Ziele während des Fensterziehens, sichtbare Hinweise auf weitere Workspaces und das Verhältnis von Karte zu großer Fensteransicht müssen dabei entworfen und geprüft werden. Position, Größen, Scroll-/Zoom-Bedienung und automatisches Verschieben am Rand sind nicht beschlossen.
+
+**Neuer Nutzerentwurf vom 2026-11-30: Stapelkarte auf der zweiten Übersichtsstufe.** Statt der zuvor vorgeschlagenen seitlichen Karte möchte der Nutzer folgende Variante auf Machbarkeit und Wartbarkeit bewerten lassen:
+
+- Einmal mit drei Fingern nach oben: erste Übersichtsstufe; nach der Nutzervorstellung sind dort die untersten Workspaces der Spalten sichtbar.
+- Ein zweites Mal nach oben: die bisherige App-Raster-Stufe zeigt stattdessen eine große 2D-Workspace-Karte. Basen stehen gemeinsam unten, weitere Workspaces darüber, mit einem virtuellen „+“-Ziel über jedem Stapel und dem Neue-Spalte-Platz rechts. Suche und Dash sind im Nutzerentwurf weiterhin zu sehen. Die gezeigten Anzahlen sind Beispiele, keine festen Größen oder Grenzen.
+- Der Nutzer hat das Verschieben einzelner Fenster sowie das Umordnen ganzer Workspace-Kacheln samt allen Fenstern innerhalb eines Stapels und zwischen Stapeln bedingt befürwortet: nur wenn es performant und grundsätzlich eine gute Entscheidung ist. Die Leistungsfähigkeit ist damit nicht bestätigt. Ganze Workspaces benötigen einen zusätzlichen Operationsvertrag gegenüber dem vorhandenen Fenster- und Spaltenverschieben; keine produktive Implementierungsfreigabe vor der verlangten Gesamteinschätzung.
+- Noch offen: Verhalten der ersten Übersichtsstufe beim Öffnen aus einem höher gelegenen aktiven Workspace; Zugang zur bisherigen App-Liste und Bedeutung des App-Raster-Knopfs beziehungsweise zugehöriger Tastenkürzel; Navigation bei Überlauf. Detailfragen zu vorerst zurückgestellten Fenster-Drops werden bei einer Wiederaufnahme behandelt. Desktop-Klick und Verbleib beim Umordnen ganzer Desktops sind oben festgelegt.
+- Gestenkonflikt ausdrücklich klären: Derselbe Drei-Finger-Hoch-/Runter-Ablauf kann nicht zugleich uneingeschränkt Übersichtsstufen und die vertikale Workspace-Navigation steuern. Die vorhandene optionale zweiachsige Gestenanforderung bleibt bestehen; Zuständigkeit nach Ansicht, alternative Aktivierung oder andere Gesten gemeinsam bewerten.
+
+**Quellcodebasierte Einschätzung zu diesem Entwurf:** GNOME 51.0 besitzt bereits die Zustände `HIDDEN`, `WINDOW_PICKER` und `APP_GRID`; der native Übersichtsgestentracker steuert diese drei Stufen ([Übersichtssteuerung](https://github.com/GNOME/gnome-shell/blob/51.0/js/ui/overviewControls.js), [Gesteneinbindung](https://github.com/GNOME/gnome-shell/blob/51.0/js/ui/overview.js)). Die zweite Stufe als Einstieg für eine eigene Karte zu verwenden, erscheint deshalb plausibel, ohne einen zusätzlichen Übersichtszustand oder eine vollständig eigene Eingangsgeste einzuführen. Das ist eine Einschätzung, kein praktischer Nachweis und keine fertige Erweiterungsschnittstelle. GNOMEs vorhandene Workspace-Ansicht bleibt einachsig; für das 2D-Layout ist eigene UI nötig. Übergänge, Flächenaufteilung, Sichtbarkeit/Eingabeverhalten des App-Rasters, Suche, Fokus, Dash-Knopf und vollständige Wiederherstellung beim Deaktivieren erfordern gezielte Shell-interne Integration. Einfaches Ausblenden der App-Symbole genügt nicht.
+
+**Gestaltungsvorschläge zu diesem Entwurf, noch nicht beschlossen:** Die Karte am gemeinsamen Boden oberhalb des Dash verankern; Suche und Dash aussparen; zunächst sinnvoll große Vorschauen zeigen und bei Überlauf den gemeinsamen Ausschnitt verschieben statt alles unbegrenzt zu verkleinern. Beim Fenster- oder Workspace-Ziehen müssen verdeckte Ziele durch Randscrollen erreichbar bleiben. Während einer laufenden Ziehaktion sollte die Karte ihre Zielgrößen und Positionen möglichst stabil halten. Kontinuierliches Heruntergleiten der bisherigen Vorschauen in die Karte ist gegenüber einem einfachen Übergang zusätzlicher Animationsaufwand und separat zu bewerten.
+
+**Bedingung für Fenster- und Desktopziehen:** Vor der endgültigen Umsetzungsentscheidung Aufwand, Zuverlässigkeit und Performance beider Aktionen bewerten. Bevorzugter technischer Prüfweg für ganze Desktops: die Identität des vorhandenen nativen Workspace erhalten, seine logische Spaltenzuordnung ändern und die native Reihenfolge angleichen, statt Fenster einzeln in einen Ersatz-Workspace zu übertragen. Dieser neue Vertrag ist noch nicht implementiert oder praktisch geprüft. Vorschau-/Animationskosten separat messen: Öffnen, Ziehen, Scrollen und Rückkehr zur ersten Stufe bei vielen Workspaces/Fenstern sowie wiederholte Zyklen auf Grafik-Hardware; Speicherentwicklung beobachten. Der bisherige Headless-Nachweis ohne Live-Vorschauen erfüllt diese Bedingung nicht. Eine Griffzone für ganze Desktops und Einfügemarkierungen ohne Zusammenlegen sind Gestaltungsvorschläge. Neben den oben bestätigten Regeln bleiben genaue Ziehbedienung und Aktivierung beim Ablegen zu klären.
+
+**Präzisierung des Nutzers vom 2026-11-30: saubere eigene Ansicht als Voraussetzung.** Gewünscht ist eine eigene, architektonisch sauber in GNOME eingebundene Shell-Ansicht. Eine bloß optische Lösung, die das App-Raster überdeckt und dessen Eingabe-, Fokus- oder Zustandsverhalten ungeklärt lässt, erfüllt den Wunsch nicht. Die Machbarkeitseinschätzung muss die Entwicklung der eigenen Ansicht und ihre Einbindung in die native Übersicht getrennt bewerten. Eine Eigenentwicklung der Ansicht ist noch keine nachgewiesene saubere Integration und keine Umsetzungsfreigabe.
+
+- **Möglicher Ansatz, noch nicht als Architektur angenommen:** Eigene UI-Komponente mit GNOMEs vorhandenen St-/Clutter-Bausteinen, expliziten Daten und Aktionen zum Workspace-Modell sowie einer eng begrenzten GNOME-Anbindung. Layout, Auswahl und späteres Scrollen gehören der Ansicht; native Workspace-Operationen bleiben in der Plattformanbindung. Zustände, Fokus, Gestenübergabe und Cleanup müssen definierte Verträge erhalten.
+- **Grenze der bisherigen Recherche:** St und Clutter sind GNOMEs eigene UI-Bausteine ([Architektur](https://gjs.guide/extensions/overview/architecture.html)). Im geprüften GNOME-51.0-Übersichtscode ist jedoch kein allgemeiner Erweiterungspunkt zum Registrieren einer neuen Übersichtsseite erkennbar. Das Einsetzen anstelle der App-Raster-Stufe erfordert daher nach bisheriger Einschätzung Shell-interne Integration. GNOME dokumentiert zwar rücknehmbare Methodenänderungen für Extensions ([InjectionManager](https://gjs.guide/extensions/topics/extension.html#injectionmanager)); das garantiert weder Stabilität der betroffenen Shell-Interna noch die Wartbarkeit einer konkreten Lösung.
+- Vor Umsetzung die tatsächlich benötigten Eingriffe, ihre Begründung, Konfliktrisiken und Prüfungen offenlegen. Wenn nur umfangreiche Ersetzungen der nativen Übersichtssteuerung zum Ziel führen, das als Architekturproblem berichten und mit dem Nutzer Alternativen bewerten, statt den Ansatz als sauber nachgewiesen zu behandeln. Eine Lösung ausschließlich über stabile öffentliche Erweiterungspunkte ist bislang nicht nachgewiesen.
+
+**Spätere Bedienidee: Stapel wie Automatenwalzen durchscrollen.** Bei vielen Desktops möchte der Nutzer durch die Stapel scrollen können, vergleichbar mit den Walzen eines einarmigen Banditen; möglicherweise mit zwei Fingern. Die Bedienung erst weiter konkretisieren, wenn die saubere Einbindung der eigenen Ansicht grundsätzlich geklärt ist. Unabhängiges Scrollen einzelner Stapel oder gemeinsames Scrollen, Einrasten, Grenzen, Gestenzuordnung und Auswirkungen auf die sichtbare Höhenausrichtung sind noch offen. Daraus folgen bislang weder eine festgelegte Zwei-Finger-Geste noch eine beschlossene zyklische Navigation. Die bisherigen Vorschläge zu gemeinsamem Verschieben und Zoom bleiben Alternativen, keine Entscheidung.
+
+**Nachweis vom 2026-11-30:** Nach Quellenanalyse hat der Nutzer den begrenzten Integrationsversuch ausdrücklich freigegeben. Die [Machbarkeitsbewertung der eigenen Übersicht](docs/m3-overview-feasibility.md) dokumentiert den [separaten Prototyp](experiments/m3-overview/README.md), konkrete private Integrationsstellen und Alternativen. In einer privaten Headless-Wayland-Sitzung innerhalb der vorhandenen GNOME-51.0-KVM-VM bestanden [49/49 Prüfungen im Normallauf](docs/m3-overview-results.json) und [6/6 im Fehlstartlauf](docs/m3-overview-failure-results.json). Eigene Testfläche, native Zustandssteuerung, Suche/Dash, Tastaturfokus, Rückwege und Rückbau sind in diesem Umfang nachgewiesen; Fenster und Workspaces blieben erhalten. Neun lokale Sicherheits-/Parserprüfungen und `npm run check` bestanden. Keine produktive M3-UI, echte Touchpad-Prüfung, Live-Vorschauen, Drag-and-drop, Walzen oder Performance-Abnahme. M3.1/M3.3 und die vor produktiver Implementierung verlangte Gesamteinschätzung bleiben offen.
+
+**Technische Ersteinschätzung, noch kein Integrationsnachweis:** Im versionsgleichen [GNOME-51.0-Code für Workspace-Vorschauen](https://github.com/GNOME/gnome-shell/blob/51.0/js/ui/workspaceThumbnail.js) gibt es bereits Drag-and-drop auf einen Platzhalter mit anschließender Workspace-Erzeugung und Fensterverschiebung. Die [Workspace-Ansicht](https://github.com/GNOME/gnome-shell/blob/51.0/js/ui/workspacesView.js) berechnet ihre Anordnung entlang einer horizontalen oder vertikalen Achse; die [Übersichtsaufteilung](https://github.com/GNOME/gnome-shell/blob/51.0/js/ui/overviewControls.js) teilt die Bildschirmhöhe zwischen Suche, Vorschauen, Fensteransicht und Dash auf. Daraus folgt als vorläufige Einschätzung: vorhandene Bausteine sind relevant, eine ungleichmäßige 2D-Anordnung ist dadurch noch nicht nachgewiesen. Vor einer Umsetzungsentscheidung die notwendigen Shell-internen Eingriffe eingrenzen und die Integration isoliert praktisch prüfen.
+
+### Work Packages
 
 - [ ] M3.1 – Bedienkonzept für Navigation, Erstellen und Verschieben konkretisieren; Konflikte mit GNOME und Custom Hot Corners einschließlich nativer Touchpad-Gesten prüfen. Gestenrichtung, fehlende Rasterfelder, Einrasten und Abbruch für ungleich lange Spalten abstimmen.
 - [ ] M3.2 – Vereinbarte Benutzerinteraktionen und gegebenenfalls konfigurierbare Tastenkombinationen umsetzen.
@@ -130,7 +204,7 @@ Abhängigkeit: M2.
 - [ ] M3.8 – Vertikale Übergänge beim Wechsel per Tastatur: Hoch/Runter gleitet sichtbar im Stapel, links/rechts zwischen den Spalten, passend zu [Entscheidung 0004](docs/decisions/0004-m2-stacks-with-gravity.md). Vorher prüfen, wie GNOMEs Workspace-Animation sicher ergänzt werden kann; GNOMEs Sofortbereinigung nicht aktiver leerer Ziele berücksichtigen ([Entscheidung 0002](docs/decisions/0002-m2-native-dynamic-workspaces.md)).
 - [ ] M3.9 – Die Workspace-Punkte in der oberen Leiste durch eine kompakte 2D-Anzeige ersetzen: Spalten nebeneinander, Workspaces gestapelt, aktueller Platz hervorgehoben (Nutzerwunsch vom 2026-11-28). Beim Deaktivieren GNOMEs Originalanzeige wiederherstellen.
 
-**Abschlusskriterium:** Die Kernworkflows funktionieren im alltäglichen GNOME-Einsatz und können anhand der Benutzeranleitung nachvollzogen werden. Bekannte Einschränkungen sind transparent. Live-Thumbnails, Drag-and-drop und weitere UI-Details sind keine verpflichtenden Features, solange sie nicht vereinbart wurden.
+**Abschlusskriterium:** Die Kernworkflows funktionieren im alltäglichen GNOME-Einsatz und können anhand der Benutzeranleitung nachvollzogen werden. Bekannte Einschränkungen sind transparent. Der frühere Drag-and-drop-Ablauf am „+“-Ziel bleibt als zurückgestellte Idee erfasst; Fenster werden zunächst per Hotkey verschoben. Machbarkeit und endgültiger Umsetzungsumfang der Stapelkarte werden im Rahmen von M3.1/M3.3 konkretisiert. Weitere Live-Thumbnail-, Drag-and-drop- und UI-Funktionen sind keine verpflichtenden Features, solange sie nicht vereinbart wurden.
 
 ## Milestone M4 – Anwendungszuordnung und programmbezogene Neuordnung
 
@@ -139,6 +213,8 @@ Abhängigkeit: M2.
 Abhängigkeit: M3.
 
 **Umfangsentscheidung vom 2026-11-27:** Programmzuordnung und die vom Nutzer als „Reset“ bezeichnete Neuordnung gemeinsam in M4 umsetzen. M2 bleibt beim Workspace-Kern. Der [festgehaltene Neuordnungsablauf](docs/m2-plan.md) erhält Fenster und Inhalte, verwendet je zurücksortiertem Fenster einen eigenen Workspace und stapelt diese oberhalb der vorhandenen Ziel-Workspaces. Programmidentifikation, Einzel-/Programmregeln, Reihenfolge und Fehlerfälle werden vor der Umsetzung konkretisiert; Anwendungen werden dabei nicht neu gestartet.
+
+**Planungsrichtung vom 2026-12-03:** D09-A – Regeln merken sich eine dauerhafte logische Zielkennung samt relativer Spaltenposition; ein leeres Ziel bleibt nur im Modell, ein nativer Workspace entsteht erst mit einem passenden Fenster. D10-A – Regeln je GNOME-App-ID; neue eindeutig erkannte Hauptfenster einmal zuordnen, manuelle Moves respektieren, Neuordnen nur auf Befehl. Details und Startregel in den [Planentscheidungen](docs/planentscheidungen.md).
 
 - [ ] M4.1 – Regeln für Anwendungsidentifikation, mehrere Fenster, Zielspalten und fehlende Zielspalten konkretisieren.
 - [ ] M4.2 – Zuordnung so entwerfen, dass Änderungen der Workspace-Struktur gemäß den abgestimmten Regeln behandelt werden.
@@ -157,6 +233,8 @@ Abhängigkeit: M3.
 
 Abhängigkeit: M2–M4 für die vollständige Integration; Recherche kann früher beginnen. Eigenständiger Funktionsbereich, kein Blocker für die Veröffentlichung des Workspace-Kerns.
 
+**Planungsrichtung vom 2026-12-03 (D11-A):** GNOME und Apps stellen ihre Fenster selbst wieder her; die Extension ergänzt optional nur die fehlende logische Stapelzuordnung (lokal, versioniert) und ordnet eindeutig zuordenbare Fenster wieder ein. Keine eigenen App-Starts, keine Fenstertitel oder Startbefehle als Ersatzidentität. Vor eigener Speicherung echter Logout-/Reboot-Test.
+
 - [ ] M5.1 – Native GNOME-Möglichkeiten, bestehende Extensions und anwendungsinterne Restore-Funktionen zum Implementierungszeitpunkt evaluieren.
 - [ ] M5.2 – Realistisch wiederherstellbare Daten und Anwendungszustände bestimmen; Umfang, Datenschutz und Fallback-Verhalten abstimmen.
 - [ ] M5.3 – Speicherung und Wiederherstellung der logischen Workspace-Struktur entwickeln, soweit keine geeignete native Lösung existiert.
@@ -173,6 +251,8 @@ Abhängigkeit: M2–M4 für die vollständige Integration; Recherche kann frühe
 
 Abhängigkeit: für die Freigabe jeweils die zu veröffentlichenden Funktionen. Qualitätssicherung beginnt bereits in M0/M1.
 
+**Planungsrichtung vom 2026-12-03 (D04-A):** Erster Zielbereich GNOME 51/Wayland mit Karte auf dem Primärmonitor; nur tatsächlich geprüfte Monitor- und Versionskombinationen ausweisen.
+
 - [ ] M6.1 – Abhängigkeiten von GNOME-APIs und versionsspezifische Implementierungsdetails prüfen und dokumentieren.
 - [ ] M6.2 – Unterstützte GNOME-Versionen und Vorgehen für künftige Versionswechsel abstimmen.
 - [ ] M6.3 – Reproduzierbare Integrationstests für die zugesagten Zielversionen etablieren.
@@ -187,6 +267,8 @@ Abhängigkeit: für die Freigabe jeweils die zu veröffentlichenden Funktionen. 
 **Ziel:** Das Projekt kann öffentlich genutzt, verstanden und von anderen Entwicklern erweitert werden.
 
 Abhängigkeit: M6 für den jeweils veröffentlichten Funktionsumfang. Erste öffentliche Version kann bereits nach M3 und entsprechender Stabilisierung erfolgen; M4/M5 müssen nicht abgeschlossen sein.
+
+**Planungsrichtung vom 2026-12-03 (D12–D14, jeweils A):** Erste Veröffentlichung als geprüftes Projekt-ZIP des stabilisierten M3-Kerns; Einreichung bei extensions.gnome.org nach eigener Review-Prüfung – vorher klären, wie das M2-Verhalten, Sitzungsdaten beim Deaktivieren zu behalten, mit GNOMEs Review-Vorgaben vereinbar ist. Ziellizenz GPL-2.0-or-later nach Prüfung der Rechte und mitgelieferten Bestandteile. Bestehender GitHub-Projektort, „Workspace Extender“ als Namensvorschlag, öffentliche UUID vor dem ersten Release festlegen, CI ruft die vorhandenen lokalen Checks auf. Keine Lizenzdatei, Veröffentlichung oder Remote-Änderung ohne gesonderte Freigabe.
 
 - [ ] M7.1 – Projektname, Repository-Plattform, Lizenz und Veröffentlichungskanal abstimmen; Lizenzkompatibilität übernommener Bestandteile prüfen.
 - [ ] M7.2 – Benutzer- und Entwicklerdokumentation, Architekturüberblick und lokale Testanleitung auf Vollständigkeit prüfen.
@@ -229,7 +311,7 @@ Recherche- und Planungsschritte sind abgeschlossen, wenn die Ergebnisse und Quel
 
 ## Fortschritt
 
-M0 und M1 sind abgeschlossen; weitere Milestones bleiben offen. Der Plan wird mit der Implementierung fortgeschrieben; abgeschlossene Schritte erhalten einen kurzen Ergebnis- und Testnachweis, etwa über einen Commit-, Issue- oder Dokumentverweis. Änderungen des vereinbarten Produktumfangs werden mit dem Projektverantwortlichen abgestimmt.
+M0 und M1 sind abgeschlossen, M2 ist auf dem Feature-Branch abgenommen; M3–M7 bleiben offen. Der Plan wird mit der Implementierung fortgeschrieben; abgeschlossene Schritte erhalten einen kurzen Ergebnis- und Testnachweis, etwa über einen Commit-, Issue- oder Dokumentverweis. Änderungen des vereinbarten Produktumfangs werden mit dem Projektverantwortlichen abgestimmt.
 
 ### M0 – Nachweise vom 2026-11-27
 
@@ -262,10 +344,10 @@ Status: **abgeschlossen; M1.1–M1.7 accepted** (VM-Acceptance am 2026-11-28, si
 - M1.6 abgeschlossen: [Entwicklungsworkflow und Review-Checkliste](CONTRIBUTING.md), [Testanleitung](docs/testing.md) und [Arbeitsregeln](AGENTS.md) sind abgeglichen. Die erprobten Befehle `npm ci --ignore-scripts`, `npm run check` und `npm run check:package` sind dokumentiert. Der Workflow unterscheidet lokale Prüfungen, saubere Quellkopie, tatsächlichen Checkout und reale GNOME-Acceptance.
 - M1.7 abgeschlossen: separate Libvirt-Domain `workspace-extender-m1-gnome51` (`qemu:///session`, KVM, Fedora Workstation 45, Shell/Mutter 51.0, GJS 1.90.0, Wayland) mit internem Baseline-Snapshot und praktisch erprobtem Reset. Original: Enable/Disable/Enable (ACTIVE → INACTIVE → ACTIVE) manuell und automatisiert, regulärer Gastneustart mit erneutem Laden ohne manuelle Aktivierung, Deinstallation mit Neuanmeldung und Wiederinstallation bestanden. Instrumentierte Fehlervariante: ERROR, `M1_INIT_PROBE`, kein Rückkehrmarker; GNOME rief danach kein `disable()` auf. Zwei synthetische GTK-Wayland-Testfenster behielten bei allen Übergängen Identität, Inhalt, Workspace und Eingabefähigkeit ([Test-Helper](experiments/m1/README.md)). Die Ressourcenfreiheit des M1-Einstiegs ist kein Freigabenachweis für künftige Ressourcen. Historische KVM-/Speicherblocker vom 2026-11-27 sind durch den Aufbau überholt. Details, Hashes und Grenzen im [Acceptance-Report](docs/m1-acceptance.md).
 
-Die dokumentierte lokale Bestandsaufnahme meldet Fedora 45, Shell/Mutter 51.1 und GJS 1.90.1 sowie Wayland. Der M0-PoC und die lokalen M1-Prüfungen sind getrennte Nachweise; eine produktive Kompatibilitätsfreigabe folgt daraus nicht. Die aktuelle Bestandsprüfung findet ausschließlich den ressourcenfreien M1-Einstieg, Paket-/Launcher-Tests und M2-Spezifikationen, keine produktive M2-Implementierung.
+Die dokumentierte lokale Bestandsaufnahme meldet Fedora 45, Shell/Mutter 51.1 und GJS 1.90.1 sowie Wayland. Der M0-PoC und die lokalen M1-Prüfungen sind getrennte Nachweise; eine produktive Kompatibilitätsfreigabe folgt daraus nicht. Die damalige M1-Bestandsprüfung fand ausschließlich den ressourcenfreien M1-Einstieg, Paket-/Launcher-Tests und M2-Spezifikationen, keine produktive M2-Implementierung.
 
 Lokaler Checkout-Nachweis aus dem M1-Bericht: `git clone --no-local` von `0f28943f27d00c9d7600156968c5f27c603f680e`, anfangs ohne Abhängigkeiten oder Ausgaben. Installation von 44 gesperrten Paketen mit eigenem Cache nach Netzwerkfreigabe bestanden; `npm run check` (15 Paket-/CLI-Tests, sieben Launcher-Tests, Type-Checking, Build, ZIP) und `npm run check:package` bestanden; Clone-Working-Tree anschließend sauber. Die vier hier geführten Plan-/VM-Dokumente waren damals noch nicht versioniert und nicht Teil dieses Clone-Nachweises. Details einschließlich anfänglichem DNS-Fehlschlag und Artefakt-Hash stehen im [Testprotokoll](docs/testing.md#frischer-lokaler-clone-nach-dem-paketfehlerfix).
 
 Zusätzlicher Prüfnachweis aus dem Hauptchat: `npm run check:package` bestanden und alle vier Quellhashes des gespeicherten M0-Nachweises stimmen überein. Das bestätigt Artefaktprüfung und die Zuordnung des historischen PoC-Nachweises zum Quellbestand, keinen neuen GNOME-Lauf.
 
-Nächste Schritte: Test-Helper und Acceptance-Dokumente nach Freigabe versionieren; danach die offenen M2-Entscheidungen klären. Die M1-Acceptance autorisiert keinen M2-Code und gilt nicht für dessen uncommittete Änderungen.
+Damals vorgesehene Schritte nach M1: Test-Helper und Acceptance-Dokumente nach Freigabe versionieren; danach die offenen M2-Entscheidungen klären. Die M1-Acceptance autorisiert keinen M2-Code und gilt nicht für dessen uncommittete Änderungen.
