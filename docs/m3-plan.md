@@ -1,6 +1,6 @@
 # M3 – Bedienung und Stapelkarte
 
-Status: **in Umsetzung auf `3-feature/m3-stack-map`; P1–P3 umgesetzt, P4–P9 offen.** Planungsrichtung D01–D08 jeweils Option A, bestätigt am 2026-12-03 ([Planentscheidungen](planentscheidungen.md)). Die Umsetzung erfolgt paketweise auf ausdrücklichen Auftrag.
+Status: **in Umsetzung auf `3-feature/m3-stack-map`; P1–P4 umgesetzt, P5–P9 offen.** Planungsrichtung D01–D08 jeweils Option A, bestätigt am 2026-12-03 ([Planentscheidungen](planentscheidungen.md)). Die Umsetzung erfolgt paketweise auf ausdrücklichen Auftrag.
 
 Grundlage: [Implementierungsplan](../IMPLEMENTATION_PLAN.md#milestone-m3--bedienung-und-alltagstauglichkeit), [M2-Abnahme](m2-acceptance.md), [Machbarkeit der eigenen Übersicht](m3-overview-feasibility.md), Entscheidungen [0002](decisions/0002-m2-native-dynamic-workspaces.md)–[0005](decisions/0005-m2-no-reserved-stacks-e6.md).
 
@@ -97,6 +97,24 @@ Umfang: 2D-Punkte am Aktivitäten-Knopf; Klick und Fokus wie nativ; Originalanze
 Akzeptanz: VM: Anzeige folgt Navigation, Umsortieren und externer Änderung; Rückbau stellt den ursprünglichen Actor wieder her; Bildschirmleser liefert sinnvolle Bezeichnung; mit ausgeschalteten Animationen voll bedienbar. Früh lieferbarer Nutzen, unabhängig von der Karte.
 
 ### P4 – Übersichtsadapter und getrennte Einstiege (M3.3, D01) · **Gate G1**
+
+Status: **umgesetzt am 2026-12-04, in der Test-VM bestanden; G1 bestanden mit Variante A (Nutzerentscheidung vom 2026-12-04).** [Adapter](../src/gnome/overviewIntegration.ts) und [Inhaltskomponente](../src/gnome/stackMapContent.ts) sind Produktcode. Die Karte selbst ist noch ein Platzhalter (P5).
+
+| Einstieg | Ergebnis in der VM |
+|---|---|
+| Zweiter Hoch-Wisch (eingespeist über GNOMEs Gestenpunkte), zweimal Super, Super+Alt+Hoch | Karte |
+| App-Knopf (per Tastatur ausgelöst), Super+A, `Main.overview.showApps()`, Strg+Alt+Tab „Apps“ – vom Desktop oder aus der Fensteransicht | App-Raster |
+| App-Knopf, Super+A oder Escape in der Karte | Fensteransicht wie bei GNOMEs App-Raster; ein zweiter Druck auf App-Knopf oder Super+A öffnet das App-Raster |
+| `selectApp()` aus der Karte | App-Raster |
+| Wisch nach unten in der Karte | Fensteransicht; native Workspace-Leiste und ihr Gestenerkenner wieder aktiv |
+
+**Variante A (G1):** Der App-Knopf behält GNOMEs Bedeutung „zweite Stufe ist sichtbar“, auch hinter der Karte, und wird nie zurückgesetzt. Ein erster Entwurf hatte ihn hinter der Karte still zurückgesetzt, damit App-Knopf und Super+A aus der Karte in einem Schritt ins App-Raster führen. Das gelang nur verzögert nach GNOMEs Signalausgabe und hing damit von der Signalreihenfolge ab. Diese Korrektur, GNOMEs privater Schalter `_ignoreShowAppsButtonToggle` und ein eigener Escape-Handler sind entfallen. Der Preis: Aus der Karte ins App-Raster sind es zwei Tastendrücke.
+
+Lauf `--overview` mit 64/64 Prüfungen auf GNOME 51.0, einmal mit erzwungenen und einmal ohne Animationen. Er umfasst Tastaturfokus in der Karte, Suche aus der Karte und zurück, Abschalten aus Karte, App-Raster und Suche mit vollständigem Rückbau sowie unveränderte Fenster und Workspaces ([Ergebnis](m3-overview-product-results.json)). Mit demselben Paket bestanden außerdem `--stacks` 81/81, normal 43/43, 4/2/1 57/57 und Fehlstart 10/10; der Fehlstart prüft jetzt auch, dass die Übersicht nativ bleibt. Quellhashes stimmen.
+
+Eingriffe: fünf Instanzmethoden umhüllt (zwei aus dem Versuch, dazu `gestureBegin`, `gestureEnd` und `_shiftState`) und zwei Inhaltsreferenzen. Die Hüllen entscheiden nur, welcher Inhalt sichtbar ist, und ändern keinen Zustand von GNOMEs Übersicht. Keine Kopie der Übersichtssteuerung, kein Prototyp geändert, keine Tastenbelegung übernommen.
+
+Grenzen: Strg+Alt+Tab „Apps“ aus der Karte lässt die Karte stehen, weil der App-Knopf dort schon gedrückt ist (im Test als bekannte Grenze geprüft). Ein echter Mausklick auf den App-Knopf ist nicht geprüft; der virtuelle Zeiger blieb in der Headless-Sitzung bei y=0. Ausgelöst wurde der Knopf per Tastatur, über denselben Umschaltweg. Echte Touchpad-Gesten, Barrierefreiheit insgesamt, Skalierung und mehrere Monitore sind offen.
 
 Umfang: Adapter aus dem Versuch in Produktcode überführen (TypeScript, eigene Datei, Rückbau mit Originalobjekten). Zusätzlich neu: Einstieg unterscheiden – zweite Hoch-Stufe und zweimal Super (Q4) zeigen die Karte, App-Knopf und Super+A zeigen das originale App-Raster; `selectApp(id)` bleibt funktionsfähig.
 

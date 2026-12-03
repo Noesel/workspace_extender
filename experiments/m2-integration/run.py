@@ -63,7 +63,10 @@ def run_session(root):
         ('org.gnome.mutter', 'dynamic-workspaces', 'true'),
         # Isolated keyfile only: suppress the first-login welcome dialog, which is modal.
         ('org.gnome.shell', 'welcome-dialog-last-shown-version', "'51.0'"),
-        ('org.gnome.desktop.interface', 'enable-animations', 'false'),
+        # The overview run needs animations available; it toggles global.force_animations itself
+        # (GNOME suppresses animations under software rendering unless forced).
+        ('org.gnome.desktop.interface', 'enable-animations',
+         'true' if os.environ.get(MODE_VARIABLE) == 'overview' else 'false'),
         ('org.gnome.desktop.session', 'idle-delay', 'uint32 0'),
         ('org.gnome.desktop.screensaver', 'lock-enabled', 'false'),
         ('org.gnome.shell', 'enabled-extensions', f"['{PRODUCT}', '{UUID}']"),
@@ -130,9 +133,9 @@ def run_session(root):
             m0.stop(shell)
 
 
-def run_probe(output, fail_first_enable=False, shape=False, stacks=False):
-    if fail_first_enable + shape + stacks > 1:
-        raise RuntimeError('Choose either --fail-first-enable, --shape or --stacks')
+def run_probe(output, fail_first_enable=False, shape=False, stacks=False, overview=False):
+    if fail_first_enable + shape + stacks + overview > 1:
+        raise RuntimeError('Choose either --fail-first-enable, --shape, --stacks or --overview')
     for tool in ('gnome-shell', 'gjs', 'gsettings', 'dbus-run-session', 'rpm'):
         if not shutil.which(tool):
             raise RuntimeError(f'Missing prerequisite: {tool}')
@@ -143,7 +146,7 @@ def run_probe(output, fail_first_enable=False, shape=False, stacks=False):
         root = Path(name)
         env = m0.isolated_environment(root)
         env[MODE_VARIABLE] = ('failure' if fail_first_enable else 'shape' if shape
-                              else 'stacks' if stacks else 'normal')
+                              else 'stacks' if stacks else 'overview' if overview else 'normal')
         target = root / 'data' / 'gnome-shell' / 'extensions' / UUID
         target.parent.mkdir(parents=True)
         shutil.copytree(HERE / 'extension', target)
@@ -233,10 +236,12 @@ def main():
                         help='run the 4/2/1 stack acceptance scenario with seven windows')
     parser.add_argument('--stacks', action='store_true',
                         help='M3 P2: move whole workspaces by ID and the new-workspace-on-top shortcut')
+    parser.add_argument('--overview', action='store_true',
+                        help='M3 P4: entry paths into the stack map and the app grid, and their lifecycle')
     parser.add_argument('--session', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     try:
-        return run_session(args.session) if args.session else run_probe(args.output, args.fail_first_enable, args.shape, args.stacks)
+        return run_session(args.session) if args.session else run_probe(args.output, args.fail_first_enable, args.shape, args.stacks, args.overview)
     except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
         print(f'M2 integration probe failed: {error}', file=sys.stderr)
         return 1

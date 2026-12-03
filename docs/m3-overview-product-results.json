@@ -1,0 +1,1481 @@
+{
+  "shell": "51.0",
+  "steps": [
+    {
+      "overview": "animated: Super opens the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: Super twice shows the map (Q4)",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: Escape returns to the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: shift-overview-up shows the map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: apps button in the map returns to the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: apps button again opens the app grid",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: Super+A in the app grid returns to the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": true,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: Super+A opens the app grid",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: Escape in the app grid returns to the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": true,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: second swipe up shows the map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: Super+A in the map returns to the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: Super+A again opens the app grid",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: swipe down from apps",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": true,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: cancelled swipe stays in the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: swipe up again shows the map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: swipe down from the map",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: Super+A from the desktop opens the app grid",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: Main.overview.showApps() opens the app grid",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: Super opens the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: Super twice shows the map (Q4)",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: Escape returns to the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: shift-overview-up shows the map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: apps button in the map returns to the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: apps button again opens the app grid",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: Super+A in the app grid returns to the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: Super+A opens the app grid",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: Escape in the app grid returns to the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: second swipe up shows the map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: Super+A in the map returns to the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: Super+A again opens the app grid",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: swipe down from apps",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: cancelled swipe stays in the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: swipe up again shows the map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: swipe down from the map",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: Super+A from the desktop opens the app grid",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "instant: Main.overview.showApps() opens the app grid",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "typing in the map opens search",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": true
+      }
+    },
+    {
+      "overview": "Escape after search returns to the map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "selectApp from the map shows the app grid",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "map again before Ctrl+Alt+Tab",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "Ctrl+Alt+Tab \"Apps\" from the map keeps the map (known limitation)",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "Ctrl+Alt+Tab \"Apps\" from the window picker shows the app grid",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "native app grid after disable from map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "native Super+A after disable from map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "native app grid after disable from apps",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "native Super+A after disable from apps",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "native Super+A after disable from search",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "product extension active",
+      "passed": true
+    },
+    {
+      "name": "start: one column plus GNOME end workspace",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "overview integration active",
+      "passed": true
+    },
+    {
+      "name": "overview: animated: Super opens the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: Super twice shows the map (Q4)",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: Escape returns to the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: shift-overview-up shows the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "apps button has keyboard focus",
+      "passed": true
+    },
+    {
+      "name": "overview: animated: apps button in the map returns to the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "apps button has keyboard focus",
+      "passed": true
+    },
+    {
+      "name": "overview: animated: apps button again opens the app grid",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: Super+A in the app grid returns to the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": true,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: Super+A opens the app grid",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: Escape in the app grid returns to the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": true,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: second swipe up shows the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: Super+A in the map returns to the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: Super+A again opens the app grid",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: swipe down from apps",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": true,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: cancelled swipe stays in the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: swipe up again shows the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: swipe down from the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: Super+A from the desktop opens the app grid",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: Main.overview.showApps() opens the app grid",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: Super opens the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: Super twice shows the map (Q4)",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: Escape returns to the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: shift-overview-up shows the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "apps button has keyboard focus",
+      "passed": true
+    },
+    {
+      "name": "overview: instant: apps button in the map returns to the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "apps button has keyboard focus",
+      "passed": true
+    },
+    {
+      "name": "overview: instant: apps button again opens the app grid",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: Super+A in the app grid returns to the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: Super+A opens the app grid",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: Escape in the app grid returns to the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: second swipe up shows the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: Super+A in the map returns to the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: Super+A again opens the app grid",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: swipe down from apps",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: cancelled swipe stays in the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: swipe up again shows the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: swipe down from the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: Super+A from the desktop opens the app grid",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: instant: Main.overview.showApps() opens the app grid",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "keyboard focus enters the map",
+      "passed": true,
+      "detail": "St_Button"
+    },
+    {
+      "name": "overview: typing in the map opens search",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": true
+      }
+    },
+    {
+      "name": "overview: Escape after search returns to the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: selectApp from the map shows the app grid",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: map again before Ctrl+Alt+Tab",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "Ctrl+Alt+Tab still lists the app grid",
+      "passed": true
+    },
+    {
+      "name": "overview: Ctrl+Alt+Tab \"Apps\" from the map keeps the map (known limitation)",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: Ctrl+Alt+Tab \"Apps\" from the window picker shows the app grid",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "native overview restored: disabled from map",
+      "passed": true,
+      "detail": {
+        "display": "AppDisplay",
+        "own": []
+      }
+    },
+    {
+      "name": "overview: native app grid after disable from map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: native Super+A after disable from map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "apps button has keyboard focus",
+      "passed": true
+    },
+    {
+      "name": "apps button has keyboard focus",
+      "passed": true
+    },
+    {
+      "name": "native overview restored: disabled from apps",
+      "passed": true,
+      "detail": {
+        "display": "AppDisplay",
+        "own": []
+      }
+    },
+    {
+      "name": "overview: native app grid after disable from apps",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: native Super+A after disable from apps",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "native overview restored: disabled from search",
+      "passed": true,
+      "detail": {
+        "display": "AppDisplay",
+        "own": []
+      }
+    },
+    {
+      "name": "disable during search keeps native search",
+      "passed": true
+    },
+    {
+      "name": "overview: native Super+A after disable from search",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview scenario keeps windows and workspaces",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "no input grab remains",
+      "passed": true
+    }
+  ],
+  "mode": "overview",
+  "start": "ABCD*|_",
+  "passed": true,
+  "productState": 1,
+  "clientAliveAtCompletion": true,
+  "productLog": [],
+  "runtime": {
+    "completedUtc": "2026-12-03T23:18:33.218010+00:00",
+    "shell": "GNOME Shell 51.0",
+    "gjs": "gjs 1.90.0",
+    "packages": [
+      "mutter-51.0-1.fc45.x86_64",
+      "gjs-1.90.0-1.fc45.x86_64"
+    ],
+    "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
+    "sessionExitCode": 0,
+    "mode": "overview",
+    "instrumentedEntrySha256": null
+  },
+  "sourceSha256": {
+    "experiments/m2-integration/run.py": "8bdfde047520049cd2bbf15a97142d4cfc4ba57f5732e11ccf9f3d06f8e9e852",
+    "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
+    "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
+    "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "4b4be51c9a794bbedcef5184652ade8977ca40761f9ee0169ecbd566791ed396",
+    "experiments/m2-integration/extension/extension.js": "71be82ac35fad6f852d6ed4c5745068ce0a2e0bad220a3bff41dfb9bf8e5be0e",
+    "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
+  }
+}

@@ -2,6 +2,7 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ExtensionState} from 'resource:///org/gnome/shell/misc/extensionUtils.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -12,7 +13,8 @@ import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 // It never removes workspaces or closes windows itself.
 const PRODUCT = 'workspace-extender@local.invalid';
 const INDICATOR = 'workspace-extender-indicator';
-const KEY = {LEFTCTRL: 29, LEFTSHIFT: 42, LEFTALT: 56, UP: 103, LEFT: 105, RIGHT: 106, DOWN: 108, LEFTMETA: 125};
+const KEY = {ESC: 1, TAB: 15, A: 30, Z: 44, SPACE: 57, LEFTCTRL: 29, LEFTSHIFT: 42, LEFTALT: 56, UP: 103, LEFT: 105, RIGHT: 106,
+    DOWN: 108, LEFTMETA: 125};
 const COMBOS = {
     right: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.RIGHT],
     left: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.LEFT],
@@ -25,6 +27,13 @@ const COMBOS = {
     moveColumnLeft: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTALT, KEY.LEFT],
     moveColumnRight: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTALT, KEY.RIGHT],
     newTop: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.UP],
+    super: [KEY.LEFTMETA],
+    superA: [KEY.LEFTMETA, KEY.A],
+    superAltUp: [KEY.LEFTMETA, KEY.LEFTALT, KEY.UP],
+    escape: [KEY.ESC],
+    z: [KEY.Z],
+    ctrlAltTab: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.TAB],
+    space: [KEY.SPACE],
 };
 
 export default class IntegrationProbe extends Extension {
@@ -75,16 +84,18 @@ export default class IntegrationProbe extends Extension {
         }
     }
 
-    async _press(name) {
+    async _press(name, settle = 500, whileHeld = null) {
         for (const key of COMBOS[name]) {
             this._keyboard.notify_key(GLib.get_monotonic_time(), key, Clutter.KeyState.PRESSED);
             await this._wait(40);
         }
+        if (whileHeld)
+            await whileHeld();
         for (const key of [...COMBOS[name]].reverse()) {
             this._keyboard.notify_key(GLib.get_monotonic_time(), key, Clutter.KeyState.RELEASED);
             await this._wait(40);
         }
-        await this._wait(500);
+        await this._wait(settle);
     }
 
     _layout() {
@@ -109,6 +120,7 @@ export default class IntegrationProbe extends Extension {
     // in ERROR for the session; whether its own reload recovers it is recorded.
     async _failureScenario() {
         this._checkPanel('failed start leaves native dots', {ours: 0, nativeVisible: [true], columns: null});
+        this._checkNativeOverview('failed start');
         // GNOME's own handler is back: up does nothing natively (ours would stack).
         await this._step('up', 'ABCD*|_');
         await this._step('right', 'ABCD|_*');
@@ -313,6 +325,266 @@ export default class IntegrationProbe extends Extension {
         }
     }
 
+    // ---- M3 P4: overview integration ----
+
+    _controls() {
+        return Main.overview._overview.controls;
+    }
+
+    _integration() {
+        return Main.extensionManager.lookup(PRODUCT)?.stateObj?.overview ?? null;
+    }
+
+    // Native app display: while installed it sits inside the product's content widget.
+    _appGrid() {
+        const display = this._controls()._appDisplay;
+        return display.constructor.name === 'StackMapContent' ? display._original : display;
+    }
+
+    _ov() {
+        const controls = this._controls();
+        const integration = this._integration();
+        return {
+            visible: Main.overview.visible,
+            stage: controls._stateAdjustment.value,
+            map: integration?.mapShown ?? false,
+            apps: this._appGrid().mapped,
+            checked: controls.dash.showAppsButton.checked,
+            strip: controls._workspacesDisplay.visible,
+            tracker: controls._workspacesDisplay._swipeTracker?.enabled ?? null,
+            modal: Main.modalCount,
+            search: controls._searchController.searchActive,
+        };
+    }
+
+    async _settle(stage, name) {
+        const adjustment = this._controls()._stateAdjustment;
+        try {
+            await this._until(() => !adjustment.get_transition('value') &&
+                Math.abs(adjustment.value - stage) < 0.001 && (stage > 0) === Main.overview.visible, `${name}: stage ${stage}`);
+        } catch (error) {
+            throw new Error(`${error.message}; observed ${JSON.stringify(this._ov())}`);
+        }
+        await this._wait(250);
+    }
+
+    _checkOv(name, expected) {
+        const state = this._ov();
+        const ok = Object.entries(expected).every(([key, value]) => state[key] === value);
+        this._report.steps.push({overview: name, state});
+        this._check(ok, `overview: ${name}`, state);
+    }
+
+    async _closeOverview() {
+        Main.overview.hide();
+        await this._until(() => !Main.overview.visible && Main.modalCount === 0, 'overview closed');
+        await this._wait(300);
+    }
+
+    async _doubleSuper() {
+        // GNOME shifts to stage two when Super comes again while the overview opens.
+        for (let i = 0; i < 2; i++) {
+            this._keyboard.notify_key(GLib.get_monotonic_time(), KEY.LEFTMETA, Clutter.KeyState.PRESSED);
+            await this._wait(20);
+            this._keyboard.notify_key(GLib.get_monotonic_time(), KEY.LEFTMETA, Clutter.KeyState.RELEASED);
+            await this._wait(140);
+        }
+    }
+
+    // Keyboard activation of the dash's apps button (focus + Space): the same toggle
+    // path as a click. A virtual pointer in the headless session did not reach the
+    // button (pointer stayed at y=0), so the probe does not use one.
+    async _clickAppsButton() {
+        const button = this._controls().dash.showAppsButton;
+        button.grab_key_focus();
+        await this._wait(80);
+        this._check(global.stage.get_key_focus() === button, 'apps button has keyboard focus');
+        await this._press('space', 200);
+    }
+
+    async _gesture(points, target) {
+        const tracker = {confirmSwipe() {}};
+        Main.overview._gestureBegin(tracker);
+        for (const progress of points) {
+            Main.overview._gestureUpdate(tracker, progress);
+            await this._wait(60);
+        }
+        Main.overview._gestureEnd(tracker, 180, target);
+        await this._settle(target, `gesture to ${target}`);
+    }
+
+    _checkNativeOverview(name) {
+        const controls = this._controls();
+        const own = ['gestureBegin', 'gestureEnd', '_shiftState'].filter(method => Object.hasOwn(controls, method));
+        if (Object.hasOwn(controls.layout_manager, '_computeWorkspacesBoxForState'))
+            own.push('_computeWorkspacesBoxForState');
+        if (Object.hasOwn(controls._workspacesDisplay, 'prepareToEnterOverview'))
+            own.push('prepareToEnterOverview');
+        const display = controls._appDisplay;
+        this._check(display.constructor.name !== 'StackMapContent' && controls.layout_manager._appDisplay === display &&
+            display.get_parent() === controls && own.length === 0,
+        `native overview restored: ${name}`, {display: display.constructor.name, own});
+    }
+
+    async _overviewEntries(animations) {
+        const tag = animations ? 'animated' : 'instant';
+        await this._closeOverview();
+        await this._press('super', 200);
+        await this._settle(1, `${tag} Super`);
+        this._checkOv(`${tag}: Super opens the window picker`, {map: false, strip: true, checked: false});
+
+        await this._closeOverview();
+        await this._doubleSuper();
+        await this._settle(2, `${tag} Super Super`);
+        this._checkOv(`${tag}: Super twice shows the map (Q4)`,
+            {map: true, apps: false, checked: true, strip: false, modal: 1});
+
+        await this._press('escape', 200);
+        await this._settle(1, `${tag} Escape from map`);
+        this._checkOv(`${tag}: Escape returns to the window picker`, {map: false, strip: true, tracker: true, checked: false});
+
+        await this._press('superAltUp', 200);
+        await this._settle(2, `${tag} Super+Alt+Up`);
+        this._checkOv(`${tag}: shift-overview-up shows the map`, {map: true, apps: false, checked: true});
+
+        // Option A (G1): the apps button stays checked behind the map and toggles like GNOME's.
+        await this._clickAppsButton();
+        await this._settle(1, `${tag} apps button from map`);
+        this._checkOv(`${tag}: apps button in the map returns to the window picker`,
+            {map: false, checked: false, strip: true, tracker: true});
+        await this._clickAppsButton();
+        await this._settle(2, `${tag} apps button again`);
+        this._checkOv(`${tag}: apps button again opens the app grid`, {map: false, apps: true, checked: true, strip: true});
+
+        await this._press('superA', 200);
+        await this._settle(1, `${tag} Super+A from apps`);
+        this._checkOv(`${tag}: Super+A in the app grid returns to the window picker`, {map: false, checked: false});
+        await this._press('superA', 200);
+        await this._settle(2, `${tag} Super+A from picker`);
+        this._checkOv(`${tag}: Super+A opens the app grid`, {map: false, apps: true, checked: true});
+        await this._press('escape', 200);
+        await this._settle(1, `${tag} Escape from apps`);
+        this._checkOv(`${tag}: Escape in the app grid returns to the window picker`, {map: false, strip: true});
+
+        await this._gesture([1.3, 1.8], 2);
+        this._checkOv(`${tag}: second swipe up shows the map`, {map: true, apps: false, checked: true, strip: false});
+        await this._press('superA', 200);
+        await this._settle(1, `${tag} Super+A from map`);
+        this._checkOv(`${tag}: Super+A in the map returns to the window picker`, {map: false, checked: false, strip: true});
+        await this._press('superA', 200);
+        await this._settle(2, `${tag} Super+A again`);
+        this._checkOv(`${tag}: Super+A again opens the app grid`, {map: false, apps: true, checked: true});
+        await this._gesture([1.7, 1.3], 1);
+        this._checkOv(`${tag}: swipe down from apps`, {map: false, strip: true});
+        await this._gesture([1.2, 1.6], 1);
+        this._checkOv(`${tag}: cancelled swipe stays in the window picker`, {map: false, strip: true, tracker: true});
+        await this._gesture([1.3, 1.8], 2);
+        this._checkOv(`${tag}: swipe up again shows the map`, {map: true});
+        await this._gesture([1.6, 1.2], 1);
+        this._checkOv(`${tag}: swipe down from the map`, {map: false, strip: true, tracker: true});
+
+        await this._closeOverview();
+        await this._press('superA', 200);
+        await this._settle(2, `${tag} Super+A from desktop`);
+        this._checkOv(`${tag}: Super+A from the desktop opens the app grid`, {map: false, apps: true, checked: true});
+        await this._closeOverview();
+        Main.overview.showApps();
+        await this._settle(2, `${tag} showApps`);
+        this._checkOv(`${tag}: Main.overview.showApps() opens the app grid`, {map: false, apps: true});
+        await this._closeOverview();
+    }
+
+    async _overviewScenario() {
+        const integration = this._integration();
+        this._check(integration !== null, 'overview integration active');
+        const startLayout = this._layout();
+        this._originalForceAnimations = global.force_animations;
+        for (const animations of [true, false]) {
+            global.force_animations = animations;
+            await this._until(() => St.Settings.get().enable_animations === animations, `animations ${animations}`);
+            await this._overviewEntries(animations);
+        }
+        global.force_animations = true;
+        await this._until(() => St.Settings.get().enable_animations, 'animations on again');
+
+        // Keyboard focus, search, selectApp and Ctrl+Alt+Tab from the map.
+        await this._doubleSuper();
+        await this._settle(2, 'map for focus');
+        const content = this._controls()._appDisplay;
+        this._controls().navigate_focus(null, St.DirectionType.TAB_FORWARD, false);
+        await this._wait(200);
+        const focus = global.stage.get_key_focus();
+        this._check(focus !== null && content._map.contains(focus), 'keyboard focus enters the map', focus?.constructor?.name);
+        await this._press('z', 300);
+        await this._until(() => this._controls()._searchController.searchActive, 'search from map');
+        this._checkOv('typing in the map opens search', {search: true});
+        await this._press('escape', 300);
+        await this._until(() => !this._controls()._searchController.searchActive, 'search closed');
+        await this._wait(300);
+        this._checkOv('Escape after search returns to the map', {map: true, stage: 2});
+        const appId = Shell.AppSystem.get_default().get_installed().find(info => info.should_show()).get_id();
+        Main.overview.selectApp(appId);
+        await this._settle(2, 'selectApp');
+        this._checkOv('selectApp from the map shows the app grid', {map: false, apps: true, checked: true});
+        await this._gesture([1.7, 1.3], 1);
+        await this._gesture([1.3, 1.8], 2);
+        this._checkOv('map again before Ctrl+Alt+Tab', {map: true});
+        await this._press('ctrlAltTab', 300, async () => {
+            await this._until(() => Boolean(Main.ctrlAltTabManager._popup), 'Ctrl+Alt+Tab popup');
+            const popup = Main.ctrlAltTabManager._popup;
+            const index = popup._items.findIndex(item => item.root === this._appGrid());
+            this._check(index >= 0, 'Ctrl+Alt+Tab still lists the app grid');
+            popup._select(index);
+        });
+        await this._settle(2, 'Ctrl+Alt+Tab apps');
+        // Known limitation of option A: the apps button is already checked behind the map,
+        // so GNOME's "Apps" focus callback changes nothing and the map stays.
+        this._checkOv('Ctrl+Alt+Tab "Apps" from the map keeps the map (known limitation)', {map: true, checked: true});
+        await this._gesture([1.7, 1.3], 1);
+        await this._press('ctrlAltTab', 300, async () => {
+            await this._until(() => Boolean(Main.ctrlAltTabManager._popup), 'Ctrl+Alt+Tab popup from picker');
+            const popup = Main.ctrlAltTabManager._popup;
+            popup._select(popup._items.findIndex(item => item.root === this._appGrid()));
+        });
+        await this._settle(2, 'Ctrl+Alt+Tab apps from picker');
+        this._checkOv('Ctrl+Alt+Tab "Apps" from the window picker shows the app grid', {map: false, apps: true});
+
+        // Lifecycle: disable from the map, from the app grid and during search.
+        for (const where of ['map', 'apps', 'search']) {
+            await this._closeOverview();
+            await this._doubleSuper();
+            await this._settle(2, `${where} before disable`);
+            if (where === 'apps') {
+                await this._clickAppsButton();
+                await this._settle(1, 'picker before apps');
+                await this._clickAppsButton();
+                await this._settle(2, 'apps before disable');
+            } else if (where === 'search') {
+                await this._press('z', 300);
+                await this._until(() => this._controls()._searchController.searchActive, 'search before disable');
+            }
+            Main.extensionManager.disableExtension(PRODUCT);
+            await this._until(() => this._productState() === ExtensionState.INACTIVE, `disabled from ${where}`);
+            await this._wait(400);
+            this._checkNativeOverview(`disabled from ${where}`);
+            if (where === 'search') {
+                this._check(this._controls()._searchController.searchActive, 'disable during search keeps native search');
+                await this._press('escape', 300);
+            } else {
+                this._checkOv(`native app grid after disable from ${where}`, {apps: true, strip: true});
+            }
+            await this._press('escape', 300);
+            await this._closeOverview();
+            await this._press('superA', 200);
+            await this._settle(2, `native Super+A after disable from ${where}`);
+            this._checkOv(`native Super+A after disable from ${where}`, {apps: true, checked: true});
+            await this._closeOverview();
+            await this._reenable();
+        }
+        this._check(this._layout() === startLayout, 'overview scenario keeps windows and workspaces', this._layout());
+        this._check(Main.modalCount === 0, 'no input grab remains');
+    }
+
     _binding() {
         return Main.extensionManager.lookup(PRODUCT)?.stateObj?.binding ?? null;
     }
@@ -483,6 +755,10 @@ export default class IntegrationProbe extends Extension {
             await this._stacksScenario(windows);
             return;
         }
+        if (mode === 'overview') {
+            await this._overviewScenario();
+            return;
+        }
         if (failureMode) {
             await this._failureScenario();
             return;
@@ -569,6 +845,8 @@ export default class IntegrationProbe extends Extension {
         this._pending?.clear();
         this._keyboard?.run_dispose();
         this._keyboard = null;
+        if (this._originalForceAnimations !== undefined)
+            global.force_animations = this._originalForceAnimations;
     }
 
     _finish(runtime, passed) {

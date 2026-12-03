@@ -26,7 +26,8 @@ Fachliche Regeln, die das Modell umsetzt:
 - **Neuer Stapel per Ablegen (Q2):** Ablegen in einer Lücke zwischen Stapeln oder außen erzeugt einen neuen Stapel mit genau diesem Desktop. Es entsteht kein nativer Workspace. War der Desktop allein in seinem Stapel, wird der Stapel selbst verschoben und behält seine ID.
 - **Leer gewordener Quellstapel:** entfällt wie bei einer GNOME-Entfernung ([0005](0005-m2-no-reserved-stacks-e6.md)).
 - **Neuer Desktop oben (D07):** Ziel ist der Platz über dem obersten Desktop des Fensterstapels. Ist der oberste Desktop leer, wird er verwendet statt einen weiteren anzulegen. Liegt das Fenster allein auf dem obersten Desktop, bleibt es am Ort. Unbekannte Belegung erzeugt nichts.
-- **Zweimal Super (Q4):** zeigt die Karte wie die zweite Hoch-Geste; Super+A und der App-Knopf zeigen das App-Raster. Umsetzung in P4.
+- **Zweimal Super (Q4):** zeigt die Karte wie die zweite Hoch-Geste; Super+A und der App-Knopf zeigen das App-Raster. Umgesetzt in P4: Karten-Einstiege laufen über GNOMEs `gestureBegin/gestureEnd` und `_shiftState`, alle App-Einstiege setzen den App-Knopf.
+- **App-Knopf hinter der Karte (Gate G1, Variante A, Nutzerentscheidung vom 2026-12-04):** Der App-Knopf bleibt hinter der Karte gedrückt, wie GNOME ihn für die zweite Stufe setzt. Der Adapter korrigiert keinen Zustand von GNOMEs Übersicht. Aus der Karte wirken App-Knopf, Super+A und Escape daher wie GNOMEs Umschalter und führen zur Fensteransicht; ins App-Raster geht es mit einem zweiten Druck. Verworfen wurde, den Knopf still zurückzusetzen (ein Schritt ins App-Raster). Das funktionierte nur nach GNOMEs Signalausgabe und hing von deren Reihenfolge ab.
 
 Fehlergrenze: Fällt Übersichtsadapter, Karte oder Panel aus, wird nur diese UI zurückgebaut. Navigation und Kürzel aus M2 bleiben nutzbar.
 

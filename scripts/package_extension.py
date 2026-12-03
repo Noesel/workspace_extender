@@ -16,7 +16,8 @@ SCHEMA_ID = 'org.gnome.shell.extensions.workspace-extender'
 SCHEMA_FILE = f'{SCHEMA_ID}.gschema.xml'
 # Compiled runtime modules below dist/, packaged with the same relative paths.
 RUNTIME_MODULES = ('extension.js', 'workspaceModel.js', 'gnome/workspaceBinding.js', 'gnome/keybindings.js',
-                   'gnome/panelIndicator.js', 'panel/panelIndicatorLayout.js')
+                   'gnome/panelIndicator.js', 'panel/panelIndicatorLayout.js',
+                   'gnome/overviewIntegration.js', 'gnome/stackMapContent.js')
 # gnome-extensions pack ships the schema source only; gnome-extensions install
 # compiles schemas/gschemas.compiled (verified on GNOME 51 in the test VM).
 PACKAGE_FILES = frozenset({'metadata.json', f'schemas/{SCHEMA_FILE}', *RUNTIME_MODULES})

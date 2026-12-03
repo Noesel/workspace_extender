@@ -3,6 +3,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {WorkspaceBinding, type BindingState} from './gnome/workspaceBinding.js';
 import {WorkspaceKeybindings} from './gnome/keybindings.js';
 import {PanelIndicator} from './gnome/panelIndicator.js';
+import {OverviewIntegration} from './gnome/overviewIntegration.js';
 import type {EdgeMode, HorizontalMode} from './workspaceModel.js';
 
 // Column layout kept between disable() and enable() within one Shell process,
@@ -19,6 +20,7 @@ export default class WorkspaceExtender extends Extension {
     #binding: WorkspaceBinding | null = null;
     #keybindings: WorkspaceKeybindings | null = null;
     #indicator: PanelIndicator | null = null;
+    #overview: OverviewIntegration | null = null;
 
     /**
      * The active GNOME binding, or null while disabled. Read by the isolated VM
@@ -27,6 +29,11 @@ export default class WorkspaceExtender extends Extension {
      */
     get binding(): WorkspaceBinding | null {
         return this.#binding;
+    }
+
+    /** The overview integration, or null while disabled or unavailable; for the same probe. */
+    get overview(): OverviewIntegration | null {
+        return this.#overview;
     }
 
     override enable(): void {
@@ -45,6 +52,11 @@ export default class WorkspaceExtender extends Extension {
             } catch (error) {
                 logError(error as object, 'Workspace Extender: panel indicator not available');
             }
+            try {
+                this.#overview = new OverviewIntegration();
+            } catch (error) {
+                logError(error as object, 'Workspace Extender: stack map not available');
+            }
             const keybindings = new WorkspaceKeybindings();
             this.#keybindings = keybindings;
             keybindings.enable((direction, window, time) => binding.navigate(direction, window, time));
@@ -62,6 +74,8 @@ export default class WorkspaceExtender extends Extension {
 
     override disable(): void {
         // Native workspaces and all windows stay untouched.
+        this.#overview?.destroy();
+        this.#overview = null;
         this.#indicator?.destroy();
         this.#indicator = null;
         this.#keybindings?.disable();

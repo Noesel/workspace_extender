@@ -133,7 +133,7 @@ Bestätigt mit „alle a“; Details, Grenzen und Rückfalloptionen in den [Plan
 - **D07 – Neuer Desktop mit Fenster:** Eigene belegbare Aktion: fokussiertes Fenster auf einen neuen Desktop ganz oben im aktuellen Stapel verschieben und folgen; ist es dort bereits das einzige Fenster, am Ort bleiben. M2-Kürzel bleiben unverändert.
 - **D08 – Panel und Animation:** Kompakte 2D-Anzeige (M3.9) zuerst; gerichtete Tastaturanimation (M3.8) getrennt absichern, bei Unzuverlässigkeit GNOMEs Übergang belassen.
 
-**Detailplan:** [M3-Plan](docs/m3-plan.md) mit Work Packages P1–P9, Abbruchpunkten G1–G3 und Detailentscheidungen Q1–Q5 (Q1–Q4 am 2026-12-03 entschieden). P1 (Modellverträge und Kartengeometrie) ist lokal umgesetzt und getestet; P2 (ID-Aktionen der Anbindung, D07-Kürzel) und P3 (2D-Panel-Anzeige) sind in der Test-VM bestanden; P4–P9 offen.
+**Detailplan:** [M3-Plan](docs/m3-plan.md) mit Work Packages P1–P9, Abbruchpunkten G1–G3 und Detailentscheidungen Q1–Q5 (Q1–Q4 am 2026-12-03 entschieden). P1 (Modellverträge und Kartengeometrie) ist lokal umgesetzt und getestet; P2 (ID-Aktionen der Anbindung, D07-Kürzel) P3 (2D-Panel-Anzeige) und P4 (Übersichtsadapter mit getrennten Einstiegen, Gate G1) sind in der Test-VM bestanden; P5–P9 offen.
 
 **Validierungsreihenfolge:** Dieselbe Karte zuerst mit einfachen Kacheln, dann mit Live-Vorschauen messen, um Sortier- und Darstellungskosten zu trennen. Praktischer Nachweis auf isolierter GNOME-Sitzung mit echter Grafik und physischem Touchpad gemäß [Planentscheidungen](docs/planentscheidungen.md#folgen-der-paketbestätigung).
 

@@ -38,6 +38,7 @@ gsettings --schemadir ~/.local/share/gnome-shell/extensions/workspace-extender@l
 | [src/gnome/workspaceBinding.ts](../src/gnome/workspaceBinding.ts) | ordnet `Meta.Workspace`-Objekte Modell-IDs zu, gleicht native Signale ab (`workspace-added/-removed`, `workspaces-reordered`, `active-workspace-changed`, `window-added/-removed`), hält die native Reihenfolge und führt Navigation aus. Seit M3 P2 zusätzlich Aktionen nach ID und Änderungsmeldungen, siehe [unten](#m3-aktionen-nach-id-p2) |
 | [src/gnome/keybindings.ts](../src/gnome/keybindings.ts) | Übernahme und Rückgabe der acht Workspace-Aktionen sowie das eigene Kürzel; einzige Stelle mit Shell-internen Aufrufen |
 | [src/gnome/panelIndicator.ts](../src/gnome/panelIndicator.ts) | M3 P3: kompakte 2D-Anzeige am Aktivitäten-Knopf statt GNOMEs linearer Punkte; GNOMEs Punkte werden nur ausgeblendet und beim Deaktivieren wieder gezeigt. Inhalt aus [panelIndicatorLayout.ts](../src/panel/panelIndicatorLayout.ts). Fällt die Anzeige aus, bleibt der Kern ohne sie aktiv |
+| [src/gnome/overviewIntegration.ts](../src/gnome/overviewIntegration.ts), [src/gnome/stackMapContent.ts](../src/gnome/stackMapContent.ts) | M3 P4: Stapelkarte auf der zweiten Übersichtsstufe. Welche Einstiege zur Karte und welche zum App-Raster führen, steht im Kopfkommentar des Adapters und im [M3-Plan](m3-plan.md). Fällt der Adapter aus, bleibt GNOMEs Übersicht unverändert und der Kern aktiv |
 | [src/extension.ts](../src/extension.ts) | Lebenszyklus: Einstellungen, Anbindung, Kürzel und Sitzungsgedächtnis. Ein fehlgeschlagenes `enable()` räumt sich selbst auf, weil GNOME danach kein `disable()` aufruft (M1-Befund) |
 | [schemas/](../schemas/org.gnome.shell.extensions.workspace-extender.gschema.xml) | GSettings-Schema |
 
@@ -78,7 +79,7 @@ Ist der gespeicherte Zustand ungültig, wird er verworfen und alles neu als eine
 
 ## Paket
 
-`npm run package` erzeugt `build/workspace-extender@local.invalid.shell-extension.zip` mit `metadata.json`, `extension.js`, `workspaceModel.js`, `gnome/workspaceBinding.js`, `gnome/keybindings.js`, `gnome/panelIndicator.js`, `panel/panelIndicatorLayout.js` und der Schema-Quelle. `gnome-extensions pack` liefert kein kompiliertes Schema mit. Das erzeugt `gnome-extensions install` beim Installieren; ohne `gschemas.compiled` schlägt `getSettings()` in GNOME 51 fehl. Beides wurde im Test-VM-Gast geprüft.
+`npm run package` erzeugt `build/workspace-extender@local.invalid.shell-extension.zip` mit `metadata.json`, `extension.js`, `workspaceModel.js`, `gnome/workspaceBinding.js`, `gnome/keybindings.js`, `gnome/panelIndicator.js`, `panel/panelIndicatorLayout.js`, `gnome/overviewIntegration.js`, `gnome/stackMapContent.js` und der Schema-Quelle. `gnome-extensions pack` liefert kein kompiliertes Schema mit. Das erzeugt `gnome-extensions install` beim Installieren; ohne `gschemas.compiled` schlägt `getSettings()` in GNOME 51 fehl. Beides wurde im Test-VM-Gast geprüft.
 
 ## Integrationstest
 

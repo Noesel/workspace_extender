@@ -719,7 +719,7 @@
   "clientAliveAtCompletion": true,
   "productLog": [],
   "runtime": {
-    "completedUtc": "2026-12-03T22:47:42.700399+00:00",
+    "completedUtc": "2026-12-03T23:19:09.496503+00:00",
     "shell": "GNOME Shell 51.0",
     "gjs": "gjs 1.90.0",
     "packages": [
@@ -732,17 +732,17 @@
     "instrumentedEntrySha256": null
   },
   "sourceSha256": {
-    "experiments/m2-integration/run.py": "87ac6a5ef79ba2ffb4248a77d6a8038589f3d8d0f74b8b24d3de88106f47fd6f",
+    "experiments/m2-integration/run.py": "8bdfde047520049cd2bbf15a97142d4cfc4ba57f5732e11ccf9f3d06f8e9e852",
     "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
     "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
     "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
-    "build/workspace-extender@local.invalid.shell-extension.zip": "7b951225c1e18ab262416f2f3c8e0a42048f9d9df0ebd2765562cb76dd4708c4",
-    "experiments/m2-integration/extension/extension.js": "04f1a71c232303f2770a512d1dfbc60cf9369df9d3fada928e9400973f930cc9",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "4b4be51c9a794bbedcef5184652ade8977ca40761f9ee0169ecbd566791ed396",
+    "experiments/m2-integration/extension/extension.js": "71be82ac35fad6f852d6ed4c5745068ce0a2e0bad220a3bff41dfb9bf8e5be0e",
     "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
   },
   "screenshotFiles": {
     "stacks421": "images/m3-panel-indicator-421.png",
     "afterReenable": "images/m3-panel-indicator-223.png",
-    "note": "PNG 160x32 from the probe, scaled 5x nearest-neighbour; the disabled-state capture showed GNOME native dots"
+    "note": "Images from the P3 run; later reruns also stored screenshots, not kept"
   }
 }
