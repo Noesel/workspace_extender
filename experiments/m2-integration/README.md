@@ -22,4 +22,6 @@ ssh -i ~/.ssh/id_ed25519 -p 2222 tester@127.0.0.1 'cd m2-probe && python3 experi
 
 Fehlstart-Variante (M2.7): `python3 experiments/m2-integration/run.py --fail-first-enable --output failure.json`. Sie instrumentiert ausschließlich die entpackte Testkopie, sodass das erste `enable()` nach der Kürzelübernahme `M2_INIT_PROBE` wirft. Erwartet werden ERROR, vollständiges Aufräumen und keine weiteren Meldungen der Extension. Ob GNOMEs Neuladen die Extension zurückholt, wird aufgezeichnet.
 
+M3-P2-Variante: `python3 experiments/m2-integration/run.py --stacks --output stacks.json`. Sie baut mit den sieben Fenstern P–V das 4/2/1-Szenario auf und ruft dann die ID-Aktionen der Anbindung über den Getter `binding` der Extension auf: Desktops innerhalb und zwischen Stapeln sowie unter die Basis verschieben, neuer Stapel per Lücke, leer werdender Stapel, verschwundene IDs (`stale`), Aktivieren per ID und Änderungsmeldungen. Danach prüft sie D07 über Super+Ctrl+Shift+Hoch und einen Aus-/Einschaltzyklus. Nach Aktionen mit `global.get_current_time()` wechselt sie per Taste weiter: Außerhalb eines Ereignisses kann dieser Zeitstempel veraltet sein, und Mutters Fokusschutz lehnt dann eine weitere Fensteraktivierung ab.
+
 Lokale Launcher-Tests ohne Shell: `npm run test:m2-integration`.

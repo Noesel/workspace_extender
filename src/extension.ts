@@ -18,6 +18,15 @@ export default class WorkspaceExtender extends Extension {
     #binding: WorkspaceBinding | null = null;
     #keybindings: WorkspaceKeybindings | null = null;
 
+    /**
+     * The active GNOME binding, or null while disabled. Read by the isolated VM
+     * integration probe to drive ID-based actions until the stack map (M3 P5)
+     * uses them; not a stable interface for other extensions.
+     */
+    get binding(): WorkspaceBinding | null {
+        return this.#binding;
+    }
+
     override enable(): void {
         // GNOME does not call disable() after a failed enable() (M1 finding),
         // so a partial start cleans up itself.
@@ -33,6 +42,8 @@ export default class WorkspaceExtender extends Extension {
             keybindings.enable((direction, window, time) => binding.navigate(direction, window, time));
             keybindings.addOwn('move-to-new-column-right', settings,
                 (window, time) => binding.moveToNewColumnRight(window, time));
+            keybindings.addOwn('move-to-new-workspace-top', settings,
+                (window, time) => binding.moveToNewTop(window, time));
             keybindings.addOwn('move-column-left', settings, () => binding.moveActiveColumn('left'), false);
             keybindings.addOwn('move-column-right', settings, () => binding.moveActiveColumn('right'), false);
         } catch (error) {

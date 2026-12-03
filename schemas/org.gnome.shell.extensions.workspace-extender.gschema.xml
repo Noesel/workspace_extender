@@ -25,6 +25,11 @@
       <summary>Move the focused window into a new column directly to the right</summary>
       <description>Creates a column right of the window's column, moves the window there and follows it. From the last column it uses the new-column slot. Unused by GNOME 51 defaults (checked 2026-11-28).</description>
     </key>
+    <key name="move-to-new-workspace-top" type="as">
+      <default><![CDATA[['<Super><Control><Shift>Up']]]></default>
+      <summary>Move the focused window onto a new workspace on top of its stack</summary>
+      <description>Creates a workspace on top of the window's stack, moves the window there and follows it. An empty top workspace is used instead; a window that is already alone on top stays. Unused by GNOME 51 defaults (checked 2026-12-03).</description>
+    </key>
     <key name="move-column-left" type="as">
       <default><![CDATA[['<Super><Control><Alt>Left']]]></default>
       <summary>Move the current stack one position to the left</summary>

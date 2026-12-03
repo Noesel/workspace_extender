@@ -90,7 +90,8 @@ def run_session(root):
                 if client is None and (runtime / DISPLAY).exists():
                     env = os.environ.copy()
                     env.update(WAYLAND_DISPLAY=DISPLAY, GDK_BACKEND='wayland')
-                    window_client = SHAPE_WINDOW_CLIENT if os.environ.get(MODE_VARIABLE) == 'shape' else WINDOW_CLIENT
+                    window_client = (SHAPE_WINDOW_CLIENT if os.environ.get(MODE_VARIABLE) in ('shape', 'stacks')
+                                     else WINDOW_CLIENT)
                     client = subprocess.Popen(['gjs', '-m', str(window_client)],
                                               env=env, stdout=log, stderr=subprocess.STDOUT)
                 if client is not None and client.poll() is not None:
@@ -129,9 +130,9 @@ def run_session(root):
             m0.stop(shell)
 
 
-def run_probe(output, fail_first_enable=False, shape=False):
-    if fail_first_enable and shape:
-        raise RuntimeError('Choose either --fail-first-enable or --shape')
+def run_probe(output, fail_first_enable=False, shape=False, stacks=False):
+    if fail_first_enable + shape + stacks > 1:
+        raise RuntimeError('Choose either --fail-first-enable, --shape or --stacks')
     for tool in ('gnome-shell', 'gjs', 'gsettings', 'dbus-run-session', 'rpm'):
         if not shutil.which(tool):
             raise RuntimeError(f'Missing prerequisite: {tool}')
@@ -141,7 +142,8 @@ def run_probe(output, fail_first_enable=False, shape=False):
     with tempfile.TemporaryDirectory(prefix='workspace-m2-integration-') as name:
         root = Path(name)
         env = m0.isolated_environment(root)
-        env[MODE_VARIABLE] = 'failure' if fail_first_enable else 'shape' if shape else 'normal'
+        env[MODE_VARIABLE] = ('failure' if fail_first_enable else 'shape' if shape
+                              else 'stacks' if stacks else 'normal')
         target = root / 'data' / 'gnome-shell' / 'extensions' / UUID
         target.parent.mkdir(parents=True)
         shutil.copytree(HERE / 'extension', target)
@@ -229,10 +231,12 @@ def main():
                         help='make the first enable() of an unpacked test copy fail after taking over shortcuts')
     parser.add_argument('--shape', action='store_true',
                         help='run the 4/2/1 stack acceptance scenario with seven windows')
+    parser.add_argument('--stacks', action='store_true',
+                        help='M3 P2: move whole workspaces by ID and the new-workspace-on-top shortcut')
     parser.add_argument('--session', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     try:
-        return run_session(args.session) if args.session else run_probe(args.output, args.fail_first_enable, args.shape)
+        return run_session(args.session) if args.session else run_probe(args.output, args.fail_first_enable, args.shape, args.stacks)
     except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
         print(f'M2 integration probe failed: {error}', file=sys.stderr)
         return 1

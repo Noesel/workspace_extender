@@ -5,9 +5,19 @@
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import {WorkspaceModel, type Direction, type NavigationSettings, type Occupancy,
-    type WorkspaceSnapshot} from '../workspaceModel.js';
+    type WorkspaceMoveResult, type WorkspaceSnapshot} from '../workspaceModel.js';
 
 type Signal = {object: {disconnect(id: number): void}; id: number};
+
+/** Called after each completed reconciliation that changed the snapshot (M3, decision 0006). */
+export type ChangeListener = (snapshot: WorkspaceSnapshot) => void;
+
+/**
+ * Outcome of an action requested by ID, for example from the stack map. `stale`
+ * means an ID was no longer valid when the action ran (GNOME changed the
+ * workspaces meanwhile); nothing was done and the caller should redraw.
+ */
+export type ActionResult = WorkspaceMoveResult | {readonly kind: 'activated'} | {readonly kind: 'stale'};
 
 /**
  * What survives a disable/enable cycle within the same GNOME session (M2.7), for
@@ -33,6 +43,8 @@ export class WorkspaceBinding {
     // Set while the binding itself changes native state, so its own signals are not re-interpreted.
     #busy = false;
     #pendingReconcile: number | null = null;
+    #listeners = new Set<ChangeListener>();
+    #lastNotified = '';
 
     constructor(manager: Meta.WorkspaceManager, saved: BindingState | null = null) {
         this.#manager = manager;
@@ -116,6 +128,90 @@ export class WorkspaceBinding {
 
     get model(): WorkspaceModel {
         return this.#model;
+    }
+
+    /**
+     * Get notified with a fresh snapshot after each reconciliation that changed the
+     * model. Returns a function that unsubscribes. Listener errors are logged and
+     * never interrupt reconciliation. destroy() drops all listeners.
+     */
+    subscribe(listener: ChangeListener): () => void {
+        if (typeof listener !== 'function')
+            throw new TypeError('Listener must be a function');
+        this.#listeners.add(listener);
+        return () => this.#listeners.delete(listener);
+    }
+
+    /** Activate a workspace chosen by ID, for example a tile of the stack map. */
+    activateWorkspace(workspaceId: string, time: number): ActionResult {
+        this.#reconcile();
+        const workspace = this.#workspace(workspaceId);
+        if (!workspace || !this.#isCurrent(workspaceId))
+            return {kind: 'stale'};
+        workspace.activate(time);
+        return {kind: 'activated'};
+    }
+
+    /**
+     * Move a whole workspace with its windows within or between stacks (D03, Q1).
+     * The native workspace object stays the same; only its stack and native order
+     * change. An ID that vanished meanwhile makes the action `stale`.
+     */
+    moveWorkspace(workspaceId: string, targetColumnId: string, index: number): ActionResult {
+        this.#reconcile();
+        if (!this.#isCurrent(workspaceId) || !this.#model.snapshot.columns.some(column => column.id === targetColumnId))
+            return {kind: 'stale'};
+        return this.#asOwner(() => {
+            const result = this.#model.moveWorkspace(workspaceId, targetColumnId, index);
+            this.#applyOrder();
+            return result;
+        });
+    }
+
+    /** Move a whole workspace into a new stack at `gapIndex` (Q2). */
+    moveWorkspaceToNewColumn(workspaceId: string, gapIndex: number): ActionResult {
+        this.#reconcile();
+        if (!this.#isCurrent(workspaceId))
+            return {kind: 'stale'};
+        // An unused fresh column ID is simply skipped; IDs only need to be unique.
+        return this.#asOwner(() => {
+            const result = this.#model.moveWorkspaceToNewColumn(workspaceId, this.#freshColumnId(), gapIndex, false);
+            this.#applyOrder();
+            return result;
+        });
+    }
+
+    /**
+     * D07: move the window onto a new workspace on top of its stack and follow it.
+     * An empty top workspace is used instead; a window alone on top stays.
+     */
+    moveToNewTop(window: Meta.Window | null, time: number): void {
+        if (!window || window.is_on_all_workspaces())
+            return;
+        this.#reconcile();
+        const source = window.get_workspace();
+        const sourceId = source ? this.#ids.get(source) : undefined;
+        if (sourceId === undefined)
+            return;
+        const target = this.#model.newTopTarget(sourceId, id => this.#occupancyOf(id, window));
+        switch (target.kind) {
+        case 'none':
+            return;
+        case 'workspace': {
+            const workspace = this.#workspace(target.workspaceId);
+            if (workspace)
+                this.#switchTo(workspace, window, time);
+            return;
+        }
+        case 'createInColumn':
+            this.#asOwner(() => {
+                const workspace = this.#manager.append_new_workspace(false, time);
+                this.#register(workspace);
+                this.#model.insertWorkspace(target.columnId, this.#id(workspace), target.index);
+                this.#applyOrder();
+                this.#switchTo(workspace, window, time);
+            });
+        }
     }
 
     configureNavigation(settings: NavigationSettings): void {
@@ -205,7 +301,37 @@ export class WorkspaceBinding {
         for (const {object, id} of this.#signals)
             object.disconnect(id);
         this.#signals = [];
+        this.#listeners.clear();
         this.#releaseWorkspaces();
+    }
+
+    // A model ID that still has a registered native workspace in a column.
+    #isCurrent(workspaceId: string): boolean {
+        if (this.#workspace(workspaceId) === null)
+            return false;
+        try {
+            this.#model.positionOf(workspaceId);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    #notify(): void {
+        if (this.#listeners.size === 0)
+            return;
+        const snapshot = this.#model.snapshot;
+        const key = JSON.stringify(snapshot);
+        if (key === this.#lastNotified)
+            return;
+        this.#lastNotified = key;
+        for (const listener of [...this.#listeners]) {
+            try {
+                listener(this.#model.snapshot);
+            } catch (error) {
+                logError(error as object, 'Workspace Extender: change listener failed');
+            }
+        }
     }
 
     #releaseWorkspaces(): void {
@@ -226,14 +352,16 @@ export class WorkspaceBinding {
         }
     }
 
-    #asOwner(action: () => void): void {
+    #asOwner<T>(action: () => T): T {
         this.#busy = true;
+        let result: T;
         try {
-            action();
+            result = action();
         } finally {
             this.#busy = false;
         }
         this.#reconcile();
+        return result;
     }
 
     #scheduleReconcile(): void {
@@ -279,6 +407,7 @@ export class WorkspaceBinding {
         } finally {
             this.#busy = false;
         }
+        this.#notify();
     }
 
     // A workspace the binding did not create: GNOME's new trailing workspace becomes the

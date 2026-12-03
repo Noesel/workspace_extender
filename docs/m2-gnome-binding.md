@@ -15,6 +15,7 @@ Solange die Extension aktiv ist, bekommen GNOMEs eigene Workspace-Kürzel die zw
 | dieselben Kürzel mit Shift | Fenster mitnehmen und folgen; „Fenster nach rechts“ aus der letzten Spalte erzeugt eine neue Spalte |
 | Super+Ctrl+Alt+Links/Rechts (eigene Kürzel, änderbar) | den aktuellen Stapel samt Workspaces und Fenstern eine Position nach links/rechts verschieben; er bleibt aktiv (M2.3) |
 | Super+Ctrl+Shift+Rechts (eigenes Kürzel, änderbar) | Fenster in einen neuen Stapel direkt rechts des eigenen Stapels; die übrigen rücken nach rechts, die Ansicht folgt (E1) |
+| Super+Ctrl+Shift+Hoch (eigenes Kürzel, änderbar; M3, D07) | Fenster auf einen neuen Desktop ganz oben im eigenen Stapel, die Ansicht folgt. Ist der oberste Desktop leer, wird er benutzt; liegt das Fenster schon allein oben, bleibt es |
 
 - Leere Workspaces entfernt GNOME selbst, sobald man sie verlässt ([Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Die Extension ändert keine Desktop-Einstellungen und löscht keine Workspaces.
 - Die native Reihenfolge wird spaltenweise gehalten. Die Übersicht zeigt die Workspaces deshalb Spalte für Spalte hintereinander.
@@ -27,14 +28,14 @@ gsettings --schemadir ~/.local/share/gnome-shell/extensions/workspace-extender@l
   set org.gnome.shell.extensions.workspace-extender edge-mode cycle
 ```
 
-`horizontal-mode`: `lastPosition` (Standard), `sameRowClamped`, `sameRowStrict`. `edge-mode`: `stop` (Standard), `cycle`. `move-to-new-column-right`, `move-column-left`, `move-column-right`: Listen von Tastenkombinationen, Standard `['<Super><Control><Shift>Right']`, `['<Super><Control><Alt>Left']`, `['<Super><Control><Alt>Right']`. Diese Kombination ist unter den GNOME-51-Standardkürzeln frei (im Gast am 2026-11-28 über alle Keybinding-Schemas geprüft).
+`horizontal-mode`: `lastPosition` (Standard), `sameRowClamped`, `sameRowStrict`. `edge-mode`: `stop` (Standard), `cycle`. `move-to-new-column-right`, `move-to-new-workspace-top`, `move-column-left`, `move-column-right`: Listen von Tastenkombinationen, Standard `['<Super><Control><Shift>Right']`, `['<Super><Control><Shift>Up']`, `['<Super><Control><Alt>Left']`, `['<Super><Control><Alt>Right']`. Alle sind unter den GNOME-51-Standardkürzeln frei (im Gast über alle Schema-Standardwerte geprüft: am 2026-11-28/29, `move-to-new-workspace-top` am 2026-12-03 auf 51.0 und lokal auf 51.1).
 
 ## Aufbau
 
 | Datei | Verantwortung |
 | --- | --- |
 | [src/workspaceModel.ts](../src/workspaceModel.ts) | GNOME-unabhängiges Modell ([Beschreibung](workspace-model-implementation.md)) |
-| [src/gnome/workspaceBinding.ts](../src/gnome/workspaceBinding.ts) | ordnet `Meta.Workspace`-Objekte Modell-IDs zu, gleicht native Signale ab (`workspace-added/-removed`, `workspaces-reordered`, `active-workspace-changed`, `window-added/-removed`), hält die native Reihenfolge und führt Navigation aus |
+| [src/gnome/workspaceBinding.ts](../src/gnome/workspaceBinding.ts) | ordnet `Meta.Workspace`-Objekte Modell-IDs zu, gleicht native Signale ab (`workspace-added/-removed`, `workspaces-reordered`, `active-workspace-changed`, `window-added/-removed`), hält die native Reihenfolge und führt Navigation aus. Seit M3 P2 zusätzlich Aktionen nach ID und Änderungsmeldungen, siehe [unten](#m3-aktionen-nach-id-p2) |
 | [src/gnome/keybindings.ts](../src/gnome/keybindings.ts) | Übernahme und Rückgabe der acht Workspace-Aktionen sowie das eigene Kürzel; einzige Stelle mit Shell-internen Aufrufen |
 | [src/extension.ts](../src/extension.ts) | Lebenszyklus: Einstellungen, Anbindung, Kürzel und Sitzungsgedächtnis. Ein fehlgeschlagenes `enable()` räumt sich selbst auf, weil GNOME danach kein `disable()` aufruft (M1-Befund) |
 | [schemas/](../schemas/org.gnome.shell.extensions.workspace-extender.gschema.xml) | GSettings-Schema |
@@ -46,6 +47,20 @@ Wichtige Abgleichsregeln der Anbindung:
 - Fenster „auf allen Workspaces“ werden nicht verschoben und zählen nicht als Belegung.
 - **E6** ([Entscheidung 0005](decisions/0005-m2-no-reserved-stacks-e6.md)): Ein extern entstandener Workspace mitten in der Liste kommt in den Stapel seines nativen Vorgängers. GNOME hängt neue Workspaces zuerst ans Ende und sortiert sie gegebenenfalls direkt danach um, etwa beim Ablegen eines Fensters zwischen zwei Übersichts-Vorschaubildern. Neu hinzugekommene Workspaces ordnet die Anbindung deshalb erst ein, wenn GNOME damit fertig ist (Idle-Zeitpunkt). Diese ausstehende Arbeit wird beim Deaktivieren abgebrochen.
 - Ein extern umsortierter, bereits zugeordneter Workspace wird in die Stapelreihenfolge zurückgesetzt.
+
+## M3: Aktionen nach ID (P2)
+
+Grundlage für die Stapelkarte ([Entscheidung 0006](decisions/0006-m3-stack-map-architecture.md)). Die Karte gibt es noch nicht; bis dahin nutzt nur der VM-Integrationstest diese Aktionen.
+
+| Methode | Wirkung |
+| --- | --- |
+| `activateWorkspace(id, time)` | Desktop per ID aktivieren. |
+| `moveWorkspace(id, columnId, index)` | ganzen Desktop samt Fenstern innerhalb eines Stapels oder in einen anderen verschieben (D03); `0` = neue Basis (Q1). Das native Workspace-Objekt bleibt dasselbe, nur Stapel und native Reihenfolge ändern sich. |
+| `moveWorkspaceToNewColumn(id, gapIndex)` | Desktop in einen neuen Stapel an Lücke `gapIndex` (Q2). |
+| `moveToNewTop(window, time)` | D07 über das Kürzel oben. |
+| `subscribe(listener)` | nach jedem Abgleich, der den Snapshot verändert hat, einen frischen Snapshot erhalten; liefert eine Abmeldefunktion. Fehler eines Listeners werden protokolliert und unterbrechen den Abgleich nicht. |
+
+Jede Aktion gleicht zuerst mit GNOME ab. Ist eine ID inzwischen verschwunden, etwa weil GNOME einen leeren Desktop entfernt hat, liefert sie `{kind: 'stale'}` und tut nichts. Einen alten Index als Ersatz gibt es nicht. Die Extension stellt die Anbindung über den Getter `binding` bereit, damit der isolierte Integrationstest sie erreicht. Das ist keine stabile Schnittstelle für andere Extensions.
 
 ## Sitzungsgedächtnis
 

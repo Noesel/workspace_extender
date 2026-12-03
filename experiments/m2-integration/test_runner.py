@@ -65,6 +65,11 @@ class LauncherTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'either'):
             run.run_probe(None, fail_first_enable=True, shape=True)
 
+    def test_stacks_mode_is_exclusive_with_the_other_modes(self):
+        for other in ({'shape': True}, {'fail_first_enable': True}):
+            with self.assertRaisesRegex(RuntimeError, 'either'):
+                run.run_probe(None, stacks=True, **other)
+
     def test_shape_window_client_opens_seven_windows(self):
         source = run.SHAPE_WINDOW_CLIENT.read_text()
         self.assertIn("['P', 'Q', 'R', 'S', 'T', 'U', 'V']", source)

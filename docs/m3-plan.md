@@ -1,6 +1,6 @@
 # M3 – Bedienung und Stapelkarte
 
-Status: **in Umsetzung auf `3-feature/m3-stack-map`; P1 lokal umgesetzt, P2–P9 offen.** Planungsrichtung D01–D08 jeweils Option A, bestätigt am 2026-12-03 ([Planentscheidungen](planentscheidungen.md)). Die Umsetzung erfolgt paketweise auf ausdrücklichen Auftrag.
+Status: **in Umsetzung auf `3-feature/m3-stack-map`; P1 und P2 umgesetzt, P3–P9 offen.** Planungsrichtung D01–D08 jeweils Option A, bestätigt am 2026-12-03 ([Planentscheidungen](planentscheidungen.md)). Die Umsetzung erfolgt paketweise auf ausdrücklichen Auftrag.
 
 Grundlage: [Implementierungsplan](../IMPLEMENTATION_PLAN.md#milestone-m3--bedienung-und-alltagstauglichkeit), [M2-Abnahme](m2-acceptance.md), [Machbarkeit der eigenen Übersicht](m3-overview-feasibility.md), Entscheidungen [0002](decisions/0002-m2-native-dynamic-workspaces.md)–[0005](decisions/0005-m2-no-reserved-stacks-e6.md).
 
@@ -72,11 +72,13 @@ Reihenfolge nach Risiko und Nutzen: zuerst der kleine, sicher testbare Kern, dan
 
 Status: **umgesetzt am 2026-12-03, lokal getestet** (18 Modell- und 10 Geometrietests; [Entscheidung 0006](decisions/0006-m3-stack-map-architecture.md)). Kein GNOME-Lauf; die native Ausführung folgt in P2.
 
-Umfang: `moveWorkspace`, `moveWorkspaceToNewColumn`, `newTopTarget` (D07) und die Kartengeometrie [`stackMapLayout.ts`](../src/map/stackMapLayout.ts) als reine Funktionen. Die Änderungsbenachrichtigung ist nach P2 verschoben.
+Umfang: `moveWorkspace`, `moveWorkspaceToNewColumn`, `newTopTarget` (D07) und die Kartengeometrie [`stackMapLayout.ts`](../src/map/stackMapLayout.ts) als reine Funktionen. Die Änderungsbenachrichtigung folgte mit P2.
 
 Akzeptanz (Node-Tests): 4/2/1 mit Verschieben innerhalb und zwischen Stapeln, unter die Basis und in eine Lücke als neuer Stapel; letzter Desktop eines Stapels (Stapel entfällt); einziger Stapel; aktive Kachel; gemerkte Position; No-op-Drop; unbekannte oder verschwundene IDs; wiederholter Drop. Geometrie: gemeinsamer Boden bei ungleichen Höhen, Scroll-Grenzen, Einfügemarke an Stapelrändern, Tastaturnachbarn bei Lücken.
 
 ### P2 – Anbindung und D07-Kürzel (M3.2)
+
+Status: **umgesetzt am 2026-12-03, in der Test-VM bestanden.** Lauf `--stacks` mit 76/76 Prüfungen auf GNOME Shell/Mutter 51.0, GJS 1.90.0 ([Ergebnis](m3-stacks-results.json), Quellhashes stimmen). Die M2-Läufe bestanden mit demselben Paket erneut: normal 39/39, 4/2/1 57/57, Fehlstart 8/8. Q5 entschieden: Super+Ctrl+Shift+Hoch ist auf 51.0 (Gast) und 51.1 (lokal) unter allen Schema-Standardwerten frei. Ein leerer oberster Desktop für D07 ist nur im Modelltest abgedeckt; im Gast lässt er sich nicht stabil herstellen, weil GNOME ihn sofort entfernt, sobald er nicht aktiv ist. Headless, Software-Rendering, virtuelle Tastatur; keine echte Hardware.
 
 Umfang: `activateWorkspace(id)`, `moveWorkspace(...)` mit Neuvalidierung, Befehl „Fenster auf neuen Desktop oben“, GSettings-Schlüssel und Kürzel.
 
@@ -142,11 +144,11 @@ Die VM liefert Software-Rendering und keine echten Touchpad-Ereignisse. Ihre Erg
 | Q2 | Erzeugt Ablegen in einer Lücke zwischen Stapeln bzw. rechts außen einen neuen Stapel? | **Entschieden 2026-12-03: ja.** | P1, P5 |
 | Q3 | Wo laufen Hardware-, Touchpad- und Zweitmonitortests? | **Entschieden 2026-12-03:** separates Testbenutzerkonto auf echter Hardware, nie die Arbeitssitzung. | G2, G3, P8, P9 |
 | Q4 | Was zeigt zweimaliges Drücken von Super (nativ: App-Raster)? | **Entschieden 2026-12-03: Stapelkarte**, als Tastatur-Gegenstück zur zweiten Hoch-Geste. Super+A und App-Knopf bleiben App-Raster. Eigener Abnahmefall in P4. | P4 |
-| Q5 | Standardkürzel für D07. | Vorschlag: Super+Ctrl+Shift+Hoch, analog zu „neue Spalte rechts“; vor P2 auf GNOME 51 auf Freiheit prüfen. | P2 |
+| Q5 | Standardkürzel für D07. | **Super+Ctrl+Shift+Hoch** (`move-to-new-workspace-top`), analog zu „neue Spalte rechts“; am 2026-12-03 auf GNOME 51.0 und 51.1 als frei geprüft, änderbar. | P2 |
 
 ## Branch und Reihenfolge
 
-1. [Entscheidung 0006](decisions/0006-m3-stack-map-architecture.md) (Architektur M3, einschließlich Q1, Q2 und Q4) ist geschrieben; Q5 vor P2 prüfen.
+1. [Entscheidung 0006](decisions/0006-m3-stack-map-architecture.md) (Architektur M3, einschließlich Q1, Q2 und Q4) ist geschrieben; Q5 ist geprüft.
 2. Feature-Branch `3-feature/m3-stack-map` ist angelegt (vom M2-Stand `eda170a`, da M2 noch nicht in `development` ist).
 3. P1 → P2 → P3 (P3 parallel möglich) → P4/G1 → P5/G2 → P6/G3 → P9. P7 und P8 laufen getrennt und blockieren das erste Release nicht.
 

@@ -22,6 +22,7 @@ const COMBOS = {
     moveUp: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.LEFTALT, KEY.UP],
     moveColumnLeft: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTALT, KEY.LEFT],
     moveColumnRight: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTALT, KEY.RIGHT],
+    newTop: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.UP],
 };
 
 export default class IntegrationProbe extends Extension {
@@ -180,9 +181,8 @@ export default class IntegrationProbe extends Extension {
         await this._step(combo, expected);
     }
 
-    // M2 completion criterion: three stacks with four, two and one workspaces, all
-    // reachable and independently extendable; plus external changes and stack moves.
-    async _shapeScenario(windows) {
+    // Build stacks of four, two and one workspaces: P|S|R|Q* (base P), U|T, V.
+    async _buildShape(windows) {
         await this._wait(1500);
         await this._focusAndStep(windows, 'V', 'newColumnRight', 'PQRSTU|V*|_');
         await this._step('left', 'PQRSTU*|V|_');
@@ -201,6 +201,12 @@ export default class IntegrationProbe extends Extension {
         await this._focusAndStep(windows, 'Q', 'moveUp', 'P|S|QR*|U|T|V|_');
         await this._focusAndStep(windows, 'Q', 'moveUp', 'P|S|R|Q*|U|T|V|_');
         this._check(true, 'stacks of 4, 2 and 1 workspaces built');
+    }
+
+    // M2 completion criterion: three stacks with four, two and one workspaces, all
+    // reachable and independently extendable; plus external changes and stack moves.
+    async _shapeScenario(windows) {
+        await this._buildShape(windows);
 
         // Every workspace is reachable.
         await this._step('down', 'P|S|R*|Q|U|T|V|_');
@@ -263,6 +269,124 @@ export default class IntegrationProbe extends Extension {
             'all remaining probe windows still exist');
     }
 
+    _binding() {
+        return Main.extensionManager.lookup(PRODUCT)?.stateObj?.binding ?? null;
+    }
+
+    // Model ID of the workspace a probe window is on (native order follows the model).
+    _idOf(windows, name) {
+        return this._binding().model.nativeOrder[windows.get(name).get_workspace().index()];
+    }
+
+    _columnOf(id) {
+        return this._binding().model.snapshot.columns.find(column => column.workspaceIds.includes(id)).id;
+    }
+
+    _structure() {
+        return this._binding().model.snapshot.columns.map(column => column.workspaceIds.length).join('/');
+    }
+
+    // Run a binding action and require its result kind and the resulting native layout.
+    async _action(name, call, kind, expected) {
+        const result = call();
+        await this._wait(500);
+        const layout = this._layout();
+        this._report.steps.push({action: name, result, expected, layout, structure: this._structure()});
+        this._check(result?.kind === kind, `${name} returns ${kind}`, result);
+        this._check(layout === expected, `${name} -> ${expected}`, layout);
+        return result;
+    }
+
+    // M3 P2 (decision 0006): whole workspaces move by ID with their windows; the native
+    // workspace object stays the same. Plus D07 via its shortcut and change listeners.
+    async _stacksScenario(windows) {
+        await this._buildShape(windows);
+        this._check(this._layout() === 'P|S|R|Q*|U|T|V|_' && this._structure() === '4/2/1', '4/2/1 start',
+            `${this._layout()} ${this._structure()}`);
+        const binding = this._binding();
+        this._check(binding !== null, 'product binding reachable');
+        const notified = [];
+        const unsubscribe = binding.subscribe(snapshot => notified.push(snapshot));
+        const id = name => this._idOf(windows, name);
+        const nativeS = windows.get('S').get_workspace();
+
+        // D03 between stacks: S (inactive, row 1 of stack 1) onto V.
+        await this._action('S onto V', () => binding.moveWorkspace(id('S'), this._columnOf(id('V')), 1),
+            'moved', 'P|R|Q*|U|T|V|S|_');
+        this._check(windows.get('S').get_workspace() === nativeS, 'S keeps its native workspace object');
+        this._check(this._structure() === '3/2/2', 'structure 3/2/2', this._structure());
+        this._check(notified.length > 0 && JSON.stringify(notified.at(-1)) === JSON.stringify(binding.model.snapshot),
+            'listener received the current snapshot', notified.length);
+
+        // Q1: the active top of stack 1 becomes the new base of stack 2; it stays active.
+        const nativeQ = windows.get('Q').get_workspace();
+        await this._action('Q below base of U', () => binding.moveWorkspace(id('Q'), this._columnOf(id('U')), 0),
+            'moved', 'P|R|Q*|U|T|V|S|_');
+        this._check(this._structure() === '2/3/2', 'structure 2/3/2', this._structure());
+        this._check(windows.get('Q').get_workspace() === nativeQ && nativeQ.active, 'Q same object and still active');
+        await this._step('down', 'P|R|Q*|U|T|V|S|_');
+        await this._step('up', 'P|R|Q|U*|T|V|S|_');
+        // Stack 1 lost its remembered workspace Q: left falls back to its base (E4).
+        await this._step('left', 'P*|R|Q|U|T|V|S|_');
+
+        // Reorder within a stack, then the same drop again changes nothing.
+        await this._action('R below P', () => binding.moveWorkspace(id('R'), this._columnOf(id('P')), 0),
+            'moved', 'R|P*|Q|U|T|V|S|_');
+        await this._action('R again', () => binding.moveWorkspace(id('R'), this._columnOf(id('P')), 0),
+            'unchanged', 'R|P*|Q|U|T|V|S|_');
+
+        // Q2: T into a new stack left of all others; then as the only workspace of
+        // that stack into stack 3, which removes the emptied stack.
+        await this._action('T new stack left', () => binding.moveWorkspaceToNewColumn(id('T'), 0),
+            'moved', 'T|R|P*|Q|U|V|S|_');
+        this._check(this._structure() === '1/2/2/2', 'structure 1/2/2/2', this._structure());
+        const lastMove = await this._action('T onto S', () => binding.moveWorkspace(id('T'), this._columnOf(id('V')), 2),
+            'moved', 'R|P*|Q|U|V|S|T|_');
+        this._check(lastMove.sourceColumnRemoved === true && this._structure() === '2/2/3', 'emptied stack removed',
+            this._structure());
+
+        // A workspace that GNOME removed meanwhile is stale; nothing happens.
+        await this._step('up', 'R|P|_*|Q|U|V|S|T|_');
+        const vanished = binding.model.snapshot.activeWorkspaceId;
+        await this._step('down', 'R|P*|Q|U|V|S|T|_');
+        await this._action('move vanished', () => binding.moveWorkspace(vanished, this._columnOf(id('P')), 0),
+            'stale', 'R|P*|Q|U|V|S|T|_');
+        await this._action('activate vanished', () => binding.activateWorkspace(vanished, global.get_current_time()),
+            'stale', 'R|P*|Q|U|V|S|T|_');
+        await this._action('activate S', () => binding.activateWorkspace(id('S'), global.get_current_time()),
+            'activated', 'R|P|Q|U|V|S*|T|_');
+
+        unsubscribe();
+        const count = notified.length;
+
+        // A real key event gives a fresh timestamp; outside an event handler
+        // global.get_current_time() may repeat an old one, and Mutter's focus-stealing
+        // prevention then refuses the next window activation.
+        await this._step('down', 'R|P|Q|U|V*|S|T|_');
+        // D07: from the base of stack 3, V goes onto a new top; its emptied base goes.
+        await this._focusAndStep(windows, 'V', 'newTop', 'R|P|Q|U|S|T|V*|_');
+        this._check(notified.length === count, 'no notification after unsubscribe', notified.length - count);
+        // Alone on top: stays.
+        await this._focusAndStep(windows, 'V', 'newTop', 'R|P|Q|U|S|T|V*|_');
+        // Reach Q by keys for the same timestamp reason; then D07 from the base of stack 2.
+        await this._step('left', 'R|P|Q|U*|S|T|V|_');
+        await this._step('down', 'R|P|Q*|U|S|T|V|_');
+        await this._focusAndStep(windows, 'Q', 'newTop', 'R|P|U|Q*|S|T|V|_');
+        this._check(this._structure() === '2/2/3', 'structure 2/2/3 after D07', this._structure());
+
+        // Lifecycle: disabling keeps everything, re-enabling restores the moved stacks.
+        const before = JSON.stringify(this._binding().model.snapshot.columns.map(column => column.workspaceIds));
+        Main.extensionManager.disableExtension(PRODUCT);
+        await this._until(() => this._productState() === ExtensionState.INACTIVE, 'disabled after moves');
+        this._check(this._layout() === 'R|P|U|Q*|S|T|V|_', 'disable keeps moved workspaces', this._layout());
+        await this._reenable();
+        const after = JSON.stringify(this._binding().model.snapshot.columns.map(column => column.workspaceIds));
+        this._check(after === before, 're-enable restores moved stacks', after);
+        await this._step('left', 'R|P*|U|Q|S|T|V|_');
+        this._check([...windows.values()].every(window => global.get_window_actors().some(a => a.meta_window === window)),
+            'all probe windows still exist');
+    }
+
     async _reenable() {
         Main.extensionManager.enableExtension(PRODUCT);
         await this._until(() => this._productState() === ExtensionState.ACTIVE, 'product re-enabled');
@@ -276,7 +400,7 @@ export default class IntegrationProbe extends Extension {
     async _run(token) {
         const mode = GLib.getenv('WORKSPACE_EXTENDER_M2_MODE') ?? 'normal';
         const failureMode = mode === 'failure';
-        const names = mode === 'shape' ? ['P', 'Q', 'R', 'S', 'T', 'U', 'V'] : ['A', 'B', 'C', 'D'];
+        const names = mode === 'shape' || mode === 'stacks' ? ['P', 'Q', 'R', 'S', 'T', 'U', 'V'] : ['A', 'B', 'C', 'D'];
         this._report.mode = mode;
         const expectedState = failureMode ? ExtensionState.ERROR : ExtensionState.ACTIVE;
         await this._until(() => this._productState() === expectedState, 'product extension started');
@@ -299,6 +423,10 @@ export default class IntegrationProbe extends Extension {
         this._check(start === `${names.join('')}*|_`, 'start: one column plus GNOME end workspace', start);
         if (mode === 'shape') {
             await this._shapeScenario(windows);
+            return;
+        }
+        if (mode === 'stacks') {
+            await this._stacksScenario(windows);
             return;
         }
         if (failureMode) {

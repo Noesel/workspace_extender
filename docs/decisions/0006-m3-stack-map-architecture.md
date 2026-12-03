@@ -39,5 +39,5 @@ Fehlergrenze: Fällt Übersichtsadapter, Karte oder Panel aus, wird nur diese UI
 ## Folgen
 
 - Die Kartengeometrie wird erst mit der Karte (P5) ins Paket aufgenommen; bis dahin ist sie nur Teil der lokalen Tests.
-- Die Änderungsbenachrichtigung für die UI gehört zur Anbindung und folgt in P2.
-- Einzelne Workspaces zwischen Stapeln zu verschieben, ist bisher nur im Modell geprüft. Der Nachweis in GNOME folgt in P2 in der Test-VM.
+- Die Änderungsbenachrichtigung für die UI gehört zur Anbindung (`subscribe`, P2).
+- Einzelne Workspaces zwischen Stapeln zu verschieben, ist seit P2 in der Test-VM auf GNOME 51.0 nachgewiesen ([Ergebnis](../m3-stacks-results.json)); das native Workspace-Objekt bleibt dabei dasselbe.
