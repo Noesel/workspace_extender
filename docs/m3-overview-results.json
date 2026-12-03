@@ -1,0 +1,250 @@
+{
+  "shell": "51.0",
+  "checks": [
+    {
+      "name": "experiment can be enabled",
+      "passed": true
+    },
+    {
+      "name": "both content owners use the same test component",
+      "passed": true
+    },
+    {
+      "name": "native first overview stage reachable",
+      "passed": true
+    },
+    {
+      "name": "second overview stage shows the test component",
+      "passed": true
+    },
+    {
+      "name": "native previews and their tracker are parked",
+      "passed": true
+    },
+    {
+      "name": "map uses the existing overview grab",
+      "passed": true
+    },
+    {
+      "name": "test component fits between search and dash",
+      "passed": true
+    },
+    {
+      "name": "native Ctrl+Alt+Tab lists the correctly named test component",
+      "passed": true
+    },
+    {
+      "name": "Ctrl+Alt+Tab release focuses test component",
+      "passed": true
+    },
+    {
+      "name": "Tab reaches another visible test control",
+      "passed": true
+    },
+    {
+      "name": "Left reaches the first visible test control",
+      "passed": true
+    },
+    {
+      "name": "Right reaches the second visible test control",
+      "passed": true
+    },
+    {
+      "name": "typing opens native search",
+      "passed": true
+    },
+    {
+      "name": "search and dash remain available",
+      "passed": true
+    },
+    {
+      "name": "Escape restores native workspace preview and tracker",
+      "passed": true
+    },
+    {
+      "name": "cancelled second-stage gesture: native gesture snap points preserved",
+      "passed": true
+    },
+    {
+      "name": "cancelled second-stage gesture: expected component visible after gesture",
+      "passed": true
+    },
+    {
+      "name": "completed second-stage gesture: native gesture snap points preserved",
+      "passed": true
+    },
+    {
+      "name": "completed second-stage gesture: expected component visible after gesture",
+      "passed": true
+    },
+    {
+      "name": "native selectApp routes to retained app component",
+      "passed": true
+    },
+    {
+      "name": "map can return from native app component",
+      "passed": true
+    },
+    {
+      "name": "overview, keyboard and gesture scenarios preserve inventory",
+      "passed": true
+    },
+    {
+      "name": "disable from map: original objects, methods, actor order and focus records restored",
+      "passed": true
+    },
+    {
+      "name": "disable from map: workspaces and windows unchanged",
+      "passed": true
+    },
+    {
+      "name": "disable from map: own UI and connections released",
+      "passed": true
+    },
+    {
+      "name": "original app component visible after disable in stage two",
+      "passed": true
+    },
+    {
+      "name": "experiment can be enabled",
+      "passed": true
+    },
+    {
+      "name": "both content owners use the same test component",
+      "passed": true
+    },
+    {
+      "name": "native first overview stage reachable",
+      "passed": true
+    },
+    {
+      "name": "second overview stage shows the test component",
+      "passed": true
+    },
+    {
+      "name": "native previews and their tracker are parked",
+      "passed": true
+    },
+    {
+      "name": "map uses the existing overview grab",
+      "passed": true
+    },
+    {
+      "name": "test component fits between search and dash",
+      "passed": true
+    },
+    {
+      "name": "cycle 1: original objects, methods, actor order and focus records restored",
+      "passed": true
+    },
+    {
+      "name": "cycle 1: workspaces and windows unchanged",
+      "passed": true
+    },
+    {
+      "name": "cycle 1: own UI and connections released",
+      "passed": true
+    },
+    {
+      "name": "experiment can be enabled",
+      "passed": true
+    },
+    {
+      "name": "both content owners use the same test component",
+      "passed": true
+    },
+    {
+      "name": "native first overview stage reachable",
+      "passed": true
+    },
+    {
+      "name": "second overview stage shows the test component",
+      "passed": true
+    },
+    {
+      "name": "native previews and their tracker are parked",
+      "passed": true
+    },
+    {
+      "name": "map uses the existing overview grab",
+      "passed": true
+    },
+    {
+      "name": "test component fits between search and dash",
+      "passed": true
+    },
+    {
+      "name": "cycle 2: original objects, methods, actor order and focus records restored",
+      "passed": true
+    },
+    {
+      "name": "cycle 2: workspaces and windows unchanged",
+      "passed": true
+    },
+    {
+      "name": "cycle 2: own UI and connections released",
+      "passed": true
+    },
+    {
+      "name": "disable during search preserves native search",
+      "passed": true
+    },
+    {
+      "name": "no input grab remains after restoration",
+      "passed": true
+    },
+    {
+      "name": "final inventory unchanged",
+      "passed": true
+    }
+  ],
+  "facts": {
+    "animationsEnabled": true,
+    "forcedSoftwareAnimations": true,
+    "initialWorkspaceCount": 2,
+    "mapBox": {
+      "x": 0,
+      "y": 117,
+      "width": 1366,
+      "height": 524
+    }
+  },
+  "limitations": [
+    "Software rendering, one virtual monitor, virtual keyboard.",
+    "Synthetic overview gesture progress; no physical touchpad input.",
+    "No live thumbnails, workspace changes, window moves or reel scrolling."
+  ],
+  "passed": true,
+  "clientAliveAtCompletion": true,
+  "preExperimentShellDiagnostics": [
+    "(gnome-shell:4223): GNOME Shell-CRITICAL **: 22:19:28.274: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.gnome.Shell.CalendarServer was not provided by any .service files",
+    "(gnome-shell:4223): GNOME Shell-CRITICAL **: 22:19:28.274: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.gnome.Shell.CalendarServer was not provided by any .service files"
+  ],
+  "expectedInjectedShellDiagnostics": [],
+  "unexpectedShellErrors": [],
+  "runtime": {
+    "completedUtc": "2026-11-30T21:19:50.708329+00:00",
+    "shell": "GNOME Shell 51.0",
+    "gjs": "gjs 1.90.0",
+    "packages": [
+      "mutter-51.0-1.fc45.x86_64",
+      "gjs-1.90.0-1.fc45.x86_64"
+    ],
+    "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
+    "sessionExitCode": 0,
+    "vm": "kvm",
+    "virtualMonitor": "1366x768",
+    "animationsRequested": true,
+    "injectedFailure": false
+  },
+  "sourceSha256": {
+    "m3-overview/run.py": "df7c1e6db2744af477f43d19fa27db54c542fc4eae6b1130d5e977596ffd2b83",
+    "m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
+    "m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
+    "m3-overview/extension/extension.js": "7b10ac16c5d069da3cbbb1be948153ee97c256036b9d672261d1dc08e4aee20b",
+    "m3-overview/extension/metadata.json": "5aeb17ee292b8d9e762088611415201e220d1ba9241bb36250dfab4d30cf01f2",
+    "m3-overview/extension/overviewContent.js": "c523f27ae7fa7ecc156ad4c567c8af4e6c384bf79c6f2ee7c9ea43d3babbabfe",
+    "m3-overview/observer/extension.js": "9b9820cc42665acfefb47989dce37c829d1a13e0f02bba4bc9894f4464c1dbff",
+    "m3-overview/observer/metadata.json": "8a38dff2dd470de0a27963998a3eb38dbcc43b1d99550b4531d4a3ee150e87af"
+  }
+}

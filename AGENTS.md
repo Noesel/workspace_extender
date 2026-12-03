@@ -115,7 +115,10 @@ Run these commands from the repository root:
 | `npm ci --ignore-scripts` | Install the locked development dependencies without installation scripts. |
 | `npm run check` | Run strict type checking, package/CLI tests, M0 launcher tests, build and GNOME ZIP validation. |
 | `npm run check:package` | Validate the existing generated ZIP, including GJS syntax; does not rebuild or install it. |
+| `npm run test:m3-overview` | Run safety tests and GJS syntax checks for the isolated M3 overview experiment; does not start GNOME Shell. |
 
 Local checks require Node.js/npm, Python 3, GJS and `gnome-extensions`; they do not require a running Shell or change desktop settings. Generated `dist/` and `build/` contents are not source files. Actual extension loading and lifecycle checks belong in the isolated test environment described in the [test guide](docs/testing.md).
 
 A successful clean source-copy check is not a fresh Git-checkout or VM-integration result. Preserve those distinctions when reporting M1 progress; do not claim GNOME compatibility from compilation, mocks or ZIP validation.
+
+The disposable M3 overview experiment is separate from product sources and packaging. Its real runner is restricted to the dedicated KVM/QEMU GNOME 51 test VM; see [experiment instructions](experiments/m3-overview/README.md). Do not use it as acceptance for the full M3 UI or physical touchpad gestures.

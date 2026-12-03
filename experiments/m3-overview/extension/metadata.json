@@ -1,0 +1,6 @@
+{
+  "uuid": "m3-overview-content@workspace-extender.invalid",
+  "name": "M3 Overview Content Experiment",
+  "description": "Disposable isolated experiment, not a product extension.",
+  "shell-version": ["51"]
+}

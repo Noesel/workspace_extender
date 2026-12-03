@@ -15,11 +15,12 @@
     "test:m2-dynamics": "python3 -m unittest discover -s experiments/m2-native-dynamics -p 'test_*.py' -v",
     "test:m2-keybindings": "python3 -m unittest discover -s experiments/m2-keybindings -p 'test_*.py' -v",
     "test:m2-integration": "python3 -m unittest discover -s experiments/m2-integration -p 'test_*.py' -v",
+    "test:m3-overview": "python3 -m unittest discover -s experiments/m3-overview -p 'test_*.py' -v",
     "build:model": "tsc --project tsconfig.model.json",
     "test:model": "npm run build:model && node tests/workspaceModel.test.js && node tests/workspaceModelStructure.test.js",
     "package": "npm run build && python3 scripts/package_extension.py",
     "check:package": "python3 scripts/package_extension.py --check build/workspace-extender@local.invalid.shell-extension.zip",
-    "check": "npm run typecheck && npm test && npm run test:m0 && npm run test:m2-dynamics && npm run test:m2-keybindings && npm run test:m2-integration && npm run test:model && npm run package"
+    "check": "npm run typecheck && npm test && npm run test:m0 && npm run test:m2-dynamics && npm run test:m2-keybindings && npm run test:m2-integration && npm run test:m3-overview && npm run test:model && npm run package"
   },
   "devDependencies": {
     "@girs/gjs": "5.6.0",

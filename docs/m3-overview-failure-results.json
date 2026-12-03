@@ -1,0 +1,74 @@
+{
+  "shell": "51.0",
+  "checks": [
+    {
+      "name": "injected failure reached the intended mutation boundary",
+      "passed": true
+    },
+    {
+      "name": "partial startup failure: original objects, methods, actor order and focus records restored",
+      "passed": true
+    },
+    {
+      "name": "partial startup failure: workspaces and windows unchanged",
+      "passed": true
+    },
+    {
+      "name": "native first overview stage reachable",
+      "passed": true
+    },
+    {
+      "name": "native app raster works after failed startup",
+      "passed": true
+    },
+    {
+      "name": "failed startup leaves windows and workspaces unchanged",
+      "passed": true
+    }
+  ],
+  "facts": {
+    "animationsEnabled": true,
+    "forcedSoftwareAnimations": true,
+    "initialWorkspaceCount": 2
+  },
+  "limitations": [
+    "Software rendering, one virtual monitor, virtual keyboard.",
+    "Synthetic overview gesture progress; no physical touchpad input.",
+    "No live thumbnails, workspace changes, window moves or reel scrolling."
+  ],
+  "passed": true,
+  "clientAliveAtCompletion": true,
+  "preExperimentShellDiagnostics": [
+    "(gnome-shell:4762): GNOME Shell-CRITICAL **: 22:19:56.456: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.gnome.Shell.CalendarServer was not provided by any .service files",
+    "(gnome-shell:4762): GNOME Shell-CRITICAL **: 22:19:57.977: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.gnome.Shell.CalendarServer was not provided by any .service files"
+  ],
+  "expectedInjectedShellDiagnostics": [
+    "(gnome-shell:4762): GNOME Shell-CRITICAL **: 22:20:04.243: Extension m3-overview-content@workspace-extender.invalid: Error: M3_INJECTED_FAILURE_AFTER_REFERENCES"
+  ],
+  "unexpectedShellErrors": [],
+  "runtime": {
+    "completedUtc": "2026-11-30T21:20:08.032181+00:00",
+    "shell": "GNOME Shell 51.0",
+    "gjs": "gjs 1.90.0",
+    "packages": [
+      "mutter-51.0-1.fc45.x86_64",
+      "gjs-1.90.0-1.fc45.x86_64"
+    ],
+    "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
+    "sessionExitCode": 0,
+    "vm": "kvm",
+    "virtualMonitor": "1366x768",
+    "animationsRequested": true,
+    "injectedFailure": true
+  },
+  "sourceSha256": {
+    "m3-overview/run.py": "df7c1e6db2744af477f43d19fa27db54c542fc4eae6b1130d5e977596ffd2b83",
+    "m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
+    "m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
+    "m3-overview/extension/extension.js": "7b10ac16c5d069da3cbbb1be948153ee97c256036b9d672261d1dc08e4aee20b",
+    "m3-overview/extension/metadata.json": "5aeb17ee292b8d9e762088611415201e220d1ba9241bb36250dfab4d30cf01f2",
+    "m3-overview/extension/overviewContent.js": "c523f27ae7fa7ecc156ad4c567c8af4e6c384bf79c6f2ee7c9ea43d3babbabfe",
+    "m3-overview/observer/extension.js": "9b9820cc42665acfefb47989dce37c829d1a13e0f02bba4bc9894f4464c1dbff",
+    "m3-overview/observer/metadata.json": "8a38dff2dd470de0a27963998a3eb38dbcc43b1d99550b4531d4a3ee150e87af"
+  }
+}

@@ -199,3 +199,19 @@ Offene Prüfungen / Fehler / Grenzen:
 ```
 
 Initial GNOME 51 unter Wayland untersuchen. Weitere Hauptversionen erst nach Quellenprüfung, lokalen Prüfungen und echter wiederholter VM-Acceptance als unterstützt ausweisen. Multi-Monitor-Betrieb, Custom Hot Corners, optionale zweiachsige Gesten, Anwendungskonfiguration und Session-Wiederherstellung gehören nicht zu dieser minimalen M1-Acceptance.
+
+## M3 Übersichtsintegration am 2026-11-30
+
+Der ausdrücklich freigegebene [isolierte Versuch](../experiments/m3-overview/README.md) prüft eine eigene Inhaltskomponente anstelle des App-Rasters. Er ist getrennt von den Produktquellen und wird nicht ins Produkt-ZIP gepackt. `npm run test:m3-overview` prüft lokal neun Sicherheits-/Diagnostikfälle einschließlich GJS-Modulsyntax, ohne Imports auszuführen oder eine Shell zu starten. Diese Prüfungen gehören auch zu `npm run check`; die vollständige lokale Gesamtkette bestand nach den Probeänderungen.
+
+Der reale Runner verweigert Ausführung außerhalb einer erkannten KVM-/QEMU-VM beziehungsweise GNOME 51. Innerhalb der dedizierten Test-VM wurden zwei neue private Headless-Wayland-Sitzungen mit eigenen temporären XDG-Verzeichnissen, Keyfile-Einstellungen und einem D-Bus ohne Dienstaktivierung gestartet. Tatsächlicher Stand: Shell/Mutter 51.0, GJS 1.90.0, Software-Rendering, ein virtueller Monitor mit 1366 × 768. Wirksame Animationen werden für diesen funktionalen Test mit GNOMEs privatem `force_animations`-Schalter ermöglicht und anschließend zurückgegeben.
+
+- [Normallauf](m3-overview-results.json): 49/49 Prüfungen, Exitstatus 0. Native Übersichtsstufen, Suche, Dash, Tab-/Pfeilnavigation, Ctrl+Alt+Tab-Popup-Weg, nativer App-Auswahlpfad, synthetischer Gestenübergang/-abbruch und drei Aktivierungs-/Deaktivierungszyklen bestanden.
+- [Fehlstartlauf](m3-overview-failure-results.json): 6/6 Prüfungen, Exitstatus 0. Absichtlicher Fehler nach Austausch der Referenzen und Methoden; GNOME meldet ERROR, die ursprüngliche UI funktioniert wieder, Fenster und Workspaces bleiben erhalten.
+- Alle acht Quellhashes je Bericht wurden mit den lokalen verwendeten Quellen verglichen. Ursprüngliche Referenzen, Actor-Reihenfolge, Methodenidentitäten und Fokuszuordnung wurden im Lauf geprüft. Keine neuen unerwarteten Shell-Fehler.
+
+Der Runner hält die bereits vor Einschalten der Probe entstandenen Meldungen über den fehlenden CalendarServer separat im Bericht fest. Spätere neue Meldungen führen weiterhin zum Fehlerstatus; der absichtliche Fehlstart ist ausschließlich über seinen exakten Ziel-Extension- und Fehlertext zugelassen. Details zu einem frühen Tab-Fehler, der Korrektur der Diagnostikerkennung und dem VM-Startproblem stehen im [Machbarkeitsbericht](m3-overview-feasibility.md).
+
+Die vier synthetischen Testfenster behielten ihre Identität und Workspace-Zuordnung; die Probe fordert keine Workspace- oder Fensterbewegung an. Nach Sicherung der Ergebnisse wurde die zuvor ausgeschaltete Test-VM regulär über ihren Guest Agent heruntergefahren. Es wurde keine Extension auf dem aktiven Hostdesktop installiert.
+
+Grenzen: Das ist ein funktionaler Headless-Nachweis innerhalb einer VM. Physisches Touchpad, Rendering-Leistung, Live-Stapelvorschauen, Drag-and-drop, Walzen, mehrere Monitore, Skalierungswechsel, Sperrbildschirm, vollständige Barrierefreiheit und GNOME 51.1 sind damit nicht abgenommen. M3.1/M3.3 und die vor produktiver Umsetzung verlangte Gesamteinschätzung bleiben offen.
