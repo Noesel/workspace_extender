@@ -21,6 +21,9 @@ IDs vergibt der Aufrufer; das Modell erzeugt, normalisiert oder archiviert keine
 | `insertWorkspace(columnId, workspaceId, index)` | bestätigt erzeugten Workspace in eine Spalte einfügen; `0` erweitert nach oben. |
 | `setReserved(columnId, reserved)` | nur den Reservierungswert ändern. |
 | `moveColumn(columnId, index)` | ganze Spalte umordnen; IDs, Reservierung und Merker bleiben. |
+| `moveWorkspace(id, columnId, index)` | M3/D03: vorhandenen Workspace samt Fenstern an Position `index` eines Stapels verschieben (Index nach dem Herauslösen; `0` = neue Basis, Q1). Ergebnis `moved` mit Zielspalte und `sourceColumnRemoved` oder `unchanged`. Aktiv bleibt aktiv; der Merker der Quellspalte fällt weg, wenn er auf den verschobenen Workspace zeigte und dieser die Spalte verlässt. Eine leer gewordene Quellspalte entfällt wie bei `removeWorkspace`. |
+| `moveWorkspaceToNewColumn(id, columnId, gapIndex, reserved)` | M3/Q2: Workspace in eine neue Spalte an Lücke `gapIndex` (0 = links der ersten, `n` = rechts der letzten). Ist er allein in seiner Spalte, wird diese Spalte selbst verschoben und behält ihre ID. |
+| `newTopTarget(id, occupancy)` | M3/D07: Ziel für „Fenster auf neuen Desktop oben“ berechnen, ohne etwas zu ändern: leerer oberster Workspace, `createInColumn` oben auf dem Stapel oder `none` (`alreadyAloneOnTop`, `notInColumn`, `occupancyUnknown`). |
 | `configureNavigation({horizontalMode, edgeMode})` | `lastPosition` \| `sameRowClamped` \| `sameRowStrict`, `stop` \| `cycle`. |
 | `confirmActiveWorkspace(id)` | beobachtete Aktivierung übernehmen; auch der Neue-Spalte-Platz ist zulässig. |
 | `setNewColumnSlot(id \| null)` | GNOMEs aktuellen leeren End-Workspace melden. |
@@ -54,6 +57,10 @@ npm run check
 `test:model` kompiliert mit [tsconfig.model.json](../tsconfig.model.json) (strenge Optionen, ohne [Shell-Ambient-Typen](../src/ambient.d.ts)) und führt mit `node:test` aus:
 - [Grundtests](../tests/workspaceModel.test.js): 8 Fälle zu Erstübernahme, Validierung, Bestätigung und losgelösten Kopien.
 - [Struktur- und Navigationstests](../tests/workspaceModelStructure.test.js): 29 Fälle nach der Testmatrix der Spezifikation, T02–T16, N01–N13, der E4-Folgefall und drei Fälle zur Wiederherstellung (M2.7).
+- [M3-Verschiebetests](../tests/workspaceModelMoves.test.js): 18 Fälle zu `moveWorkspace`, `moveWorkspaceToNewColumn` und `newTopTarget` mit 4/2/1, leer werdender und reservierter Quellspalte, Merkern, wiederholten Drops und ungültigen Eingaben.
+- [Kartengeometrie](../tests/stackMapLayout.test.js): 10 Fälle zu [`stackMapLayout.ts`](../src/map/stackMapLayout.ts) (gemeinsamer Boden, Scrollen, Ablageziele, Tastaturnachbarn).
+
+Am 2026-12-03 geprüft: Je ein absichtlich eingebauter Fehler im kompilierten Modell (Merker beim Umordnen im selben Stapel) und in der Geometrie (Index beim Ablegen im eigenen Stapel) wurde von einem Test erkannt; danach neu gebaut.
 
 Am 2026-11-28 geprüft: `npm run typecheck` und alle 33 Modelltests bestanden (inzwischen 34). Zwei absichtlich eingebaute Fehler im kompilierten Modell wurden jeweils von einem Test erkannt (Exitstatus 1): virtueller Platz bei unbekannter Belegung (N09) und Entfernen der letzten Spalte (T13). Danach wurde neu gebaut.
 

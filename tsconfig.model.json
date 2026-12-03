@@ -1,4 +1,7 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["src/workspaceModel.ts"]
+  "include": [
+    "src/workspaceModel.ts",
+    "src/map/stackMapLayout.ts"
+  ]
 }

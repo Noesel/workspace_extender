@@ -63,6 +63,29 @@ export type RemovalResult =
     | {readonly kind: 'newColumnSlotRemoved'; readonly activeLost: boolean}
     | {readonly kind: 'unknown'};
 
+/**
+ * Result of moving a whole workspace (M3, decision 0006):
+ * - `moved`: `columnId` is the column that now holds the workspace;
+ *   `sourceColumnRemoved` tells whether its former column disappeared because it became empty.
+ * - `unchanged`: the requested place is where the workspace already is.
+ */
+export type WorkspaceMoveResult =
+    | {readonly kind: 'moved'; readonly columnId: string; readonly sourceColumnRemoved: boolean}
+    | {readonly kind: 'unchanged'};
+
+/**
+ * Where "move the window onto a new workspace on top of its stack" leads (D07).
+ * Nothing is changed by computing it:
+ * - `workspace`: the stack's top workspace is empty; use it instead of creating another one.
+ * - `createInColumn`: create a workspace on top of the stack, as for navigation.
+ * - `none`: stay; the window is already alone on top, the source is not part of a
+ *   column (unknown or the new-column slot), or occupancy is unknown.
+ */
+export type NewTopTarget =
+    | {readonly kind: 'workspace'; readonly workspaceId: string}
+    | {readonly kind: 'createInColumn'; readonly columnId: string; readonly index: number}
+    | {readonly kind: 'none'; readonly reason: 'alreadyAloneOnTop' | 'notInColumn' | 'occupancyUnknown'};
+
 /** Tells the model whether a workspace holds windows that GNOME counts. */
 export type OccupancyLookup = (workspaceId: string) => Occupancy;
 
@@ -278,6 +301,85 @@ export class WorkspaceModel {
         this.#columns.splice(index, 0, column);
     }
 
+    /**
+     * Move an existing workspace, with its windows, to `index` of a column (D03).
+     * `index` is the position in the target stack after the workspace left its old
+     * place; 0 makes it the new base (Q1). The active workspace stays active.
+     */
+    moveWorkspace(workspaceId: string, targetColumnId: string, index: number): WorkspaceMoveResult {
+        requireId(workspaceId, 'Workspace ID');
+        requireId(targetColumnId, 'Column ID');
+        const source = this.#requireColumnWorkspace(workspaceId);
+        const target = this.#column(targetColumnId);
+        const sameColumn = source.column === target;
+        requireIndex(index, target.workspaceIds.length - (sameColumn ? 1 : 0), 'Workspace index');
+        if (sameColumn && index === source.rowIndex)
+            return {kind: 'unchanged'};
+
+        this.#detach(source.column, source.rowIndex, !sameColumn);
+        target.workspaceIds.splice(index, 0, workspaceId);
+        if (this.#activeWorkspaceId === workspaceId)
+            target.lastActiveWorkspaceId = workspaceId;
+        const sourceColumnRemoved = !sameColumn && this.#dropIfEmpty(source.column);
+        return {kind: 'moved', columnId: target.id, sourceColumnRemoved};
+    }
+
+    /**
+     * Move an existing workspace into a new column of its own (Q2). `gapIndex` names
+     * the gap in the current column list: 0 is left of the first column, `n` right of
+     * the last. If the workspace is alone in its column, that column itself moves and
+     * keeps its ID; `columnId` must be fresh in any case.
+     */
+    moveWorkspaceToNewColumn(workspaceId: string, columnId: string, gapIndex: number,
+        reserved: boolean): WorkspaceMoveResult {
+        requireId(workspaceId, 'Workspace ID');
+        requireId(columnId, 'Column ID');
+        requireIndex(gapIndex, this.#columns.length, 'Gap index');
+        requireBoolean(reserved, 'Reservation');
+        this.#requireFreshColumnId(columnId);
+        const source = this.#requireColumnWorkspace(workspaceId);
+
+        if (source.column.workspaceIds.length === 1) {
+            // The gaps on both sides of a single-workspace column lead to the same place.
+            if (gapIndex === source.columnIndex || gapIndex === source.columnIndex + 1)
+                return {kind: 'unchanged'};
+            this.moveColumn(source.column.id, gapIndex > source.columnIndex ? gapIndex - 1 : gapIndex);
+            return {kind: 'moved', columnId: source.column.id, sourceColumnRemoved: false};
+        }
+
+        this.#detach(source.column, source.rowIndex, true);
+        this.#columns.splice(gapIndex, 0, {id: columnId, workspaceIds: [workspaceId], reserved,
+            lastActiveWorkspaceId: this.#activeWorkspaceId === workspaceId ? workspaceId : null});
+        return {kind: 'moved', columnId, sourceColumnRemoved: false};
+    }
+
+    /**
+     * Compute where D07 leads for a window on `workspaceId`. `occupancy` must not count
+     * the moving window, as for navigationTarget(). Changes nothing; see NewTopTarget.
+     */
+    newTopTarget(workspaceId: string, occupancy: OccupancyLookup): NewTopTarget {
+        requireId(workspaceId, 'Workspace ID');
+        if (typeof occupancy !== 'function')
+            throw new TypeError('Occupancy lookup must be a function');
+        const source = this.#find(workspaceId);
+        if (!source)
+            return {kind: 'none', reason: 'notInColumn'};
+        const ids = source.column.workspaceIds;
+        const top = ids[ids.length - 1];
+        if (top === undefined)
+            return {kind: 'none', reason: 'notInColumn'};
+        const state = occupancy(top);
+        if (state === 'unknown')
+            return {kind: 'none', reason: 'occupancyUnknown'};
+        if (top === workspaceId) {
+            // Gravity: a new workspace above an otherwise empty top would gain no room.
+            return state === 'empty' ? {kind: 'none', reason: 'alreadyAloneOnTop'}
+                : {kind: 'createInColumn', columnId: source.column.id, index: ids.length};
+        }
+        return state === 'empty' ? {kind: 'workspace', workspaceId: top}
+            : {kind: 'createInColumn', columnId: source.column.id, index: ids.length};
+    }
+
     configureNavigation(settings: NavigationSettings): void {
         if (settings === null || typeof settings !== 'object')
             throw new TypeError('Navigation settings must be an object');
@@ -429,6 +531,30 @@ export class WorkspaceModel {
                 return {column, columnIndex, rowIndex};
         }
         return null;
+    }
+
+    #requireColumnWorkspace(workspaceId: string): {column: MutableColumn; columnIndex: number; rowIndex: number} {
+        const position = this.#find(workspaceId);
+        if (!position)
+            throw new RangeError('Workspace ID is not in a column');
+        return position;
+    }
+
+    // Take a workspace out of its column. When it leaves the column, a memory pointing
+    // at it no longer belongs there (fallback: base, E4).
+    #detach(column: MutableColumn, rowIndex: number, leavesColumn: boolean): void {
+        const [id] = column.workspaceIds.splice(rowIndex, 1);
+        if (leavesColumn && column.lastActiveWorkspaceId === id)
+            column.lastActiveWorkspaceId = null;
+    }
+
+    // Same rule as for removals reported by GNOME: an empty unreserved column goes,
+    // the last remaining column stays.
+    #dropIfEmpty(column: MutableColumn): boolean {
+        if (column.workspaceIds.length > 0 || column.reserved || this.#columns.length <= 1)
+            return false;
+        this.#columns.splice(this.#columns.indexOf(column), 1);
+        return true;
     }
 
     #column(columnId: string): MutableColumn {
