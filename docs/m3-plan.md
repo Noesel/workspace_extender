@@ -1,6 +1,6 @@
 # M3 – Bedienung und Stapelkarte
 
-Status: **in Umsetzung auf `3-feature/m3-stack-map`; P1 und P2 umgesetzt, P3–P9 offen.** Planungsrichtung D01–D08 jeweils Option A, bestätigt am 2026-12-03 ([Planentscheidungen](planentscheidungen.md)). Die Umsetzung erfolgt paketweise auf ausdrücklichen Auftrag.
+Status: **in Umsetzung auf `3-feature/m3-stack-map`; P1–P3 umgesetzt, P4–P9 offen.** Planungsrichtung D01–D08 jeweils Option A, bestätigt am 2026-12-03 ([Planentscheidungen](planentscheidungen.md)). Die Umsetzung erfolgt paketweise auf ausdrücklichen Auftrag.
 
 Grundlage: [Implementierungsplan](../IMPLEMENTATION_PLAN.md#milestone-m3--bedienung-und-alltagstauglichkeit), [M2-Abnahme](m2-acceptance.md), [Machbarkeit der eigenen Übersicht](m3-overview-feasibility.md), Entscheidungen [0002](decisions/0002-m2-native-dynamic-workspaces.md)–[0005](decisions/0005-m2-no-reserved-stacks-e6.md).
 
@@ -85,6 +85,12 @@ Umfang: `activateWorkspace(id)`, `moveWorkspace(...)` mit Neuvalidierung, Befehl
 Akzeptanz: Erweiterung des [M2-Integrationstests](../experiments/m2-integration/README.md) in der VM: Verschieben ohne Fensterverlust, Fenster bleiben auf demselben nativen Workspace-Objekt, native Reihenfolge stimmt mit dem Modell, Ziel verschwindet zwischen Planung und Ausführung, D07 vom Basis-, Mittel- und Spitzendesktop, Lifecycle-Zyklen. Freies Standardkürzel auf GNOME 51 wie in [0003](decisions/0003-m2-input-configuration-model.md) prüfen.
 
 ### P3 – Panel-Anzeige (M3.9, D08)
+
+Status: **umgesetzt am 2026-12-03, in der Test-VM bestanden.** Der Aktivitäten-Knopf zeigt je Stapel eine Spalte kleiner Punkte auf gemeinsamem Boden, den aktiven Desktop voll deckend. Höher als vier Desktops: Ausschnitt um den aktiven Desktop, abgeschnittene Enden blasser ([Layout](../src/panel/panelIndicatorLayout.ts), [Widget](../src/gnome/panelIndicator.ts)). VM-Läufe auf GNOME 51.0 mit demselben Paket: `--stacks` 81/81, normal 43/43, 4/2/1 57/57, Fehlstart 9/9 ([Ergebnis](m3-stacks-results.json), Quellhashes stimmen). Aufnahmen aus dem Lauf: [4/2/1](images/m3-panel-indicator-421.png), [2/2/3 nach Aus-/Einschalten](images/m3-panel-indicator-223.png).
+
+Befund: GNOMEs `PanelMenu.ButtonBox` misst und platziert nur sein erstes Kind. Ein dahinter angefügtes Widget wurde nie gezeichnet, obwohl alle Strukturprüfungen bestanden; erst eine Bildschirmaufnahme zeigte das. Die Anzeige wird deshalb als erstes Kind eingesetzt, und der Test prüft jetzt auch Position und Zuteilung.
+
+Grenzen: Klick, Fokus und Scrollen bleiben GNOMEs; Scrollen auf dem Knopf schaltet weiter linear durch die native Reihenfolge. Die Bezeichnung für Hilfstechnologien (`accessible_name`) ist gesetzt, aber nicht mit einem Bildschirmleser geprüft und noch nicht übersetzt. Die Punkte sind mit 0,3 em kleiner als GNOMEs 0,55 em, damit vier Reihen ins Panel passen. Hoher Kontrast, Skalierung und echte Hardware sind nicht geprüft.
 
 Umfang: 2D-Punkte am Aktivitäten-Knopf; Klick und Fokus wie nativ; Originalanzeige beim Deaktivieren zurück.
 

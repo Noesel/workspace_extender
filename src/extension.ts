@@ -2,6 +2,7 @@ import type Gio from 'gi://Gio';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {WorkspaceBinding, type BindingState} from './gnome/workspaceBinding.js';
 import {WorkspaceKeybindings} from './gnome/keybindings.js';
+import {PanelIndicator} from './gnome/panelIndicator.js';
 import type {EdgeMode, HorizontalMode} from './workspaceModel.js';
 
 // Column layout kept between disable() and enable() within one Shell process,
@@ -17,6 +18,7 @@ export default class WorkspaceExtender extends Extension {
     #settingsId: number | null = null;
     #binding: WorkspaceBinding | null = null;
     #keybindings: WorkspaceKeybindings | null = null;
+    #indicator: PanelIndicator | null = null;
 
     /**
      * The active GNOME binding, or null while disabled. Read by the isolated VM
@@ -37,6 +39,12 @@ export default class WorkspaceExtender extends Extension {
             this.#binding = binding;
             this.#applySettings();
             this.#settingsId = settings.connect('changed', () => this.#applySettings());
+            // Optional UI (decision 0006): if GNOME's panel differs, keep the core without it.
+            try {
+                this.#indicator = new PanelIndicator(binding);
+            } catch (error) {
+                logError(error as object, 'Workspace Extender: panel indicator not available');
+            }
             const keybindings = new WorkspaceKeybindings();
             this.#keybindings = keybindings;
             keybindings.enable((direction, window, time) => binding.navigate(direction, window, time));
@@ -54,6 +62,8 @@ export default class WorkspaceExtender extends Extension {
 
     override disable(): void {
         // Native workspaces and all windows stay untouched.
+        this.#indicator?.destroy();
+        this.#indicator = null;
         this.#keybindings?.disable();
         this.#keybindings = null;
         if (this.#settings && this.#settingsId !== null)

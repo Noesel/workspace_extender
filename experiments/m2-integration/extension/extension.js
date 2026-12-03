@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ExtensionState} from 'resource:///org/gnome/shell/misc/extensionUtils.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -10,6 +11,7 @@ import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 // events (virtual keyboard, evdev codes) and checks the native workspace layout.
 // It never removes workspaces or closes windows itself.
 const PRODUCT = 'workspace-extender@local.invalid';
+const INDICATOR = 'workspace-extender-indicator';
 const KEY = {LEFTCTRL: 29, LEFTSHIFT: 42, LEFTALT: 56, UP: 103, LEFT: 105, RIGHT: 106, DOWN: 108, LEFTMETA: 125};
 const COMBOS = {
     right: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.RIGHT],
@@ -106,6 +108,7 @@ export default class IntegrationProbe extends Extension {
     // M2.7: a failed first enable() leaves nothing behind. GNOME keeps the extension
     // in ERROR for the session; whether its own reload recovers it is recorded.
     async _failureScenario() {
+        this._checkPanel('failed start leaves native dots', {ours: 0, nativeVisible: [true], columns: null});
         // GNOME's own handler is back: up does nothing natively (ours would stack).
         await this._step('up', 'ABCD*|_');
         await this._step('right', 'ABCD|_*');
@@ -143,6 +146,7 @@ export default class IntegrationProbe extends Extension {
             await this._until(() => this._productState() === ExtensionState.INACTIVE, `cycle ${cycle} disabled`);
             await this._reenable();
         }
+        this._checkPanel('no duplicate indicator after three cycles', {ours: 1, nativeVisible: [false], columns: '1/1', active: 1});
         await this._step('left', 'ACD*|B|_');
         await this._step('right', 'ACD|B*|_');
         // While disabled, a native reorder must stay: a leaked handler would restore the column order.
@@ -269,6 +273,46 @@ export default class IntegrationProbe extends Extension {
             'all remaining probe windows still exist');
     }
 
+    // M3 P3: what the Activities button shows. Dots per visible stack from the base,
+    // number of fully opaque (active) dots and the accessible label.
+    _panel() {
+        const children = Main.panel.statusArea.activities.get_children();
+        const ours = children.filter(child => child.name === INDICATOR);
+        const indicator = ours[0];
+        return {
+            ours: ours.length,
+            nativeVisible: children.filter(child => child.name !== INDICATOR).map(child => child.visible),
+            columns: indicator ? indicator.get_children().map(column => column.get_n_children()).join('/') : null,
+            active: indicator ? indicator.get_children().flatMap(column => column.get_children())
+                .filter(dot => dot.opacity === 255).length : null,
+            label: indicator?.accessible_name ?? null,
+            // PanelMenu.ButtonBox lays out only its first child; a widget behind it is never drawn.
+            first: children[0]?.name === INDICATOR,
+            drawn: indicator ? indicator.has_allocation() && indicator.width > 0 && indicator.height > 0 : null,
+        };
+    }
+
+    _checkPanel(name, expected) {
+        const state = this._panel();
+        const ok = Object.entries(expected).every(([key, value]) => JSON.stringify(state[key]) === JSON.stringify(value));
+        this._check(ok, `panel: ${name}`, state);
+    }
+
+    // Visual evidence only (not a check): PNG of the top-left panel corner as base64.
+    async _panelScreenshot(name) {
+        try {
+            const [x, y] = Main.panel.statusArea.activities.get_transformed_position();
+            const stream = Gio.MemoryOutputStream.new_resizable();
+            await new Shell.Screenshot().screenshot_area(Math.max(0, Math.floor(x) - 4), Math.max(0, Math.floor(y)),
+                160, Main.panel.height, stream);
+            stream.close(null);
+            this._report.screenshots ??= {};
+            this._report.screenshots[name] = GLib.base64_encode(stream.steal_as_bytes().toArray());
+        } catch (error) {
+            this._report.screenshotError = String(error);
+        }
+    }
+
     _binding() {
         return Main.extensionManager.lookup(PRODUCT)?.stateObj?.binding ?? null;
     }
@@ -305,6 +349,9 @@ export default class IntegrationProbe extends Extension {
             `${this._layout()} ${this._structure()}`);
         const binding = this._binding();
         this._check(binding !== null, 'product binding reachable');
+        this._checkPanel('4/2/1 shown', {ours: 1, nativeVisible: [false], columns: '4/2/1', active: 1,
+            label: 'Stack 1 of 3, workspace 4 of 4', first: true, drawn: true});
+        await this._panelScreenshot('stacks421');
         const notified = [];
         const unsubscribe = binding.subscribe(snapshot => notified.push(snapshot));
         const id = name => this._idOf(windows, name);
@@ -344,6 +391,7 @@ export default class IntegrationProbe extends Extension {
             'moved', 'R|P*|Q|U|V|S|T|_');
         this._check(lastMove.sourceColumnRemoved === true && this._structure() === '2/2/3', 'emptied stack removed',
             this._structure());
+        this._checkPanel('follows moves', {ours: 1, columns: '2/2/3', active: 1, label: 'Stack 1 of 3, workspace 2 of 2'});
 
         // A workspace that GNOME removed meanwhile is stale; nothing happens.
         await this._step('up', 'R|P|_*|Q|U|V|S|T|_');
@@ -355,6 +403,7 @@ export default class IntegrationProbe extends Extension {
             'stale', 'R|P*|Q|U|V|S|T|_');
         await this._action('activate S', () => binding.activateWorkspace(id('S'), global.get_current_time()),
             'activated', 'R|P|Q|U|V|S*|T|_');
+        this._checkPanel('follows activation', {active: 1, label: 'Stack 3 of 3, workspace 2 of 3'});
 
         unsubscribe();
         const count = notified.length;
@@ -379,7 +428,12 @@ export default class IntegrationProbe extends Extension {
         Main.extensionManager.disableExtension(PRODUCT);
         await this._until(() => this._productState() === ExtensionState.INACTIVE, 'disabled after moves');
         this._check(this._layout() === 'R|P|U|Q*|S|T|V|_', 'disable keeps moved workspaces', this._layout());
+        this._checkPanel('native dots back while disabled', {ours: 0, nativeVisible: [true], columns: null});
+        await this._panelScreenshot('disabled');
         await this._reenable();
+        this._checkPanel('indicator back after re-enable', {ours: 1, nativeVisible: [false], columns: '2/2/3',
+            label: 'Stack 2 of 3, workspace 2 of 2', first: true, drawn: true});
+        await this._panelScreenshot('afterReenable');
         const after = JSON.stringify(this._binding().model.snapshot.columns.map(column => column.workspaceIds));
         this._check(after === before, 're-enable restores moved stacks', after);
         await this._step('left', 'R|P*|U|Q|S|T|V|_');
@@ -434,8 +488,11 @@ export default class IntegrationProbe extends Extension {
             return;
         }
 
+        this._checkPanel('one stack at start', {ours: 1, nativeVisible: [false], columns: '1', active: 1,
+            label: 'Stack 1 of 1, workspace 1 of 1', first: true, drawn: true});
         // Navigation into the new-column slot creates nothing; back again.
         await this._step('right', 'ABCD|_*');
+        this._checkPanel('new-column slot active', {columns: '1/1', active: 1, label: 'New stack'});
         await this._step('left', 'ABCD*|_');
         // Moving a window right from the last column turns the slot into a new column.
         windows.get('B').activate(global.get_current_time());
@@ -459,6 +516,7 @@ export default class IntegrationProbe extends Extension {
         Main.extensionManager.disableExtension(PRODUCT);
         await this._until(() => this._productState() === ExtensionState.INACTIVE, 'product disabled');
         this._check(this._layout() === 'ACD*|B|_', 'disable keeps workspaces and windows', this._layout());
+        this._checkPanel('disable restores native dots', {ours: 0, nativeVisible: [true], columns: null});
         await this._step('up', 'ACD*|B|_');
         await this._step('right', 'ACD|B*|_');
         await this._step('left', 'ACD*|B|_');

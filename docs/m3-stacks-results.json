@@ -387,6 +387,21 @@
       "passed": true
     },
     {
+      "name": "panel: 4/2/1 shown",
+      "passed": true,
+      "detail": {
+        "ours": 1,
+        "nativeVisible": [
+          false
+        ],
+        "columns": "4/2/1",
+        "active": 1,
+        "label": "Stack 1 of 3, workspace 4 of 4",
+        "first": true,
+        "drawn": true
+      }
+    },
+    {
       "name": "S onto V returns moved",
       "passed": true,
       "detail": {
@@ -412,7 +427,7 @@
     {
       "name": "listener received the current snapshot",
       "passed": true,
-      "detail": 2
+      "detail": 1
     },
     {
       "name": "Q below base of U returns moved",
@@ -517,6 +532,21 @@
       "detail": "2/2/3"
     },
     {
+      "name": "panel: follows moves",
+      "passed": true,
+      "detail": {
+        "ours": 1,
+        "nativeVisible": [
+          false
+        ],
+        "columns": "2/2/3",
+        "active": 1,
+        "label": "Stack 1 of 3, workspace 2 of 2",
+        "first": true,
+        "drawn": true
+      }
+    },
+    {
       "name": "up -> R|P|_*|Q|U|V|S|T|_",
       "passed": true,
       "detail": "R|P|_*|Q|U|V|S|T|_"
@@ -561,6 +591,21 @@
       "name": "activate S -> R|P|Q|U|V|S*|T|_",
       "passed": true,
       "detail": "R|P|Q|U|V|S*|T|_"
+    },
+    {
+      "name": "panel: follows activation",
+      "passed": true,
+      "detail": {
+        "ours": 1,
+        "nativeVisible": [
+          false
+        ],
+        "columns": "2/2/3",
+        "active": 1,
+        "label": "Stack 3 of 3, workspace 2 of 3",
+        "first": true,
+        "drawn": true
+      }
     },
     {
       "name": "down -> R|P|Q|U|V*|S|T|_",
@@ -623,6 +668,36 @@
       "detail": "R|P|U|Q*|S|T|V|_"
     },
     {
+      "name": "panel: native dots back while disabled",
+      "passed": true,
+      "detail": {
+        "ours": 0,
+        "nativeVisible": [
+          true
+        ],
+        "columns": null,
+        "active": null,
+        "label": null,
+        "first": false,
+        "drawn": null
+      }
+    },
+    {
+      "name": "panel: indicator back after re-enable",
+      "passed": true,
+      "detail": {
+        "ours": 1,
+        "nativeVisible": [
+          false
+        ],
+        "columns": "2/2/3",
+        "active": 1,
+        "label": "Stack 2 of 3, workspace 2 of 2",
+        "first": true,
+        "drawn": true
+      }
+    },
+    {
       "name": "re-enable restores moved stacks",
       "passed": true,
       "detail": "[[\"workspace-7\",\"workspace-1\"],[\"workspace-4\",\"workspace-11\"],[\"workspace-6\",\"workspace-5\",\"workspace-10\"]]"
@@ -644,7 +719,7 @@
   "clientAliveAtCompletion": true,
   "productLog": [],
   "runtime": {
-    "completedUtc": "2026-12-03T22:34:07.731302+00:00",
+    "completedUtc": "2026-12-03T22:47:42.700399+00:00",
     "shell": "GNOME Shell 51.0",
     "gjs": "gjs 1.90.0",
     "packages": [
@@ -661,8 +736,13 @@
     "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
     "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
     "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
-    "build/workspace-extender@local.invalid.shell-extension.zip": "00ce1e591eda37316c986e9bc044c1a40212f8840f7a53df9da94369381e6ccd",
-    "experiments/m2-integration/extension/extension.js": "b75817e43fcbf97bf383a5835073483f30d8c6b94bb6ecbf7f4feabe82393f3c",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "7b951225c1e18ab262416f2f3c8e0a42048f9d9df0ebd2765562cb76dd4708c4",
+    "experiments/m2-integration/extension/extension.js": "04f1a71c232303f2770a512d1dfbc60cf9369df9d3fada928e9400973f930cc9",
     "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
+  },
+  "screenshotFiles": {
+    "stacks421": "images/m3-panel-indicator-421.png",
+    "afterReenable": "images/m3-panel-indicator-223.png",
+    "note": "PNG 160x32 from the probe, scaled 5x nearest-neighbour; the disabled-state capture showed GNOME native dots"
   }
 }
