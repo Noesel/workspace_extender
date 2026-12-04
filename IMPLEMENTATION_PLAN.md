@@ -1,6 +1,6 @@
 # Implementation Plan – Dynamische GNOME-Workspaces
 
-Status: M0 und M1 abgeschlossen, M2 auf dem Feature-Branch abgenommen; M3 in Planung. M4–M7 sind offen. [Planentscheidungen D01–D14](docs/planentscheidungen.md) am 2026-12-03 jeweils mit Option A als Planungsrichtung bestätigt; keine Umsetzungsfreigabe.
+Status: M0 und M1 abgeschlossen, M2 auf dem Feature-Branch abgenommen; M3 in Umsetzung auf `3-feature/m3-stack-map` (P1–P4 umgesetzt, P5–P9 offen, siehe [M3-Plan](docs/m3-plan.md)). M4–M7 sind offen. [Planentscheidungen D01–D14](docs/planentscheidungen.md) am 2026-12-03 jeweils mit Option A als Planungsrichtung bestätigt; keine Umsetzungsfreigabe.
 
 Grundlage: [PROJECT_VISION.md](PROJECT_VISION.md). Die Vision definiert das gewünschte Produkt; dieser Plan beschreibt eine vorgeschlagene Reihenfolge überprüfbarer Work Packages. Er übernimmt ausdrücklich abgestimmte Entscheidungen, legt aber keine weiteren Technologien, Termine, Versionen oder konkrete M2-Architektur fest. Die Arbeitsregeln für Coding-Agenten stehen in [AGENTS.md](AGENTS.md).
 
@@ -139,7 +139,7 @@ Bestätigt mit „alle a“; Details, Grenzen und Rückfalloptionen in den [Plan
 
 ### Feature-Notizen aus der gemeinsamen Planung vom 2026-11-29
 
-Status: **M3.1 in Planung; begrenzter Integrationsversuch erfolgreich, keine produktive M3-Implementierung oder vollständige Abnahme.**
+Status: **historische Notizen; abgelöst durch die Planungsrichtung D01–D08 und den [M3-Plan](docs/m3-plan.md), nach dem P1–P4 umgesetzt sind. Keine vollständige M3-Abnahme.**
 
 **Aktuelle Präzisierung: Fenster per Hotkey, „+“-Ziele vorerst zurückgestellt.** Der Nutzer möchte die „+“-Desktops zunächst vernachlässigen: In der großen Stapelkarte fehlt die große Einzelfensteransicht der ersten Übersichtsstufe als offensichtliche Ziehquelle. Fenster zunächst im normalen Desktop fokussieren und per Richtungskürzel verschieben beziehungsweise ein neues Ziel mit Fenster anlegen. Einzelne Fenster aus Kachelvorschauen herausziehbar zu machen wäre eine zusätzliche UI-Funktion; sie wird vorerst nicht vorausgesetzt. App-Symbole im Dash sind keine eindeutige Auswahl eines vorhandenen Fensters. Die Karte dient zunächst der Auswahl und dem bedingt befürworteten Umordnen ganzer Desktops. Der frühere „+“-Wunsch bleibt als spätere Idee erhalten. Damit sind die nachfolgenden historischen „+“- und Fenster-Drop-Notizen vorerst kein aktiver Umsetzungsumfang.
 

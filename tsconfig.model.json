@@ -3,6 +3,7 @@
   "include": [
     "src/workspaceModel.ts",
     "src/map/stackMapLayout.ts",
-    "src/panel/panelIndicatorLayout.ts"
+    "src/panel/panelIndicatorLayout.ts",
+    "src/changeNotifier.ts"
   ]
 }

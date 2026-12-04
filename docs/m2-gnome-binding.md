@@ -60,7 +60,7 @@ Grundlage für die Stapelkarte ([Entscheidung 0006](decisions/0006-m3-stack-map-
 | `moveWorkspace(id, columnId, index)` | ganzen Desktop samt Fenstern innerhalb eines Stapels oder in einen anderen verschieben (D03); `0` = neue Basis (Q1). Das native Workspace-Objekt bleibt dasselbe, nur Stapel und native Reihenfolge ändern sich. |
 | `moveWorkspaceToNewColumn(id, gapIndex)` | Desktop in einen neuen Stapel an Lücke `gapIndex` (Q2). |
 | `moveToNewTop(window, time)` | D07 über das Kürzel oben. |
-| `subscribe(listener)` | nach jedem Abgleich, der den Snapshot verändert hat, einen frischen Snapshot erhalten; liefert eine Abmeldefunktion. Fehler eines Listeners werden protokolliert und unterbrechen den Abgleich nicht. |
+| `subscribe(listener)` | nach jedem Abgleich, der den Snapshot verändert hat, den neuen Snapshot erhalten; liefert eine Abmeldefunktion. Den Ausgangszustand liest der Abonnent beim Anmelden selbst aus `model.snapshot`; jede spätere Änderung, auch die Rückkehr zu einem früheren Zustand, wird gemeldet. Alle Listener erhalten dasselbe, schreibgeschützt typisierte Objekt. Fehler eines Listeners werden protokolliert und unterbrechen den Abgleich nicht. |
 
 Jede Aktion gleicht zuerst mit GNOME ab. Ist eine ID inzwischen verschwunden, etwa weil GNOME einen leeren Desktop entfernt hat, liefert sie `{kind: 'stale'}` und tut nichts. Einen alten Index als Ersatz gibt es nicht. Die Extension stellt die Anbindung über den Getter `binding` bereit, damit der isolierte Integrationstest sie erreicht. Das ist keine stabile Schnittstelle für andere Extensions.
 

@@ -6,11 +6,12 @@ import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import {WorkspaceModel, type Direction, type NavigationSettings, type Occupancy,
     type WorkspaceMoveResult, type WorkspaceSnapshot} from '../workspaceModel.js';
+import {ChangeNotifier, type SnapshotListener} from '../changeNotifier.js';
 
 type Signal = {object: {disconnect(id: number): void}; id: number};
 
 /** Called after each completed reconciliation that changed the snapshot (M3, decision 0006). */
-export type ChangeListener = (snapshot: WorkspaceSnapshot) => void;
+export type ChangeListener = SnapshotListener<WorkspaceSnapshot>;
 
 /**
  * Outcome of an action requested by ID, for example from the stack map. `stale`
@@ -43,8 +44,8 @@ export class WorkspaceBinding {
     // Set while the binding itself changes native state, so its own signals are not re-interpreted.
     #busy = false;
     #pendingReconcile: number | null = null;
-    #listeners = new Set<ChangeListener>();
-    #lastNotified = '';
+    readonly #changes = new ChangeNotifier<WorkspaceSnapshot>(
+        error => logError(error as object, 'Workspace Extender: change listener failed'));
 
     constructor(manager: Meta.WorkspaceManager, saved: BindingState | null = null) {
         this.#manager = manager;
@@ -131,15 +132,13 @@ export class WorkspaceBinding {
     }
 
     /**
-     * Get notified with a fresh snapshot after each reconciliation that changed the
-     * model. Returns a function that unsubscribes. Listener errors are logged and
-     * never interrupt reconciliation. destroy() drops all listeners.
+     * Get notified with the new snapshot after each reconciliation that changed the
+     * model. Read `model.snapshot` when subscribing; later changes, also back to an
+     * earlier state, are reported. Returns a function that unsubscribes. Listener
+     * errors are logged and never interrupt reconciliation. destroy() drops all listeners.
      */
     subscribe(listener: ChangeListener): () => void {
-        if (typeof listener !== 'function')
-            throw new TypeError('Listener must be a function');
-        this.#listeners.add(listener);
-        return () => this.#listeners.delete(listener);
+        return this.#changes.subscribe(listener);
     }
 
     /** Activate a workspace chosen by ID, for example a tile of the stack map. */
@@ -301,7 +300,7 @@ export class WorkspaceBinding {
         for (const {object, id} of this.#signals)
             object.disconnect(id);
         this.#signals = [];
-        this.#listeners.clear();
+        this.#changes.clear();
         this.#releaseWorkspaces();
     }
 
@@ -314,23 +313,6 @@ export class WorkspaceBinding {
             return true;
         } catch {
             return false;
-        }
-    }
-
-    #notify(): void {
-        if (this.#listeners.size === 0)
-            return;
-        const snapshot = this.#model.snapshot;
-        const key = JSON.stringify(snapshot);
-        if (key === this.#lastNotified)
-            return;
-        this.#lastNotified = key;
-        for (const listener of [...this.#listeners]) {
-            try {
-                listener(this.#model.snapshot);
-            } catch (error) {
-                logError(error as object, 'Workspace Extender: change listener failed');
-            }
         }
     }
 
@@ -407,7 +389,8 @@ export class WorkspaceBinding {
         } finally {
             this.#busy = false;
         }
-        this.#notify();
+        // Listeners share this snapshot; its type is read-only.
+        this.#changes.publish(this.#model.snapshot);
     }
 
     // A workspace the binding did not create: GNOME's new trailing workspace becomes the

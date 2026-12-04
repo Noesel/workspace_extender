@@ -59,6 +59,10 @@ npm run check
 - [Struktur- und Navigationstests](../tests/workspaceModelStructure.test.js): 29 Fälle nach der Testmatrix der Spezifikation, T02–T16, N01–N13, der E4-Folgefall und drei Fälle zur Wiederherstellung (M2.7).
 - [M3-Verschiebetests](../tests/workspaceModelMoves.test.js): 18 Fälle zu `moveWorkspace`, `moveWorkspaceToNewColumn` und `newTopTarget` mit 4/2/1, leer werdender und reservierter Quellspalte, Merkern, wiederholten Drops und ungültigen Eingaben.
 - [Kartengeometrie](../tests/stackMapLayout.test.js): 10 Fälle zu [`stackMapLayout.ts`](../src/map/stackMapLayout.ts) (gemeinsamer Boden, Scrollen, Ablageziele, Tastaturnachbarn).
+- [Panel-Anzeige](../tests/panelIndicatorLayout.test.js): 5 Fälle zu [`panelIndicatorLayout.ts`](../src/panel/panelIndicatorLayout.ts).
+- [Änderungsbenachrichtigung](../tests/changeNotifier.test.js): 7 Fälle zu [`changeNotifier.ts`](../src/changeNotifier.ts), darunter der Regressionsfall „Rückkehr zum zuletzt gemeldeten Zustand nach einer Lücke ohne Abonnenten“.
+
+Am 2026-12-05 geprüft: Mit der alten Vergleichslogik (Zustand nur mit Abonnenten merken) schlagen zwei der sieben Benachrichtigungstests fehl, mit der neuen keiner.
 
 Am 2026-12-03 geprüft: Je ein absichtlich eingebauter Fehler im kompilierten Modell (Merker beim Umordnen im selben Stapel) und in der Geometrie (Index beim Ablegen im eigenen Stapel) wurde von einem Test erkannt; danach neu gebaut.
 

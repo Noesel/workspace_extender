@@ -719,7 +719,7 @@
   "clientAliveAtCompletion": true,
   "productLog": [],
   "runtime": {
-    "completedUtc": "2026-12-03T23:19:09.496503+00:00",
+    "completedUtc": "2026-12-04T23:37:42.840030+00:00",
     "shell": "GNOME Shell 51.0",
     "gjs": "gjs 1.90.0",
     "packages": [
@@ -736,7 +736,7 @@
     "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
     "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
     "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
-    "build/workspace-extender@local.invalid.shell-extension.zip": "4b4be51c9a794bbedcef5184652ade8977ca40761f9ee0169ecbd566791ed396",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "c1e229d5731eb3f78de9a7d26b670bb90d0810b8d3667706e4c0aaca78bfa24f",
     "experiments/m2-integration/extension/extension.js": "71be82ac35fad6f852d6ed4c5745068ce0a2e0bad220a3bff41dfb9bf8e5be0e",
     "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
   },

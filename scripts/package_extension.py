@@ -3,6 +3,8 @@
 import argparse
 import json
 from pathlib import Path
+import posixpath
+import re
 import shutil
 import stat
 import subprocess
@@ -15,12 +17,17 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_ID = 'org.gnome.shell.extensions.workspace-extender'
 SCHEMA_FILE = f'{SCHEMA_ID}.gschema.xml'
 # Compiled runtime modules below dist/, packaged with the same relative paths.
-RUNTIME_MODULES = ('extension.js', 'workspaceModel.js', 'gnome/workspaceBinding.js', 'gnome/keybindings.js',
+RUNTIME_MODULES = ('extension.js', 'workspaceModel.js', 'changeNotifier.js',
+                   'gnome/workspaceBinding.js', 'gnome/keybindings.js',
                    'gnome/panelIndicator.js', 'panel/panelIndicatorLayout.js',
                    'gnome/overviewIntegration.js', 'gnome/stackMapContent.js')
 # gnome-extensions pack ships the schema source only; gnome-extensions install
 # compiles schemas/gschemas.compiled (verified on GNOME 51 in the test VM).
 PACKAGE_FILES = frozenset({'metadata.json', f'schemas/{SCHEMA_FILE}', *RUNTIME_MODULES})
+# Relative module specifiers in static imports/re-exports and dynamic import().
+# GNOME resolves them inside the installed extension directory, so each one must
+# name a packaged file; GJS syntax parsing alone does not notice a missing module.
+RELATIVE_IMPORT = re.compile(r"""\b(?:from|import)\s*\(?\s*(['"])(\.{1,2}/[^'"]+)\1""")
 
 
 class PackageError(ValueError):
@@ -69,6 +76,10 @@ def validate_archive(path, expected_metadata=None, expected_files=PACKAGE_FILES)
             for name, source in sources.items():
                 if not source.strip():
                     raise PackageError(f'Empty JavaScript module: {name}')
+                for match in RELATIVE_IMPORT.finditer(source):
+                    target = posixpath.normpath(posixpath.join(posixpath.dirname(name), match.group(2)))
+                    if target not in files:
+                        raise PackageError(f'{name} imports a module that is not packaged: {match.group(2)}')
             return metadata, sources
     except (OSError, zipfile.BadZipFile, zlib.error, UnicodeError,
             json.JSONDecodeError, RuntimeError) as error:

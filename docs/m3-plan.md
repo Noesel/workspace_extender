@@ -64,6 +64,8 @@ Regeln über alle Schichten:
 
 Die Anbindung meldet nach jedem abgeschlossenen Abgleich, ob sich Snapshot oder aktive ID geändert haben. Einfacher Callback-Satz ohne GObject-Signal, damit Modell und Geometrie Shell-frei bleiben. Keine Benachrichtigung während `#busy`. Umsetzung in P2, weil sie zur Anbindung gehört.
 
+Der Vergleich steckt im Shell-freien [`ChangeNotifier`](../src/changeNotifier.ts) mit Node-Tests. Er merkt sich den zuletzt veröffentlichten Snapshot auch dann, wenn niemand angemeldet ist. Die erste Fassung tat das nur mit Abonnenten: Meldete sich die Karte ab und kehrte der Zustand später zum zuletzt gemeldeten zurück, hätte eine neu angemeldete Karte diese Änderung nie erhalten (gefunden bei der Nachprüfung am 2026-12-05; damals ohne Auswirkung, weil nur die dauerhaft angemeldete Panel-Anzeige zuhörte).
+
 ## Work Packages
 
 Reihenfolge nach Risiko und Nutzen: zuerst der kleine, sicher testbare Kern, dann die riskante Übersichtsintegration mit frühen Abbruchpunkten. Jedes Paket bringt seine Tests und Doku mit.
@@ -78,7 +80,7 @@ Akzeptanz (Node-Tests): 4/2/1 mit Verschieben innerhalb und zwischen Stapeln, un
 
 ### P2 – Anbindung und D07-Kürzel (M3.2)
 
-Status: **umgesetzt am 2026-12-03, in der Test-VM bestanden.** Lauf `--stacks` mit 76/76 Prüfungen auf GNOME Shell/Mutter 51.0, GJS 1.90.0 ([Ergebnis](m3-stacks-results.json), Quellhashes stimmen). Die M2-Läufe bestanden mit demselben Paket erneut: normal 39/39, 4/2/1 57/57, Fehlstart 8/8. Q5 entschieden: Super+Ctrl+Shift+Hoch ist auf 51.0 (Gast) und 51.1 (lokal) unter allen Schema-Standardwerten frei. Ein leerer oberster Desktop für D07 ist nur im Modelltest abgedeckt; im Gast lässt er sich nicht stabil herstellen, weil GNOME ihn sofort entfernt, sobald er nicht aktiv ist. Headless, Software-Rendering, virtuelle Tastatur; keine echte Hardware.
+Status: **umgesetzt am 2026-12-03, in der Test-VM bestanden.** Lauf `--stacks` mit 76/76 Prüfungen auf GNOME Shell/Mutter 51.0, GJS 1.90.0 (Quellhashes stimmten; [m3-stacks-results.json](m3-stacks-results.json) enthält inzwischen den jeweils letzten Lauf, siehe [Nachprüfung](#nachprüfung-p1p4-vom-2026-12-05)). Die M2-Läufe bestanden mit demselben Paket erneut: normal 39/39, 4/2/1 57/57, Fehlstart 8/8. Q5 entschieden: Super+Ctrl+Shift+Hoch ist auf 51.0 (Gast) und 51.1 (lokal) unter allen Schema-Standardwerten frei. Ein leerer oberster Desktop für D07 ist nur im Modelltest abgedeckt; im Gast lässt er sich nicht stabil herstellen, weil GNOME ihn sofort entfernt, sobald er nicht aktiv ist. Headless, Software-Rendering, virtuelle Tastatur; keine echte Hardware.
 
 Umfang: `activateWorkspace(id)`, `moveWorkspace(...)` mit Neuvalidierung, Befehl „Fenster auf neuen Desktop oben“, GSettings-Schlüssel und Kürzel.
 
@@ -86,7 +88,7 @@ Akzeptanz: Erweiterung des [M2-Integrationstests](../experiments/m2-integration/
 
 ### P3 – Panel-Anzeige (M3.9, D08)
 
-Status: **umgesetzt am 2026-12-03, in der Test-VM bestanden.** Der Aktivitäten-Knopf zeigt je Stapel eine Spalte kleiner Punkte auf gemeinsamem Boden, den aktiven Desktop voll deckend. Höher als vier Desktops: Ausschnitt um den aktiven Desktop, abgeschnittene Enden blasser ([Layout](../src/panel/panelIndicatorLayout.ts), [Widget](../src/gnome/panelIndicator.ts)). VM-Läufe auf GNOME 51.0 mit demselben Paket: `--stacks` 81/81, normal 43/43, 4/2/1 57/57, Fehlstart 9/9 ([Ergebnis](m3-stacks-results.json), Quellhashes stimmen). Aufnahmen aus dem Lauf: [4/2/1](images/m3-panel-indicator-421.png), [2/2/3 nach Aus-/Einschalten](images/m3-panel-indicator-223.png).
+Status: **umgesetzt am 2026-12-03, in der Test-VM bestanden; Abnahmepunkt Bildschirmleser offen** (siehe Grenzen). Der Aktivitäten-Knopf zeigt je Stapel eine Spalte kleiner Punkte auf gemeinsamem Boden, den aktiven Desktop voll deckend. Höher als vier Desktops: Ausschnitt um den aktiven Desktop, abgeschnittene Enden blasser ([Layout](../src/panel/panelIndicatorLayout.ts), [Widget](../src/gnome/panelIndicator.ts)). VM-Läufe auf GNOME 51.0 mit demselben Paket: `--stacks` 81/81, normal 43/43, 4/2/1 57/57, Fehlstart 9/9 ([Ergebnis](m3-stacks-results.json), Quellhashes stimmen). Aufnahmen aus dem Lauf: [4/2/1](images/m3-panel-indicator-421.png), [2/2/3 nach Aus-/Einschalten](images/m3-panel-indicator-223.png).
 
 Befund: GNOMEs `PanelMenu.ButtonBox` misst und platziert nur sein erstes Kind. Ein dahinter angefügtes Widget wurde nie gezeichnet, obwohl alle Strukturprüfungen bestanden; erst eine Bildschirmaufnahme zeigte das. Die Anzeige wird deshalb als erstes Kind eingesetzt, und der Test prüft jetzt auch Position und Zuteilung.
 
@@ -110,7 +112,7 @@ Status: **umgesetzt am 2026-12-04, in der Test-VM bestanden; G1 bestanden mit Va
 
 **Variante A (G1):** Der App-Knopf behält GNOMEs Bedeutung „zweite Stufe ist sichtbar“, auch hinter der Karte, und wird nie zurückgesetzt. Ein erster Entwurf hatte ihn hinter der Karte still zurückgesetzt, damit App-Knopf und Super+A aus der Karte in einem Schritt ins App-Raster führen. Das gelang nur verzögert nach GNOMEs Signalausgabe und hing damit von der Signalreihenfolge ab. Diese Korrektur, GNOMEs privater Schalter `_ignoreShowAppsButtonToggle` und ein eigener Escape-Handler sind entfallen. Der Preis: Aus der Karte ins App-Raster sind es zwei Tastendrücke.
 
-Lauf `--overview` mit 64/64 Prüfungen auf GNOME 51.0, einmal mit erzwungenen und einmal ohne Animationen. Er umfasst Tastaturfokus in der Karte, Suche aus der Karte und zurück, Abschalten aus Karte, App-Raster und Suche mit vollständigem Rückbau sowie unveränderte Fenster und Workspaces ([Ergebnis](m3-overview-product-results.json)). Mit demselben Paket bestanden außerdem `--stacks` 81/81, normal 43/43, 4/2/1 57/57 und Fehlstart 10/10; der Fehlstart prüft jetzt auch, dass die Übersicht nativ bleibt. Quellhashes stimmen.
+Lauf `--overview` mit 64/64 Prüfungen auf GNOME 51.0, einmal mit erzwungenen und einmal ohne Animationen. Er umfasst Tastaturfokus in der Karte, Suche aus der Karte und zurück, Abschalten aus Karte, App-Raster und Suche mit vollständigem Rückbau sowie unveränderte Fenster und Workspaces ([Ergebnis](m3-overview-product-results.json)). Mit demselben Paket bestanden außerdem `--stacks` 81/81, normal 43/43, 4/2/1 57/57 und Fehlstart 10/10; der Fehlstart prüft jetzt auch, dass die Übersicht nativ bleibt. Quellhashes stimmen. Die Berichte dieser drei M2-Varianten wurden damals nicht abgelegt; seit der Nachprüfung liegen sie vor (unten).
 
 Eingriffe: fünf Instanzmethoden umhüllt (zwei aus dem Versuch, dazu `gestureBegin`, `gestureEnd` und `_shiftState`) und zwei Inhaltsreferenzen. Die Hüllen entscheiden nur, welcher Inhalt sichtbar ist, und ändern keinen Zustand von GNOMEs Übersicht. Keine Kopie der Übersichtssteuerung, kein Prototyp geändert, keine Tastenbelegung übernommen.
 
@@ -121,6 +123,20 @@ Umfang: Adapter aus dem Versuch in Produktcode überführen (TypeScript, eigene 
 Akzeptanz: Die 49 Prüfungen des Versuchs gelten als Regressionsliste, ergänzt um: jeder Einstiegspfad landet in der erwarteten Ansicht; Wechsel zwischen Karte und App-Raster ohne zweite aktive Eingabefläche; Suche aus beiden Ansichten; Deaktivieren aus beiden Ansichten.
 
 **G1 – Abbruchpunkt:** Lassen sich die Einstiege nur durch Kopie oder Ersatz der nativen Übersichtssteuerung trennen, oder korrigieren sich Signalhandler gegenseitig, wird gestoppt und D01-B (separat aufrufbare Karte) mit dem Nutzer besprochen. Der M2-Kern ist davon nicht betroffen.
+
+### Nachprüfung P1–P4 vom 2026-12-05
+
+Vor P5 wurden die Pakete erneut geprüft. Lokal `npm run check` grün. In der Test-VM (GNOME Shell 51.0, GJS 1.90.0) bestanden zuerst mit dem Paket aus `9ef98d0` alle fünf Läufe mit den oben genannten Zahlen.
+
+Befunde und Korrekturen:
+
+- **Änderungsbenachrichtigung:** Der gemerkte Snapshot wurde ohne Abonnenten nicht aktualisiert; behoben mit [`ChangeNotifier`](../src/changeNotifier.ts) und Regressionstest (siehe [Änderungsbenachrichtigung](#änderungsbenachrichtigung)).
+- **Paketprüfung:** Der erste VM-Lauf mit dieser Korrektur scheiterte in allen fünf Varianten, weil das neue Modul nicht im Paket lag (ImportError beim Laden); die lokale ZIP-Prüfung hatte nur die Syntax geprüft. Das Paketskript prüft jetzt zusätzlich, dass jeder relative Import auf eine gepackte Datei zeigt; dieselbe kaputte ZIP wird damit lokal abgelehnt.
+- **Doku:** Statuszeilen im Implementierungsplan und der P3-Status (Bildschirmleser offen) nachgezogen.
+
+Mit dem korrigierten Paket (ZIP SHA-256 `c1e229d5…`) bestanden in der VM: normal 43/43, 4/2/1 57/57, Fehlstart 10/10 ([normal](m3-regression-normal-results.json), [4/2/1](m3-regression-shape-results.json), [Fehlstart](m3-regression-failure-results.json)), `--stacks` 81/81 ([Ergebnis](m3-stacks-results.json)) und `--overview` 64/64 ([Ergebnis](m3-overview-product-results.json)). Die M2-Abnahmeberichte vom 2026-11-28 bleiben unverändert.
+
+Grenze der Rückverfolgbarkeit: Der ZIP-Hash ist nicht reproduzierbar, weil `gnome-extensions pack` Verzeichniseinträge mit der aktuellen Zeit anlegt; die Dateiinhalte sind bei jedem Build gleich. Ein gespeicherter ZIP-Hash belegt deshalb nur den Lauf, nicht den Commit. Offen: feste Zeitstempel oder Inhaltshashes je Datei im Bericht.
 
 ### P5 – Karte mit einfachen Kacheln (M3.3, D03/D06) · **Gate G2**
 

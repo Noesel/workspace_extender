@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 from pathlib import Path
 import stat
 import struct
@@ -61,6 +62,35 @@ class PackageTests(unittest.TestCase):
         self.write_archive(omit=['workspaceModel.js'], entries=[('workspaceModel.js', ' ')])
         with self.assertRaisesRegex(package.PackageError, 'Empty JavaScript module'):
             package.validate_archive(self.path)
+
+    def test_relative_imports_must_name_packaged_modules(self):
+        cases = (
+            ("import {A} from './workspaceModel.js';", None),
+            ("import {A} from './gnome/workspaceBinding.js';\nexport {B} from \"./changeNotifier.js\";", None),
+            ("const m = await import('./panel/panelIndicatorLayout.js');", None),
+            ("import Gio from 'gi://Gio';\nimport * as Main from 'resource:///org/gnome/shell/ui/main.js';", None),
+            ("import {A} from './missing.js';", './missing.js'),
+            ("export * from './gnome/missing.js';", './gnome/missing.js'),
+            ("const m = await import( '../outside.js');", '../outside.js'),
+        )
+        for javascript, missing in cases:
+            with self.subTest(javascript=javascript):
+                self.write_archive(javascript=javascript)
+                if missing is None:
+                    package.validate_archive(self.path)
+                else:
+                    with self.assertRaisesRegex(package.PackageError, 'not packaged: ' + re.escape(missing)):
+                        package.validate_archive(self.path)
+
+    def test_relative_import_resolves_from_the_importing_module(self):
+        # gnome/x.js importing './workspaceModel.js' means gnome/workspaceModel.js.
+        self.write_archive(omit=['gnome/keybindings.js'],
+                           entries=[('gnome/keybindings.js', "import {M} from './workspaceModel.js';")])
+        with self.assertRaisesRegex(package.PackageError, 'gnome/keybindings.js imports'):
+            package.validate_archive(self.path)
+        self.write_archive(omit=['gnome/keybindings.js'],
+                           entries=[('gnome/keybindings.js', "import {M} from '../workspaceModel.js';")])
+        package.validate_archive(self.path)
 
     def test_missing_entry_point_rejected(self):
         self.write_archive(javascript=None)

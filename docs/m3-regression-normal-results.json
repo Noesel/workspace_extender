@@ -1,0 +1,454 @@
+{
+  "shell": "51.0",
+  "steps": [
+    {
+      "combo": "right",
+      "expected": "ABCD|_*",
+      "layout": "ABCD|_*"
+    },
+    {
+      "combo": "left",
+      "expected": "ABCD*|_",
+      "layout": "ABCD*|_"
+    },
+    {
+      "combo": "moveRight",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "up",
+      "expected": "ACD|B|_*",
+      "layout": "ACD|B|_*"
+    },
+    {
+      "combo": "down",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "right",
+      "expected": "ACD|B|_*",
+      "layout": "ACD|B|_*"
+    },
+    {
+      "combo": "left",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
+    },
+    {
+      "combo": "up",
+      "expected": "ACD|_*|B|_",
+      "layout": "ACD|_*|B|_"
+    },
+    {
+      "combo": "right",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
+    },
+    {
+      "combo": "up",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
+    },
+    {
+      "combo": "right",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
+    },
+    {
+      "combo": "up",
+      "expected": "ACD|_*|B|_",
+      "layout": "ACD|_*|B|_"
+    },
+    {
+      "combo": "down",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
+    },
+    {
+      "combo": "right",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "moveLeft",
+      "expected": "ABCD*|_",
+      "layout": "ABCD*|_"
+    },
+    {
+      "combo": "right",
+      "expected": "ABCD|_*",
+      "layout": "ABCD|_*"
+    },
+    {
+      "combo": "left",
+      "expected": "ABCD*|_",
+      "layout": "ABCD*|_"
+    },
+    {
+      "combo": "up",
+      "expected": "ABCD|_*",
+      "layout": "ABCD|_*"
+    },
+    {
+      "combo": "down",
+      "expected": "ABCD*|_",
+      "layout": "ABCD*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "ABCD|_*",
+      "layout": "ABCD|_*"
+    },
+    {
+      "combo": "left",
+      "expected": "ABCD*|_",
+      "layout": "ABCD*|_"
+    },
+    {
+      "combo": "moveRight",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
+    },
+    {
+      "combo": "right",
+      "expected": "ACD|B*|_",
+      "layout": "ACD|B*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "ACD*|B|_",
+      "layout": "ACD*|B|_"
+    },
+    {
+      "combo": "newColumnRight",
+      "expected": "C|AD*|B|_",
+      "layout": "C|AD*|B|_"
+    },
+    {
+      "combo": "left",
+      "expected": "C*|AD|B|_",
+      "layout": "C*|AD|B|_"
+    },
+    {
+      "combo": "right",
+      "expected": "C|AD*|B|_",
+      "layout": "C|AD*|B|_"
+    },
+    {
+      "combo": "right",
+      "expected": "C|AD|B*|_",
+      "layout": "C|AD|B*|_"
+    },
+    {
+      "combo": "right",
+      "expected": "C|AD|B|_*",
+      "layout": "C|AD|B|_*"
+    }
+  ],
+  "checks": [
+    {
+      "name": "product extension active",
+      "passed": true
+    },
+    {
+      "name": "start: one column plus GNOME end workspace",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "panel: one stack at start",
+      "passed": true,
+      "detail": {
+        "ours": 1,
+        "nativeVisible": [
+          false
+        ],
+        "columns": "1",
+        "active": 1,
+        "label": "Stack 1 of 1, workspace 1 of 1",
+        "first": true,
+        "drawn": true
+      }
+    },
+    {
+      "name": "right -> ABCD|_*",
+      "passed": true,
+      "detail": "ABCD|_*"
+    },
+    {
+      "name": "panel: new-column slot active",
+      "passed": true,
+      "detail": {
+        "ours": 1,
+        "nativeVisible": [
+          false
+        ],
+        "columns": "1/1",
+        "active": 1,
+        "label": "New stack",
+        "first": true,
+        "drawn": true
+      }
+    },
+    {
+      "name": "left -> ABCD*|_",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "moveRight -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "up -> ACD|B|_*",
+      "passed": true,
+      "detail": "ACD|B|_*"
+    },
+    {
+      "name": "down -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "right -> ACD|B|_*",
+      "passed": true,
+      "detail": "ACD|B|_*"
+    },
+    {
+      "name": "left -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "left -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "up -> ACD|_*|B|_",
+      "passed": true,
+      "detail": "ACD|_*|B|_"
+    },
+    {
+      "name": "right -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "left -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "disable keeps workspaces and windows",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "panel: disable restores native dots",
+      "passed": true,
+      "detail": {
+        "ours": 0,
+        "nativeVisible": [
+          true
+        ],
+        "columns": null,
+        "active": null,
+        "label": null,
+        "first": false,
+        "drawn": null
+      }
+    },
+    {
+      "name": "up -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "right -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "left -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "up -> ACD|_*|B|_",
+      "passed": true,
+      "detail": "ACD|_*|B|_"
+    },
+    {
+      "name": "down -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "right -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "moveLeft -> ABCD*|_",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "right -> ABCD|_*",
+      "passed": true,
+      "detail": "ABCD|_*"
+    },
+    {
+      "name": "left -> ABCD*|_",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "up -> ABCD|_*",
+      "passed": true,
+      "detail": "ABCD|_*"
+    },
+    {
+      "name": "down -> ABCD*|_",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "left -> ABCD|_*",
+      "passed": true,
+      "detail": "ABCD|_*"
+    },
+    {
+      "name": "left -> ABCD*|_",
+      "passed": true,
+      "detail": "ABCD*|_"
+    },
+    {
+      "name": "moveRight -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "panel: no duplicate indicator after three cycles",
+      "passed": true,
+      "detail": {
+        "ours": 1,
+        "nativeVisible": [
+          false
+        ],
+        "columns": "1/1",
+        "active": 1,
+        "label": "Stack 2 of 2, workspace 1 of 1",
+        "first": true,
+        "drawn": true
+      }
+    },
+    {
+      "name": "left -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "right -> ACD|B*|_",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "no stale handler acts while disabled",
+      "passed": true,
+      "detail": "B*|ACD|_"
+    },
+    {
+      "name": "re-enable restores stack order",
+      "passed": true,
+      "detail": "ACD|B*|_"
+    },
+    {
+      "name": "left -> ACD*|B|_",
+      "passed": true,
+      "detail": "ACD*|B|_"
+    },
+    {
+      "name": "newColumnRight -> C|AD*|B|_",
+      "passed": true,
+      "detail": "C|AD*|B|_"
+    },
+    {
+      "name": "left -> C*|AD|B|_",
+      "passed": true,
+      "detail": "C*|AD|B|_"
+    },
+    {
+      "name": "right -> C|AD*|B|_",
+      "passed": true,
+      "detail": "C|AD*|B|_"
+    },
+    {
+      "name": "right -> C|AD|B*|_",
+      "passed": true,
+      "detail": "C|AD|B*|_"
+    },
+    {
+      "name": "right -> C|AD|B|_*",
+      "passed": true,
+      "detail": "C|AD|B|_*"
+    },
+    {
+      "name": "all probe windows still exist",
+      "passed": true
+    }
+  ],
+  "mode": "normal",
+  "start": "ABCD*|_",
+  "layoutAfterNativeReorderWhileDisabled": "B*|ACD|_",
+  "passed": true,
+  "productState": 1,
+  "clientAliveAtCompletion": true,
+  "productLog": [],
+  "runtime": {
+    "completedUtc": "2026-12-04T23:36:14.698905+00:00",
+    "shell": "GNOME Shell 51.0",
+    "gjs": "gjs 1.90.0",
+    "packages": [
+      "mutter-51.0-1.fc45.x86_64",
+      "gjs-1.90.0-1.fc45.x86_64"
+    ],
+    "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
+    "sessionExitCode": 0,
+    "mode": "normal",
+    "instrumentedEntrySha256": null
+  },
+  "sourceSha256": {
+    "experiments/m2-integration/run.py": "8bdfde047520049cd2bbf15a97142d4cfc4ba57f5732e11ccf9f3d06f8e9e852",
+    "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
+    "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
+    "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "c1e229d5731eb3f78de9a7d26b670bb90d0810b8d3667706e4c0aaca78bfa24f",
+    "experiments/m2-integration/extension/extension.js": "71be82ac35fad6f852d6ed4c5745068ce0a2e0bad220a3bff41dfb9bf8e5be0e",
+    "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
+  }
+}
