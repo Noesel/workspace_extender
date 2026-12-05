@@ -104,12 +104,13 @@ class LauncherTests(unittest.TestCase):
 
     def test_probe_javascript_syntax_with_gjs_without_loading_imports(self):
         sources = [run.HERE / 'extension' / 'extension.js', run.SHAPE_WINDOW_CLIENT]
-        subprocess.run(['gjs', '-c',
+        result = subprocess.run(['gjs', '-c',
             'const Gio = imports.gi.Gio; for (const path of ARGV) { '
             'const [ok, bytes] = Gio.File.new_for_path(path).load_contents(null); '
             'if (!ok) throw new Error(path); '
             'Reflect.parse(new TextDecoder().decode(bytes), {target:"module"}); }',
-            *map(str, sources)], check=True, capture_output=True, text=True, timeout=15)
+            *map(str, sources)], capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_shape_window_client_opens_seven_windows(self):
         source = run.SHAPE_WINDOW_CLIENT.read_text()

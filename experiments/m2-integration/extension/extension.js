@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -391,10 +392,15 @@ export default class IntegrationProbe extends Extension {
         await this._wait(300);
     }
 
-    // Deterministic map entry for the map run: window picker, then shift-overview-up
-    // (Super+Alt+Up). Pressing Super twice depends on the opening transition still
-    // running and did not reach stage two in this run (VM, 2026-12-05); --overview
-    // covers that entry path.
+    // Map entry without double Super: window picker via Main.overview.show() (not a
+    // key), then shift-overview-up (Super+Alt+Up). Whether a second Super shifts to
+    // stage two is GNOME's own rule (overlay-key handler in overviewControls.js, 51.1):
+    // with St animations enabled only while the opening transition runs; with
+    // animations disabled only if the overview is visible and the second press comes
+    // within Overview.ANIMATION_TIME of the first. In the --map run (animations off,
+    // VM 2026-12-05) the probe's double press did not reach stage two; the cause was
+    // not investigated further (probably timing under load). --overview covers that
+    // entry with and without forced animations.
     async _openMap(name) {
         Main.overview.show();
         await this._settle(1, `${name}: window picker`);
@@ -403,7 +409,9 @@ export default class IntegrationProbe extends Extension {
     }
 
     async _doubleSuper() {
-        // GNOME shifts to stage two when Super comes again while the overview opens.
+        // GNOME shifts to stage two on a second Super while the opening transition
+        // runs (animations on) or within Overview.ANIMATION_TIME of the first press
+        // (animations off); see _openMap.
         for (let i = 0; i < 2; i++) {
             this._keyboard.notify_key(GLib.get_monotonic_time(), KEY.LEFTMETA, Clutter.KeyState.PRESSED);
             await this._wait(20);
@@ -512,6 +520,53 @@ export default class IntegrationProbe extends Extension {
         Main.overview.showApps();
         await this._settle(2, `${tag} showApps`);
         this._checkOv(`${tag}: Main.overview.showApps() opens the app grid`, {map: false, apps: true});
+        await this._closeOverview();
+        // Only animated: without animations GNOME's ease completes at once and
+        // nothing can be interrupted.
+        if (animations)
+            await this._interruptedShiftRegression(tag);
+    }
+
+    // Regression: shift down from the map, interrupted by a shift up (programmatic
+    // calls of controls._shiftState, the same path as Super+Alt+Down/Up). In GNOME
+    // 51.1 the second ease removes the first unfinished, so its onComplete never
+    // unchecks the apps button; the UP ease's onComplete sets checked = true again
+    // without notify::checked. A map-entry flag set for that UP shift must not
+    // survive and turn the next app-grid entry into the map.
+    async _interruptedShiftRegression(tag) {
+        const name = `${tag} interrupted shift`;
+        await this._closeOverview();
+        await this._openMap(name);
+        this._checkOv(`${tag}: map before the interrupted shift`, {map: true, stage: 2, checked: true});
+        const controls = this._controls();
+        const adjustment = controls._stateAdjustment;
+        controls._shiftState(Meta.MotionDirection.DOWN);
+        const down = adjustment.get_transition('value');
+        // Interrupt as soon as the value has left stage two, well before the 250 ms ease ends.
+        const deadline = GLib.get_monotonic_time() + 200 * 1000;
+        while (down !== null && adjustment.get_transition('value') === down && adjustment.value > 1.999 &&
+            GLib.get_monotonic_time() < deadline)
+            await this._wait(5);
+        const interrupted = {value: adjustment.value, downStillRunning: down !== null && adjustment.get_transition('value') === down,
+            checked: controls.dash.showAppsButton.checked};
+        this._check(interrupted.downStillRunning && interrupted.value > 1 && interrupted.value < 2,
+            `${tag}: programmatic _shiftState(DOWN) from the map is still easing when _shiftState(UP) follows`, interrupted);
+        controls._shiftState(Meta.MotionDirection.UP);
+        await this._settle(2, `${name}: back on stage two`);
+        this._checkOv(`${tag}: programmatic _shiftState(UP) during the DOWN ease settles on the map`,
+            {map: true, stage: 2, checked: true, strip: false});
+        // Option A: Super+A from the map goes to the window picker, again to the app grid.
+        await this._press('superA', 200);
+        await this._settle(1, `${name}: Super+A from the map`);
+        this._checkOv(`${tag}: Super+A after the interrupted shift returns to the window picker`,
+            {map: false, checked: false, strip: true});
+        await this._press('superA', 200);
+        await this._settle(2, `${name}: Super+A from the picker`);
+        const state = this._ov();
+        this._report.steps.push({overview: `${tag}: regression after interrupted shift`, state});
+        this._check(state.apps && !state.map && state.checked && Math.abs(state.stage - 2) < 0.001,
+            'regression: app grid after interrupted programmatic shift down/up from the map',
+            {...state, mapShown: state.map, interruptedAt: interrupted});
         await this._closeOverview();
     }
 
@@ -931,6 +986,21 @@ export default class IntegrationProbe extends Extension {
         `map geometry: ${name}: y decreases with the row`, placed.map(p => [p.name, p.column, p.row, p.layout[1], p.stageBottom]));
     }
 
+    // After a live redraw the new tile actors get their allocation with the next
+    // frame; wait for it (bounded), then run the full geometry checks.
+    async _checkFloorAfterRedraw(name) {
+        await this._waitFor(() => {
+            const view = this._view();
+            return Boolean(view?.layout) && view.layout.tiles.every(tile => {
+                const button = view.tiles.get(tile.workspaceId);
+                const box = button?.get_allocation_box();
+                return button?.has_allocation() && Math.abs(box.x1 - tile.x) <= 1 && Math.abs(box.y1 - tile.y) <= 1;
+            });
+        }, 2000);
+        await this._wait(100);
+        this._checkFloor(name);
+    }
+
     async _focusMap() {
         this._controls().navigate_focus(null, St.DirectionType.TAB_FORWARD, false);
         await this._wait(200);
@@ -999,6 +1069,8 @@ export default class IntegrationProbe extends Extension {
             ['arrowDown', 'T', 'U', 'within the stack'],
             ['arrowDown', 'U', 'U', 'base of the stack'],
             ['arrowLeft', 'U', 'P', 'same height'],
+            ['arrowLeft', 'P', 'P', 'left edge'],
+            ['arrowDown', 'P', 'P', 'base of stack 1'],
         ]) {
             await this._press(combo, 300);
             const name = `${combo} from ${from} focuses ${to} (${note})`;
@@ -1043,6 +1115,7 @@ export default class IntegrationProbe extends Extension {
             `${this._layout()} ${this._structure()}`);
         this._check(this._view().tiles.size === 7, 'map live: still seven tiles after moving V', this._mapRecord());
         this._checkMapMatches('tiles follow the snapshot after moving V');
+        await this._checkFloorAfterRedraw('after moving V (4/3)');
         this._checkFocus('focus stays on the same workspace (P) across the redraw', focusBefore);
 
         // (f) Window change while open: S joins R; GNOME removes S's emptied workspace.
@@ -1062,6 +1135,39 @@ export default class IntegrationProbe extends Extension {
         this._checkFocus('focus stays on P after the window move', id('P'));
         this._report.steps.push({map: 'after window move', layout: this._layout(), structure: this._structure()});
 
+        // (f2) Window change between two workspaces that both stay occupied: S from R's
+        // workspace to Q's. The snapshot does not change, so only the binding's window
+        // notifications (subscribeWindows) can drive the redraw. All probe windows belong
+        // to one app, so icon counts cannot show it; the observable signal is that the
+        // tile button objects were replaced (identity only, the old ones are not touched).
+        const idQ = id('Q');
+        const snapshotBeforeWindowMove = JSON.stringify(binding.model.snapshot);
+        const oldTileQ = this._view().tiles.get(idQ);
+        const oldTileR = this._view().tiles.get(idR);
+        // Control: without a change the tiles stay the same objects, so a late redraw
+        // from (f) cannot be mistaken for one caused by the window move below.
+        await this._wait(600);
+        this._check(this._view().tiles.get(idQ) === oldTileQ && JSON.stringify(binding.model.snapshot) === snapshotBeforeWindowMove,
+            'map live (window path): no redraw and no snapshot change while nothing changes (control)', this._mapRecord());
+        windows.get('S').change_workspace(windows.get('Q').get_workspace());
+        const replaced = await this._waitFor(() => this._layout() === 'P*|R|QS|U|T|V|_' &&
+            this._view()?.tiles.get(idQ) !== undefined && this._view().tiles.get(idQ) !== oldTileQ);
+        const snapshotUnchanged = JSON.stringify(binding.model.snapshot) === snapshotBeforeWindowMove;
+        this._check(replaced && snapshotUnchanged,
+            'map live (window path): S moved from R\'s to Q\'s workspace, snapshot unchanged, Q\'s tile button is a new object ' +
+            '(tile identity is the signal; one app, so icon counts cannot show it)',
+        {layout: this._layout(), snapshotUnchanged, tileQReplaced: this._view()?.tiles.get(idQ) !== oldTileQ,
+            tileRReplaced: this._view()?.tiles.get(idR) !== oldTileR, map: this._mapRecord()});
+        this._check(binding.windowsOf(idQ).length === 2 && binding.windowsOf(idR).length === 1,
+            'map live (window path): windowsOf lists Q and S for Q\'s workspace and only R for R\'s',
+            {q: binding.windowsOf(idQ).map(window => this._names.get(window) ?? null),
+                r: binding.windowsOf(idR).map(window => this._names.get(window) ?? null)});
+        this._checkMapMatches('tiles follow the snapshot after the window-only move');
+        await this._checkFloorAfterRedraw('after the window-only move');
+        this._checkFocus('focus stays on P after the window-only move', id('P'));
+        // The last intended window move: from here on every window keeps this workspace.
+        const homes = new Map([...windows].map(([name, window]) => [name, window.get_workspace()]));
+
         // (g) Overflow: all workspaces in one stack, taller than the 800x600 screen.
         await this._closeOverview();
         while (binding.model.snapshot.columns.length > 1) {
@@ -1072,7 +1178,7 @@ export default class IntegrationProbe extends Extension {
             this._check(result?.kind === 'moved', `map overflow: ${name} onto the top of stack 1`, result);
             await this._wait(200);
         }
-        this._check(this._structure() === '6' && this._layout() === 'P*|RS|Q|U|T|V|_',
+        this._check(this._structure() === '6' && this._layout() === 'P*|R|QS|U|T|V|_',
             'map overflow: one stack of six, native order unchanged', `${this._layout()} ${this._structure()}`);
         await this._openMap('map: overflow entry');
         this._check(await this._waitFor(() => this._view()?.tiles.size === 6 && this._mapProblems().placement.length === 0),
@@ -1108,6 +1214,11 @@ export default class IntegrationProbe extends Extension {
         await this._press('z', 300);
         this._check(await this._waitFor(() => this._controls()._searchController.searchActive),
             'map search: typing on a focused tile opens search', this._ov());
+        // GNOME hides the content (our map) while search is shown; stage two and the
+        // map as chosen content stay.
+        this._check(await this._waitFor(() => !this._view().actor.mapped, 2000),
+            'map search: the map is not mapped while search is active', {mapped: this._view().actor.mapped, ...this._ov()});
+        this._checkOv('map search: stage two with the map as content before Escape', {stage: 2, map: true, search: true});
         await this._press('escape', 300);
         await this._waitFor(() => !this._controls()._searchController.searchActive);
         await this._wait(300);
@@ -1124,6 +1235,9 @@ export default class IntegrationProbe extends Extension {
         const pitch = before.layout.metrics.tileHeight + before.layout.metrics.rowGap;
         const room = before.layout.height - pitch - before.actor.vadjustment.page_size;
         const wanted = room > 2 ? Math.floor(Math.min(60, room / 2)) : 0;
+        // Precondition, not a fallback: without room the scenario would test nothing.
+        this._check(wanted > 0, 'map scroll: precondition: content can keep a distance from the floor after losing a row',
+            {wanted, room, pitch, layoutHeight: before.layout.height, pageSize: before.actor.vadjustment.page_size});
         const adjustment = before.actor.vadjustment;
         adjustment.set_value(adjustment.upper - adjustment.page_size - wanted);
         await this._wait(200);
@@ -1144,14 +1258,14 @@ export default class IntegrationProbe extends Extension {
             Math.max(shrunk.layout.height, shrunk.actor.vadjustment.page_size)) < 1, 2000);
         await this._wait(300);
         const after = shrunk.actor.vadjustment;
-        const stillOverflowing = after.upper > after.page_size + 1;
+        const detail = {gapBefore, value: after.value, upper: after.upper, pageSize: after.page_size,
+            layoutHeight: shrunk.layout.height, reallocated};
+        this._check(after.upper > after.page_size + 1, 'map scroll: precondition: still overflowing after the split', detail);
         const gapAfter = after.upper - (after.value + after.page_size);
-        this._check(stillOverflowing ? Math.abs(gapAfter - gapBefore) <= 1 : after.value <= 1,
-            stillOverflowing ? 'map scroll: redraw while overflowing keeps the distance to the floor'
-                : 'map scroll: redraw that no longer overflows shows the content from 0',
-            {gapBefore, gapAfter, value: after.value, upper: after.upper, pageSize: after.page_size,
-                layoutHeight: shrunk.layout.height, reallocated});
+        this._check(Math.abs(gapAfter - gapBefore) <= 1, 'map scroll: redraw while overflowing keeps the distance to the floor',
+            {...detail, gapAfter});
         this._checkMapMatches('tiles follow the snapshot after the split');
+        await this._checkFloorAfterRedraw('after the split (5/1)');
 
         // (i) Disable while the map is shown and a tile has key focus.
         await this._focusMap();
@@ -1177,15 +1291,18 @@ export default class IntegrationProbe extends Extension {
         this._checkFocus('after re-enable: keyboard focus enters on active P', id('P'));
         await this._closeOverview();
 
-        // (j) Nothing lost: windows exist; only S's workspace went, removed by GNOME by design.
+        // (j) Nothing lost: windows exist; only S's first workspace went, removed by GNOME by design.
         this._check(Main.modalCount === 0 && !Main.overview.visible, 'map: no input grab remains after closing',
             {modal: Main.modalCount, visible: Main.overview.visible});
         this._check([...windows.values()].every(window => global.get_window_actors().some(a => a.meta_window === window)),
             'map: all probe windows still exist');
         const groups = this._layout().split('|').map(part => part.replace('*', ''));
-        this._check(JSON.stringify(groups.filter(part => part !== '_').sort()) === JSON.stringify(['P', 'Q', 'RS', 'T', 'U', 'V']) &&
+        const movedWindows = [...windows].filter(([name, window]) => window.get_workspace() !== homes.get(name)).map(([name]) => name);
+        this._check(movedWindows.length === 0,
+            'map: every window keeps its workspace object since the last intended move (S joined Q in (f2))', {moved: movedWindows});
+        this._check(JSON.stringify(groups.filter(part => part !== '_').sort()) === JSON.stringify(['P', 'QS', 'R', 'T', 'U', 'V']) &&
             groups.filter(part => part === '_').length === 1 && groups.at(-1) === '_',
-        'map: every window keeps its workspace (S joined R by design), one empty end workspace', this._layout());
+        'map: final grouping P, R, QS, U, T, V, one empty end workspace', this._layout());
     }
 
     async _reenable() {

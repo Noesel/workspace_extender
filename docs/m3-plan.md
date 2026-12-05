@@ -1,6 +1,6 @@
 # M3 – Bedienung und Stapelkarte
 
-Status: **in Umsetzung auf `3-feature/m3-stack-map`; P1–P4 umgesetzt, P5–P9 offen.** Planungsrichtung D01–D08 jeweils Option A, bestätigt am 2026-12-03 ([Planentscheidungen](planentscheidungen.md)). Die Umsetzung erfolgt paketweise auf ausdrücklichen Auftrag.
+Status: **in Umsetzung auf `3-feature/m3-stack-map`; P1–P4 und P5a umgesetzt, P5b–P9 offen.** Planungsrichtung D01–D08 jeweils Option A, bestätigt am 2026-12-03 ([Planentscheidungen](planentscheidungen.md)). Die Umsetzung erfolgt paketweise auf ausdrücklichen Auftrag.
 
 Grundlage: [Implementierungsplan](../IMPLEMENTATION_PLAN.md#milestone-m3--bedienung-und-alltagstauglichkeit), [M2-Abnahme](m2-acceptance.md), [Machbarkeit der eigenen Übersicht](m3-overview-feasibility.md), Entscheidungen [0002](decisions/0002-m2-native-dynamic-workspaces.md)–[0005](decisions/0005-m2-no-reserved-stacks-e6.md).
 
@@ -88,7 +88,7 @@ Akzeptanz: Erweiterung des [M2-Integrationstests](../experiments/m2-integration/
 
 ### P3 – Panel-Anzeige (M3.9, D08)
 
-Status: **umgesetzt am 2026-12-03, in der Test-VM bestanden; Abnahmepunkt Bildschirmleser offen** (siehe Grenzen). Der Aktivitäten-Knopf zeigt je Stapel eine Spalte kleiner Punkte auf gemeinsamem Boden, den aktiven Desktop voll deckend. Höher als vier Desktops: Ausschnitt um den aktiven Desktop, abgeschnittene Enden blasser ([Layout](../src/panel/panelIndicatorLayout.ts), [Widget](../src/gnome/panelIndicator.ts)). VM-Läufe auf GNOME 51.0 mit demselben Paket: `--stacks` 81/81, normal 43/43, 4/2/1 57/57, Fehlstart 9/9 ([Ergebnis](m3-stacks-results.json), Quellhashes stimmen). Aufnahmen aus dem Lauf: [4/2/1](images/m3-panel-indicator-421.png), [2/2/3 nach Aus-/Einschalten](images/m3-panel-indicator-223.png).
+Status: **umgesetzt am 2026-12-03, in der Test-VM bestanden; Abnahmepunkt Bildschirmleser offen** (siehe Grenzen). Der Aktivitäten-Knopf zeigt je Stapel eine Spalte kleiner Punkte auf gemeinsamem Boden, den aktiven Desktop voll deckend. Höher als vier Desktops: Ausschnitt um den aktiven Desktop, abgeschnittene Enden blasser ([Layout](../src/panel/panelIndicatorLayout.ts), [Widget](../src/gnome/panelIndicator.ts)). VM-Läufe auf GNOME 51.0 mit demselben Paket: `--stacks` 81/81, normal 43/43, 4/2/1 57/57, Fehlstart 9/9 ([Ergebnis](m3-stacks-results.json), Quellhashes stimmen). Aufnahmen aus dem Lauf: [4/2/1](images/m3-panel-indicator-421.png), [2/2/3 nach Aus-/Einschalten](images/m3-panel-indicator-223.png). Die verlinkten Berichte enthalten inzwischen die P5a-Läufe (ZIP `cb57c3cb…`); die Berichte dieses Laufs stehen in Commit `9080946`.
 
 Befund: GNOMEs `PanelMenu.ButtonBox` misst und platziert nur sein erstes Kind. Ein dahinter angefügtes Widget wurde nie gezeichnet, obwohl alle Strukturprüfungen bestanden; erst eine Bildschirmaufnahme zeigte das. Die Anzeige wird deshalb als erstes Kind eingesetzt, und der Test prüft jetzt auch Position und Zuteilung.
 
@@ -100,7 +100,7 @@ Akzeptanz: VM: Anzeige folgt Navigation, Umsortieren und externer Änderung; Rü
 
 ### P4 – Übersichtsadapter und getrennte Einstiege (M3.3, D01) · **Gate G1**
 
-Status: **umgesetzt am 2026-12-04, in der Test-VM bestanden; G1 bestanden mit Variante A (Nutzerentscheidung vom 2026-12-04).** [Adapter](../src/gnome/overviewIntegration.ts) und [Inhaltskomponente](../src/gnome/stackMapContent.ts) sind Produktcode. Die Karte selbst ist noch ein Platzhalter (P5).
+Status: **umgesetzt am 2026-12-04, in der Test-VM bestanden; G1 bestanden mit Variante A (Nutzerentscheidung vom 2026-12-04).** [Adapter](../src/gnome/overviewIntegration.ts) und [Inhaltskomponente](../src/gnome/stackMapContent.ts) sind Produktcode. Die Karte selbst war hier noch ein Platzhalter; Kacheln folgten in P5a. Ein in P5a gefundener Fehler dieses Pakets (Schalter „Karte ausstehend“ blieb nach Super+Alt+Runter/Hoch während des Übergangs gesetzt) ist dort beschrieben und behoben ([P5a-Befunde](#p5a--kacheln-der-stapelkarte)).
 
 | Einstieg | Ergebnis in der VM |
 |---|---|
@@ -112,7 +112,7 @@ Status: **umgesetzt am 2026-12-04, in der Test-VM bestanden; G1 bestanden mit Va
 
 **Variante A (G1):** Der App-Knopf behält GNOMEs Bedeutung „zweite Stufe ist sichtbar“, auch hinter der Karte, und wird nie zurückgesetzt. Ein erster Entwurf hatte ihn hinter der Karte still zurückgesetzt, damit App-Knopf und Super+A aus der Karte in einem Schritt ins App-Raster führen. Das gelang nur verzögert nach GNOMEs Signalausgabe und hing damit von der Signalreihenfolge ab. Diese Korrektur, GNOMEs privater Schalter `_ignoreShowAppsButtonToggle` und ein eigener Escape-Handler sind entfallen. Der Preis: Aus der Karte ins App-Raster sind es zwei Tastendrücke.
 
-Lauf `--overview` mit 64/64 Prüfungen auf GNOME 51.0, einmal mit erzwungenen und einmal ohne Animationen. Er umfasst Tastaturfokus in der Karte, Suche aus der Karte und zurück, Abschalten aus Karte, App-Raster und Suche mit vollständigem Rückbau sowie unveränderte Fenster und Workspaces ([Ergebnis](m3-overview-product-results.json)). Mit demselben Paket bestanden außerdem `--stacks` 81/81, normal 43/43, 4/2/1 57/57 und Fehlstart 10/10; der Fehlstart prüft jetzt auch, dass die Übersicht nativ bleibt. Quellhashes stimmen. Die Berichte dieser drei M2-Varianten wurden damals nicht abgelegt; seit der Nachprüfung liegen sie vor (unten).
+Lauf `--overview` mit 64/64 Prüfungen auf GNOME 51.0, einmal mit erzwungenen und einmal ohne Animationen. Er umfasst Tastaturfokus in der Karte, Suche aus der Karte und zurück, Abschalten aus Karte, App-Raster und Suche mit vollständigem Rückbau sowie unveränderte Fenster und Workspaces ([Ergebnis](m3-overview-product-results.json)). Mit demselben Paket bestanden außerdem `--stacks` 81/81, normal 43/43, 4/2/1 57/57 und Fehlstart 10/10; der Fehlstart prüft jetzt auch, dass die Übersicht nativ bleibt. Quellhashes stimmen. Die Berichte dieser drei M2-Varianten wurden damals nicht abgelegt; seit der Nachprüfung liegen sie vor (unten). Die verlinkten Berichte enthalten inzwischen die P5a-Läufe (ZIP `cb57c3cb…`); die Berichte dieses Laufs stehen in Commit `9ef98d0`.
 
 Eingriffe: fünf Instanzmethoden umhüllt (zwei aus dem Versuch, dazu `gestureBegin`, `gestureEnd` und `_shiftState`) und zwei Inhaltsreferenzen. Die Hüllen entscheiden nur, welcher Inhalt sichtbar ist, und ändern keinen Zustand von GNOMEs Übersicht. Keine Kopie der Übersichtssteuerung, kein Prototyp geändert, keine Tastenbelegung übernommen.
 
@@ -134,11 +134,44 @@ Befunde und Korrekturen:
 - **Paketprüfung:** Der erste VM-Lauf mit dieser Korrektur scheiterte in allen fünf Varianten, weil das neue Modul nicht im Paket lag (ImportError beim Laden); die lokale ZIP-Prüfung hatte nur die Syntax geprüft. Das Paketskript prüft jetzt zusätzlich, dass jeder relative Import auf eine gepackte Datei zeigt; dieselbe kaputte ZIP wird damit lokal abgelehnt.
 - **Doku:** Statuszeilen im Implementierungsplan und der P3-Status (Bildschirmleser offen) nachgezogen.
 
-Mit dem korrigierten Paket (ZIP SHA-256 `c1e229d5…`) bestanden in der VM: normal 43/43, 4/2/1 57/57, Fehlstart 10/10 ([normal](m3-regression-normal-results.json), [4/2/1](m3-regression-shape-results.json), [Fehlstart](m3-regression-failure-results.json)), `--stacks` 81/81 ([Ergebnis](m3-stacks-results.json)) und `--overview` 64/64 ([Ergebnis](m3-overview-product-results.json)). Die M2-Abnahmeberichte vom 2026-11-28 bleiben unverändert.
+Mit dem korrigierten Paket (ZIP SHA-256 `c1e229d5…`) bestanden in der VM: normal 43/43, 4/2/1 57/57, Fehlstart 10/10 ([normal](m3-regression-normal-results.json), [4/2/1](m3-regression-shape-results.json), [Fehlstart](m3-regression-failure-results.json)), `--stacks` 81/81 ([Ergebnis](m3-stacks-results.json)) und `--overview` 64/64 ([Ergebnis](m3-overview-product-results.json)). Die M2-Abnahmeberichte vom 2026-11-28 bleiben unverändert. Die verlinkten Berichte enthalten inzwischen die P5a-Läufe (ZIP `cb57c3cb…`); die Berichte dieses Laufs stehen in Commit `f1a802d`.
 
 Grenze der Rückverfolgbarkeit: Der ZIP-Hash ist nicht reproduzierbar, weil `gnome-extensions pack` Verzeichniseinträge mit der aktuellen Zeit anlegt; die Dateiinhalte sind bei jedem Build gleich. Ein gespeicherter ZIP-Hash belegt deshalb nur den Lauf, nicht den Commit. Offen: feste Zeitstempel oder Inhaltshashes je Datei im Bericht.
 
 ### P5 – Karte mit einfachen Kacheln (M3.3, D03/D06) · **Gate G2**
+
+Aufgeteilt in P5a (Kacheln, Auswahl, Tastatur, Scrollen, Live-Aktualisierung; umgesetzt) und P5b (Ziehen und Umordnen; offen).
+
+#### P5a – Kacheln der Stapelkarte
+
+Status: **umgesetzt am 2026-12-05, in der Test-VM bestanden.** Die zweite Übersichtsstufe zeigt statt des Platzhalters echte Kacheln:
+
+- Eine Kachel je Desktop auf gemeinsamem Boden (`layoutStackMap`); Nummer = Position im Stapel (1 = Basis); App-Symbole der Fenster (ein Symbol je App, höchstens 4, sonst 3 plus „+N“); aktiver Desktop hervorgehoben (Klasse `active`, Akzentrahmen); sichtbarer Fokusring (`stylesheet.css`).
+- Klick, Enter oder Leertaste auf eine Kachel aktiviert den Desktop über die Anbindung und schließt die Übersicht; ist die ID verschwunden, wird neu gezeichnet. Pfeiltasten folgen `neighbourTile` (an den Rändern bleibt der Fokus), der Einstieg fokussiert die aktive Kachel, Tab wie bisher.
+- Die Karte scrollt als Ganzes (`St.ScrollView`), beginnt bei jedem Einstieg am Boden und zeigt die aktive Kachel, zeigt die fokussierte Kachel, behält die Position bei der Rückkehr aus der Suche und den Abstand zum Boden bei Neuzeichnen während des Öffnens.
+- Live-Neuzeichnen bei Strukturänderungen (`subscribe`) und Fensteränderungen (`subscribeWindows`, neues schreibgeschütztes `windowsOf` der Anbindung), zusammengefasst; der Fokus bleibt über die Desktop-ID erhalten.
+- Dateien: [`stackMapView.ts`](../src/gnome/stackMapView.ts) (neu), [`stackMapContent.ts`](../src/gnome/stackMapContent.ts), [`overviewIntegration.ts`](../src/gnome/overviewIntegration.ts), [`stackMapLayout.ts`](../src/map/stackMapLayout.ts) (`tileMetricsFor`, `tileLabel`), [`workspaceBinding.ts`](../src/gnome/workspaceBinding.ts), [`stylesheet.css`](../stylesheet.css). Das Paket enthält jetzt auch `map/stackMapLayout.js` (Laufzeit-Import, wie in [0006](decisions/0006-m3-stack-map-architecture.md) vorgesehen) und `stylesheet.css`.
+
+Nachweis: Lokal `npm run check` grün, darunter 7 neue Layout-Tests (jetzt 17 Geometrietests). In der Test-VM (GNOME Shell 51.0, GJS 1.90.0, headless, 800×600, Software-Rendering, virtuelle Tastatur) mit einem Paket (ZIP SHA-256 `cb57c3cb…`), abgeschlossen am 2026-12-05: neuer Modus `--map` 156/156 ([Ergebnis](m3-map-results.json)); `--overview` 69/69 mit einer neuen Regressionsprüfung ([Ergebnis](m3-overview-product-results.json)); `--stacks` 81/81 ([Ergebnis](m3-stacks-results.json)); normal 43/43, 4/2/1 57/57, Fehlstart 10/10 ([normal](m3-regression-normal-results.json), [4/2/1](m3-regression-shape-results.json), [Fehlstart](m3-regression-failure-results.json)). Der Kartenausschnitt war in der VM 400 px hoch; 4/2/1 lief bereits über (Layout 520 px), für den Überlauf diente ein Stapel aus sechs Desktops (754 px). Gemessene Scrollwerte: erster Einstieg 32 statt Boden 120, um die aktive oberste Kachel Q zu zeigen, Wiedereinstieg am Boden, Rückkehr aus der Suche unverändert, Neuzeichnen behielt 60 px Abstand zum Boden.
+
+Befunde während P5a (alle behoben):
+
+- **Review:** Fenstermeldungen konnten während eigener Operationen der Anbindung laufen; sie werden jetzt erst nach einem nicht beschäftigten Abgleich zugestellt. Nur durch Code-Review und die bestandenen Läufe indirekt abgesichert, keine gezielte Prüfung.
+- **Review:** Ein Wiedereinstieg in einer späteren Übersichtssitzung behielt eine veraltete Scrollposition; jeder Einstieg beginnt jetzt am Boden.
+- **Fehler aus P4** (Review, in der VM reproduziert): Auf der Karte ließ Super+Alt+Runter und danach Super+Alt+Hoch während des Übergangs einen internen Schalter „Karte ausstehend“ gesetzt; der nächste App-Raster-Einstieg zeigte dann die Karte statt des App-Rasters. Reproduziert mit einer programmatischen Regressionsprüfung (direkte `_shiftState`-Aufrufe; der Tastenweg selbst wurde nicht in der VM ausgelöst) im animierten `--overview`-Durchgang (vorher: Stufe 2, Karte sichtbar, App-Knopf gewählt), behoben in `overviewIntegration.ts` (Schalter wird zurückgesetzt, sobald der Übergang endet), danach bestanden.
+- **Probe:** Der VM-Lauf betritt die Karte über die Fensteransicht und Super+Alt+Hoch; zweimal Super erreichte in diesem Lauf die zweite Stufe nicht. Ob ein zweites Super auf die zweite Stufe schaltet, entscheidet GNOMEs Overlay-Key-Handler (`overviewControls.js`, gelesen in 51.1; die VM läuft 51.0). Warum es in diesem Lauf scheiterte, ist nicht untersucht (vermutlich Timing); `--overview` deckt zweimal Super mit und ohne erzwungene Animationen ab.
+
+Bekannte Instabilität: Ein `--map`-Lauf scheiterte bei Prüfung 3 `V still focused` im bestehenden 4/2/1-Aufbau (`_focusAndStep`, vor jeder Kartenbedienung); zwei Wiederholungen bestanden mit 156/156. Die Prüfung wurde nicht gelockert (siehe [Versuchs-README](../experiments/m2-integration/README.md)).
+
+Grenzen: Kein echter Mausklick und kein Mausrad in der VM (nur Tastatur; ein manueller Test des Nutzers in der VM-Oberfläche zeigte eine funktionierende Karte, ohne strukturiertes Protokoll). Leertaste auf einer Kachel und die Auswahl einer verschwundenen Kachel sind nur im Code, nicht in der VM geprüft. Die Probe nutzt nur eine App; mehrere Apps je Kachel, Symbolreihenfolge und „+N“ sind nicht geprüft. Keine Hardware, Skalierung, hoher Kontrast; Bildschirmleser nicht geprüft (Bezeichnungen sind gesetzt). Keine Live-Vorschauen (P6), keine Übersetzungen.
+
+Offen aus P5a (nicht erledigt): (a) Zwei Aufwärtsverschiebungen während des Übergangs (dreimal schnell Super oder zweimal Super+Alt+Hoch während des Übergangs) könnten laut Code-Review im App-Raster statt auf der Karte landen (nicht reproduziert; bereits vor P5a vorhanden); (b) den 4/2/1-Aufbau gegen die Fokus-Instabilität robust machen; (c) der ZIP-Hash ist nicht reproduzierbar (siehe Nachprüfung oben).
+
+#### P5b – Ziehen und Umordnen (offen)
+
+Status: **offen.** Umfang: Ziehen ganzer Desktops mit Einfügemarke, Abbruch per Escape oder Ablegen außerhalb, Randscrollen, Umordnen per Tastatur nach Q6 (entschieden 2026-12-05). G2 (Hardwaremessung) folgt nach P5b.
+
+#### Gesamtumfang und Akzeptanz P5
 
 Umfang: Kacheln ohne Live-Vorschau (Nummer, App-Symbole der Fenster). Auswahl per Klick/Enter, Tastaturnavigation in beiden Achsen, Scrollen des Ausschnitts, Ziehen ganzer Desktops mit Einfügemarke, Abbruch per Escape oder Ablegen außerhalb, Randscrollen, Umordnen per Tastatur (Vorschlag: gegriffene Kachel mit Pfeiltasten bewegen).
 
@@ -185,6 +218,7 @@ Die VM liefert Software-Rendering und keine echten Touchpad-Ereignisse. Ihre Erg
 | Q3 | Wo laufen Hardware-, Touchpad- und Zweitmonitortests? | **Entschieden 2026-12-03:** separates Testbenutzerkonto auf echter Hardware, nie die Arbeitssitzung. | G2, G3, P8, P9 |
 | Q4 | Was zeigt zweimaliges Drücken von Super (nativ: App-Raster)? | **Entschieden 2026-12-03: Stapelkarte**, als Tastatur-Gegenstück zur zweiten Hoch-Geste. Super+A und App-Knopf bleiben App-Raster. Eigener Abnahmefall in P4. | P4 |
 | Q5 | Standardkürzel für D07. | **Super+Ctrl+Shift+Hoch** (`move-to-new-workspace-top`), analog zu „neue Spalte rechts“; am 2026-12-03 auf GNOME 51.0 und 51.1 als frei geprüft, änderbar. | P2 |
+| Q6 | Wie wird eine Kachel per Tastatur umsortiert? | **Entschieden 2026-12-05: Strg halten.** Strg+Pfeil greift die fokussierte Kachel und bewegt eine Einfügemarke wie beim Ziehen; Loslassen von Strg legt ab, Escape bricht ab. Eine einzige native Änderung beim Ablegen (D03-A). Verworfen: eigener Greif-Modus (zusätzlicher Zustand), sofortiges Verschieben je Tastendruck (weicht von D03-A ab, kein Abbruch), nur Maus in P5b (Barrierefreiheitslücke). | P5b |
 
 ## Branch und Reihenfolge
 

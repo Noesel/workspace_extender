@@ -175,10 +175,15 @@ export class OverviewIntegration {
             const result = original.apply(this, args as never[]);
             const transition = owner.#adjustment.get_transition('value');
             if (owner.#mapPending && transition) {
-                const id = transition.connect('stopped', (_transition: Clutter.Transition, finished: boolean) => {
+                // GNOME's ease helper connects to 'stopped' before us and runs its
+                // onComplete (which checks the apps button) synchronously, so by now
+                // the button handler has consumed the flag if it was going to. When
+                // the button was already checked (this UP interrupted a DOWN ease whose
+                // onComplete never ran), no notify::checked comes and the flag would
+                // stay set; reset it in every case (verified in the VM, 2026-12-05).
+                const id = transition.connect('stopped', () => {
                     transition.disconnect(id);
-                    if (!finished)
-                        owner.#mapPending = false;
+                    owner.#mapPending = false;
                 });
             } else {
                 owner.#mapPending = false;

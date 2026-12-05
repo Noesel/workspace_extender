@@ -1,0 +1,3484 @@
+{
+  "shell": "51.0",
+  "steps": [
+    {
+      "combo": "newColumnRight",
+      "expected": "PQRSTU|V*|_",
+      "layout": "PQRSTU|V*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "PQRSTU*|V|_",
+      "layout": "PQRSTU*|V|_"
+    },
+    {
+      "combo": "newColumnRight",
+      "expected": "PQRST|U*|V|_",
+      "layout": "PQRST|U*|V|_"
+    },
+    {
+      "combo": "left",
+      "expected": "PQRST*|U|V|_",
+      "layout": "PQRST*|U|V|_"
+    },
+    {
+      "combo": "moveRight",
+      "expected": "PQRS|TU*|V|_",
+      "layout": "PQRS|TU*|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "PQRS|U|T*|V|_",
+      "layout": "PQRS|U|T*|V|_"
+    },
+    {
+      "combo": "left",
+      "expected": "PQRS*|U|T|V|_",
+      "layout": "PQRS*|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "PQR|S*|U|T|V|_",
+      "layout": "PQR|S*|U|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "PQR*|S|U|T|V|_",
+      "layout": "PQR*|S|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "PQ|RS*|U|T|V|_",
+      "layout": "PQ|RS*|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "PQ|S|R*|U|T|V|_",
+      "layout": "PQ|S|R*|U|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "PQ|S*|R|U|T|V|_",
+      "layout": "PQ|S*|R|U|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "PQ*|S|R|U|T|V|_",
+      "layout": "PQ*|S|R|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "P|QS*|R|U|T|V|_",
+      "layout": "P|QS*|R|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "P|S|QR*|U|T|V|_",
+      "layout": "P|S|QR*|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "P|S|R|Q*|U|T|V|_",
+      "layout": "P|S|R|Q*|U|T|V|_"
+    },
+    {
+      "overview": "map: Super+Alt+Up from the window picker shows the map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "arrowRight from V focuses V (right edge): map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "arrowUp from T focuses T (top of the stack): map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "arrowDown from U focuses U (base of the stack): map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "arrowLeft from P focuses P (left edge): map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "arrowDown from P focuses P (base of stack 1): map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "map: Super+Alt+Up shows the map again",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "map": "after window move",
+      "layout": "P*|RS|Q|U|T|V|_",
+      "structure": "3/3"
+    },
+    {
+      "overview": "map search: stage two with the map as content before Escape",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": true
+      }
+    },
+    {
+      "overview": "map search: Escape returns to the map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "native app grid after disable from map with tiles",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "product extension active",
+      "passed": true
+    },
+    {
+      "name": "start: one column plus GNOME end workspace",
+      "passed": true,
+      "detail": "PQRSTUV*|_"
+    },
+    {
+      "name": "V still focused",
+      "passed": true,
+      "detail": "V"
+    },
+    {
+      "name": "newColumnRight -> PQRSTU|V*|_",
+      "passed": true,
+      "detail": "PQRSTU|V*|_"
+    },
+    {
+      "name": "left -> PQRSTU*|V|_",
+      "passed": true,
+      "detail": "PQRSTU*|V|_"
+    },
+    {
+      "name": "U still focused",
+      "passed": true,
+      "detail": "U"
+    },
+    {
+      "name": "newColumnRight -> PQRST|U*|V|_",
+      "passed": true,
+      "detail": "PQRST|U*|V|_"
+    },
+    {
+      "name": "left -> PQRST*|U|V|_",
+      "passed": true,
+      "detail": "PQRST*|U|V|_"
+    },
+    {
+      "name": "T still focused",
+      "passed": true,
+      "detail": "T"
+    },
+    {
+      "name": "moveRight -> PQRS|TU*|V|_",
+      "passed": true,
+      "detail": "PQRS|TU*|V|_"
+    },
+    {
+      "name": "T still focused",
+      "passed": true,
+      "detail": "T"
+    },
+    {
+      "name": "moveUp -> PQRS|U|T*|V|_",
+      "passed": true,
+      "detail": "PQRS|U|T*|V|_"
+    },
+    {
+      "name": "left -> PQRS*|U|T|V|_",
+      "passed": true,
+      "detail": "PQRS*|U|T|V|_"
+    },
+    {
+      "name": "S still focused",
+      "passed": true,
+      "detail": "S"
+    },
+    {
+      "name": "moveUp -> PQR|S*|U|T|V|_",
+      "passed": true,
+      "detail": "PQR|S*|U|T|V|_"
+    },
+    {
+      "name": "down -> PQR*|S|U|T|V|_",
+      "passed": true,
+      "detail": "PQR*|S|U|T|V|_"
+    },
+    {
+      "name": "R still focused",
+      "passed": true,
+      "detail": "R"
+    },
+    {
+      "name": "moveUp -> PQ|RS*|U|T|V|_",
+      "passed": true,
+      "detail": "PQ|RS*|U|T|V|_"
+    },
+    {
+      "name": "R still focused",
+      "passed": true,
+      "detail": "R"
+    },
+    {
+      "name": "moveUp -> PQ|S|R*|U|T|V|_",
+      "passed": true,
+      "detail": "PQ|S|R*|U|T|V|_"
+    },
+    {
+      "name": "down -> PQ|S*|R|U|T|V|_",
+      "passed": true,
+      "detail": "PQ|S*|R|U|T|V|_"
+    },
+    {
+      "name": "down -> PQ*|S|R|U|T|V|_",
+      "passed": true,
+      "detail": "PQ*|S|R|U|T|V|_"
+    },
+    {
+      "name": "Q still focused",
+      "passed": true,
+      "detail": "Q"
+    },
+    {
+      "name": "moveUp -> P|QS*|R|U|T|V|_",
+      "passed": true,
+      "detail": "P|QS*|R|U|T|V|_"
+    },
+    {
+      "name": "Q still focused",
+      "passed": true,
+      "detail": "Q"
+    },
+    {
+      "name": "moveUp -> P|S|QR*|U|T|V|_",
+      "passed": true,
+      "detail": "P|S|QR*|U|T|V|_"
+    },
+    {
+      "name": "Q still focused",
+      "passed": true,
+      "detail": "Q"
+    },
+    {
+      "name": "moveUp -> P|S|R|Q*|U|T|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q*|U|T|V|_"
+    },
+    {
+      "name": "stacks of 4, 2 and 1 workspaces built",
+      "passed": true
+    },
+    {
+      "name": "map: 4/2/1 start",
+      "passed": true,
+      "detail": "P|S|R|Q*|U|T|V|_ 4/2/1"
+    },
+    {
+      "name": "map: overview integration with map view active",
+      "passed": true
+    },
+    {
+      "name": "overview: map: Super+Alt+Up from the window picker shows the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map: seven tiles drawn for 4/2/1",
+      "passed": true,
+      "detail": {
+        "stacks": "P,S,R,Q / U,T / V",
+        "tiles": 7,
+        "focused": "Q",
+        "scroll": {
+          "value": 32,
+          "pageSize": 400,
+          "upper": 520,
+          "layoutHeight": 520
+        }
+      }
+    },
+    {
+      "name": "map tiles: column and row of every tile follow the snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "P,S,R,Q / U,T / V",
+        "tiles": 7,
+        "focused": "Q",
+        "scroll": {
+          "value": 32,
+          "pageSize": 400,
+          "upper": 520,
+          "layoutHeight": 520
+        }
+      }
+    },
+    {
+      "name": "map geometry: 4/2/1: tile actors are allocated at their layout rectangles",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "column": 0,
+          "row": 0,
+          "layout": [
+            32,
+            383,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            383,
+            140,
+            105
+          ],
+          "stageX": 158,
+          "stageBottom": 565,
+          "allocated": true
+        },
+        {
+          "name": "S",
+          "column": 0,
+          "row": 1,
+          "layout": [
+            32,
+            266,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            266,
+            140,
+            105
+          ],
+          "stageX": 158,
+          "stageBottom": 448,
+          "allocated": true
+        },
+        {
+          "name": "R",
+          "column": 0,
+          "row": 2,
+          "layout": [
+            32,
+            149,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            149,
+            140,
+            105
+          ],
+          "stageX": 158,
+          "stageBottom": 331,
+          "allocated": true
+        },
+        {
+          "name": "Q",
+          "column": 0,
+          "row": 3,
+          "layout": [
+            32,
+            32,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            32,
+            140,
+            105
+          ],
+          "stageX": 158,
+          "stageBottom": 214,
+          "allocated": true
+        },
+        {
+          "name": "U",
+          "column": 1,
+          "row": 0,
+          "layout": [
+            204,
+            383,
+            140,
+            105
+          ],
+          "allocation": [
+            204,
+            383,
+            140,
+            105
+          ],
+          "stageX": 330,
+          "stageBottom": 565,
+          "allocated": true
+        },
+        {
+          "name": "T",
+          "column": 1,
+          "row": 1,
+          "layout": [
+            204,
+            266,
+            140,
+            105
+          ],
+          "allocation": [
+            204,
+            266,
+            140,
+            105
+          ],
+          "stageX": 330,
+          "stageBottom": 448,
+          "allocated": true
+        },
+        {
+          "name": "V",
+          "column": 2,
+          "row": 0,
+          "layout": [
+            376,
+            383,
+            140,
+            105
+          ],
+          "allocation": [
+            376,
+            383,
+            140,
+            105
+          ],
+          "stageX": 502,
+          "stageBottom": 565,
+          "allocated": true
+        }
+      ]
+    },
+    {
+      "name": "map geometry: 4/2/1: base tiles stand on a common floor",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "column": 0,
+          "row": 0,
+          "layout": [
+            32,
+            383,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            383,
+            140,
+            105
+          ],
+          "stageX": 158,
+          "stageBottom": 565,
+          "allocated": true
+        },
+        {
+          "name": "U",
+          "column": 1,
+          "row": 0,
+          "layout": [
+            204,
+            383,
+            140,
+            105
+          ],
+          "allocation": [
+            204,
+            383,
+            140,
+            105
+          ],
+          "stageX": 330,
+          "stageBottom": 565,
+          "allocated": true
+        },
+        {
+          "name": "V",
+          "column": 2,
+          "row": 0,
+          "layout": [
+            376,
+            383,
+            140,
+            105
+          ],
+          "allocation": [
+            376,
+            383,
+            140,
+            105
+          ],
+          "stageX": 502,
+          "stageBottom": 565,
+          "allocated": true
+        }
+      ]
+    },
+    {
+      "name": "map geometry: 4/2/1: x grows with the stack index",
+      "passed": true,
+      "detail": [
+        [
+          "P",
+          32,
+          158
+        ],
+        [
+          "U",
+          204,
+          330
+        ],
+        [
+          "V",
+          376,
+          502
+        ]
+      ]
+    },
+    {
+      "name": "map geometry: 4/2/1: y decreases with the row",
+      "passed": true,
+      "detail": [
+        [
+          "P",
+          0,
+          0,
+          383,
+          565
+        ],
+        [
+          "S",
+          0,
+          1,
+          266,
+          448
+        ],
+        [
+          "R",
+          0,
+          2,
+          149,
+          331
+        ],
+        [
+          "Q",
+          0,
+          3,
+          32,
+          214
+        ],
+        [
+          "U",
+          1,
+          0,
+          383,
+          565
+        ],
+        [
+          "T",
+          1,
+          1,
+          266,
+          448
+        ],
+        [
+          "V",
+          2,
+          0,
+          383,
+          565
+        ]
+      ]
+    },
+    {
+      "name": "map tiles: number is the position in the stack; accessible name \"Stack c of n, workspace r of m\"",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "map tiles: Q reads \"Stack 1 of 3, workspace 4 of 4\" with number 4",
+      "passed": true,
+      "detail": {
+        "accessible": "Stack 1 of 3, workspace 4 of 4",
+        "number": "4"
+      }
+    },
+    {
+      "name": "map tiles: exactly the tile of active Q has class active",
+      "passed": true,
+      "detail": [
+        "Q"
+      ]
+    },
+    {
+      "name": "map tiles: every icon row shows exactly one app icon",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "icons": 1,
+          "kinds": [
+            "St_Icon"
+          ],
+          "apps": [
+            "window:1"
+          ]
+        },
+        {
+          "name": "S",
+          "icons": 1,
+          "kinds": [
+            "St_Icon"
+          ],
+          "apps": [
+            "window:1"
+          ]
+        },
+        {
+          "name": "R",
+          "icons": 1,
+          "kinds": [
+            "St_Icon"
+          ],
+          "apps": [
+            "window:1"
+          ]
+        },
+        {
+          "name": "Q",
+          "icons": 1,
+          "kinds": [
+            "St_Icon"
+          ],
+          "apps": [
+            "window:1"
+          ]
+        },
+        {
+          "name": "U",
+          "icons": 1,
+          "kinds": [
+            "St_Icon"
+          ],
+          "apps": [
+            "window:1"
+          ]
+        },
+        {
+          "name": "T",
+          "icons": 1,
+          "kinds": [
+            "St_Icon"
+          ],
+          "apps": [
+            "window:1"
+          ]
+        },
+        {
+          "name": "V",
+          "icons": 1,
+          "kinds": [
+            "St_Icon"
+          ],
+          "apps": [
+            "window:1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "map scroll: first entry starts at the floor and reveals active Q",
+      "passed": true,
+      "detail": {
+        "value": 32,
+        "expected": 32,
+        "upper": 520,
+        "pageSize": 400
+      }
+    },
+    {
+      "name": "map scroll: active Q fully visible on first entry",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          32,
+          32,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 32,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 520
+        },
+        "stageTile": [
+          158,
+          109,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: keyboard focus enters the map on active Q",
+      "passed": true,
+      "detail": {
+        "expected": "Q",
+        "focused": "Q",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: Q fully visible after focus entry",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          32,
+          32,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 32,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 520
+        },
+        "stageTile": [
+          158,
+          109,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: arrowRight from Q focuses T (height limited to the top of stack 2)",
+      "passed": true,
+      "detail": {
+        "expected": "T",
+        "focused": "T",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: arrowRight from Q focuses T (height limited to the top of stack 2): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          204,
+          266,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 32,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 520
+        },
+        "stageTile": [
+          330,
+          343,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: arrowRight from T focuses V (height limited to the top of stack 3)",
+      "passed": true,
+      "detail": {
+        "expected": "V",
+        "focused": "V",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: arrowRight from T focuses V (height limited to the top of stack 3): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          376,
+          383,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 88,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 520
+        },
+        "stageTile": [
+          502,
+          404,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: arrowRight from V focuses V (right edge)",
+      "passed": true,
+      "detail": {
+        "expected": "V",
+        "focused": "V",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: arrowRight from V focuses V (right edge): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          376,
+          383,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 88,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 520
+        },
+        "stageTile": [
+          502,
+          404,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "overview: arrowRight from V focuses V (right edge): map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: arrowLeft from V focuses U (same height)",
+      "passed": true,
+      "detail": {
+        "expected": "U",
+        "focused": "U",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: arrowLeft from V focuses U (same height): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          204,
+          383,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 88,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 520
+        },
+        "stageTile": [
+          330,
+          404,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: arrowUp from U focuses T (within the stack)",
+      "passed": true,
+      "detail": {
+        "expected": "T",
+        "focused": "T",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: arrowUp from U focuses T (within the stack): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          204,
+          266,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 88,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 520
+        },
+        "stageTile": [
+          330,
+          287,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: arrowUp from T focuses T (top of the stack)",
+      "passed": true,
+      "detail": {
+        "expected": "T",
+        "focused": "T",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: arrowUp from T focuses T (top of the stack): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          204,
+          266,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 88,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 520
+        },
+        "stageTile": [
+          330,
+          287,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "overview: arrowUp from T focuses T (top of the stack): map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: arrowDown from T focuses U (within the stack)",
+      "passed": true,
+      "detail": {
+        "expected": "U",
+        "focused": "U",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: arrowDown from T focuses U (within the stack): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          204,
+          383,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 88,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 520
+        },
+        "stageTile": [
+          330,
+          404,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: arrowDown from U focuses U (base of the stack)",
+      "passed": true,
+      "detail": {
+        "expected": "U",
+        "focused": "U",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: arrowDown from U focuses U (base of the stack): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          204,
+          383,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 88,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 520
+        },
+        "stageTile": [
+          330,
+          404,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "overview: arrowDown from U focuses U (base of the stack): map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: arrowLeft from U focuses P (same height)",
+      "passed": true,
+      "detail": {
+        "expected": "P",
+        "focused": "P",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: arrowLeft from U focuses P (same height): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          32,
+          383,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 88,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 520
+        },
+        "stageTile": [
+          158,
+          404,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: arrowLeft from P focuses P (left edge)",
+      "passed": true,
+      "detail": {
+        "expected": "P",
+        "focused": "P",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: arrowLeft from P focuses P (left edge): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          32,
+          383,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 88,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 520
+        },
+        "stageTile": [
+          158,
+          404,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "overview: arrowLeft from P focuses P (left edge): map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: arrowDown from P focuses P (base of stack 1)",
+      "passed": true,
+      "detail": {
+        "expected": "P",
+        "focused": "P",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: arrowDown from P focuses P (base of stack 1): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          32,
+          383,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 88,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 520
+        },
+        "stageTile": [
+          158,
+          404,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "overview: arrowDown from P focuses P (base of stack 1): map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map select: Return on P closes the overview",
+      "passed": true,
+      "detail": {
+        "visible": false,
+        "stage": 0,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": false,
+        "tracker": false,
+        "modal": 0,
+        "search": false
+      }
+    },
+    {
+      "name": "map select: Return on P activates P, windows unchanged",
+      "passed": true,
+      "detail": "P*|S|R|Q|U|T|V|_"
+    },
+    {
+      "name": "overview: map: Super+Alt+Up shows the map again",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map tiles: re-entry shows the current snapshot with P active",
+      "passed": true,
+      "detail": {
+        "stacks": "P,S,R,Q / U,T / V",
+        "tiles": 7,
+        "focused": "P",
+        "scroll": {
+          "value": 120,
+          "pageSize": 400,
+          "upper": 520,
+          "layoutHeight": 520
+        }
+      }
+    },
+    {
+      "name": "map scroll: re-entry starts at the floor",
+      "passed": true,
+      "detail": {
+        "value": 120,
+        "floor": 120,
+        "before": 88
+      }
+    },
+    {
+      "name": "map focus: re-entry: keyboard focus enters on active P",
+      "passed": true,
+      "detail": {
+        "expected": "P",
+        "focused": "P",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map live: binding moves V onto the top of stack 2",
+      "passed": true,
+      "detail": {
+        "kind": "moved",
+        "columnId": "column-3",
+        "sourceColumnRemoved": true
+      }
+    },
+    {
+      "name": "map live: redraw shows V in stack 2, row 3, and stack 3 gone",
+      "passed": true,
+      "detail": {
+        "stacks": "P,S,R,Q / U,T,V",
+        "tiles": 7,
+        "focused": "P",
+        "scroll": {
+          "value": 120,
+          "pageSize": 400,
+          "upper": 520,
+          "layoutHeight": 520
+        }
+      }
+    },
+    {
+      "name": "map live: 4/3 after moving V",
+      "passed": true,
+      "detail": "P*|S|R|Q|U|T|V|_ 4/3"
+    },
+    {
+      "name": "map live: still seven tiles after moving V",
+      "passed": true,
+      "detail": {
+        "stacks": "P,S,R,Q / U,T,V",
+        "tiles": 7,
+        "focused": "P",
+        "scroll": {
+          "value": 120,
+          "pageSize": 400,
+          "upper": 520,
+          "layoutHeight": 520
+        }
+      }
+    },
+    {
+      "name": "map tiles: tiles follow the snapshot after moving V",
+      "passed": true,
+      "detail": {
+        "stacks": "P,S,R,Q / U,T,V",
+        "tiles": 7,
+        "focused": "P",
+        "scroll": {
+          "value": 120,
+          "pageSize": 400,
+          "upper": 520,
+          "layoutHeight": 520
+        }
+      }
+    },
+    {
+      "name": "map geometry: after moving V (4/3): tile actors are allocated at their layout rectangles",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "column": 0,
+          "row": 0,
+          "layout": [
+            32,
+            383,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            383,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 477,
+          "allocated": true
+        },
+        {
+          "name": "S",
+          "column": 0,
+          "row": 1,
+          "layout": [
+            32,
+            266,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            266,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 360,
+          "allocated": true
+        },
+        {
+          "name": "R",
+          "column": 0,
+          "row": 2,
+          "layout": [
+            32,
+            149,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            149,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 243,
+          "allocated": true
+        },
+        {
+          "name": "Q",
+          "column": 0,
+          "row": 3,
+          "layout": [
+            32,
+            32,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            32,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 126,
+          "allocated": true
+        },
+        {
+          "name": "U",
+          "column": 1,
+          "row": 0,
+          "layout": [
+            204,
+            383,
+            140,
+            105
+          ],
+          "allocation": [
+            204,
+            383,
+            140,
+            105
+          ],
+          "stageX": 416,
+          "stageBottom": 477,
+          "allocated": true
+        },
+        {
+          "name": "T",
+          "column": 1,
+          "row": 1,
+          "layout": [
+            204,
+            266,
+            140,
+            105
+          ],
+          "allocation": [
+            204,
+            266,
+            140,
+            105
+          ],
+          "stageX": 416,
+          "stageBottom": 360,
+          "allocated": true
+        },
+        {
+          "name": "V",
+          "column": 1,
+          "row": 2,
+          "layout": [
+            204,
+            149,
+            140,
+            105
+          ],
+          "allocation": [
+            204,
+            149,
+            140,
+            105
+          ],
+          "stageX": 416,
+          "stageBottom": 243,
+          "allocated": true
+        }
+      ]
+    },
+    {
+      "name": "map geometry: after moving V (4/3): base tiles stand on a common floor",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "column": 0,
+          "row": 0,
+          "layout": [
+            32,
+            383,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            383,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 477,
+          "allocated": true
+        },
+        {
+          "name": "U",
+          "column": 1,
+          "row": 0,
+          "layout": [
+            204,
+            383,
+            140,
+            105
+          ],
+          "allocation": [
+            204,
+            383,
+            140,
+            105
+          ],
+          "stageX": 416,
+          "stageBottom": 477,
+          "allocated": true
+        }
+      ]
+    },
+    {
+      "name": "map geometry: after moving V (4/3): x grows with the stack index",
+      "passed": true,
+      "detail": [
+        [
+          "P",
+          32,
+          244
+        ],
+        [
+          "U",
+          204,
+          416
+        ]
+      ]
+    },
+    {
+      "name": "map geometry: after moving V (4/3): y decreases with the row",
+      "passed": true,
+      "detail": [
+        [
+          "P",
+          0,
+          0,
+          383,
+          477
+        ],
+        [
+          "S",
+          0,
+          1,
+          266,
+          360
+        ],
+        [
+          "R",
+          0,
+          2,
+          149,
+          243
+        ],
+        [
+          "Q",
+          0,
+          3,
+          32,
+          126
+        ],
+        [
+          "U",
+          1,
+          0,
+          383,
+          477
+        ],
+        [
+          "T",
+          1,
+          1,
+          266,
+          360
+        ],
+        [
+          "V",
+          1,
+          2,
+          149,
+          243
+        ]
+      ]
+    },
+    {
+      "name": "map focus: focus stays on the same workspace (P) across the redraw",
+      "passed": true,
+      "detail": {
+        "expected": "P",
+        "focused": "P",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map live: S moved onto R, GNOME removed the emptied workspace, six tiles",
+      "passed": true,
+      "detail": {
+        "layout": "P*|RS|Q|U|T|V|_",
+        "structure": "3/3",
+        "map": {
+          "stacks": "P,RS,Q / U,T,V",
+          "tiles": 6,
+          "focused": "P",
+          "scroll": {
+            "value": 3,
+            "pageSize": 400,
+            "upper": 403,
+            "layoutHeight": 403
+          }
+        }
+      }
+    },
+    {
+      "name": "map live: R's icon row shows one icon per distinct app of R and S",
+      "passed": true,
+      "detail": {
+        "windows": 2,
+        "icons": 1,
+        "apps": [
+          "window:1"
+        ]
+      }
+    },
+    {
+      "name": "map tiles: tiles follow the snapshot after the window move",
+      "passed": true,
+      "detail": {
+        "stacks": "P,RS,Q / U,T,V",
+        "tiles": 6,
+        "focused": "P",
+        "scroll": {
+          "value": 3,
+          "pageSize": 400,
+          "upper": 403,
+          "layoutHeight": 403
+        }
+      }
+    },
+    {
+      "name": "map focus: focus stays on P after the window move",
+      "passed": true,
+      "detail": {
+        "expected": "P",
+        "focused": "P",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map live (window path): no redraw and no snapshot change while nothing changes (control)",
+      "passed": true,
+      "detail": {
+        "stacks": "P,RS,Q / U,T,V",
+        "tiles": 6,
+        "focused": "P",
+        "scroll": {
+          "value": 3,
+          "pageSize": 400,
+          "upper": 403,
+          "layoutHeight": 403
+        }
+      }
+    },
+    {
+      "name": "map live (window path): S moved from R's to Q's workspace, snapshot unchanged, Q's tile button is a new object (tile identity is the signal; one app, so icon counts cannot show it)",
+      "passed": true,
+      "detail": {
+        "layout": "P*|R|QS|U|T|V|_",
+        "snapshotUnchanged": true,
+        "tileQReplaced": true,
+        "tileRReplaced": true,
+        "map": {
+          "stacks": "P,R,QS / U,T,V",
+          "tiles": 6,
+          "focused": "P",
+          "scroll": {
+            "value": 3,
+            "pageSize": 400,
+            "upper": 403,
+            "layoutHeight": 403
+          }
+        }
+      }
+    },
+    {
+      "name": "map live (window path): windowsOf lists Q and S for Q's workspace and only R for R's",
+      "passed": true,
+      "detail": {
+        "q": [
+          "Q",
+          "S"
+        ],
+        "r": [
+          "R"
+        ]
+      }
+    },
+    {
+      "name": "map tiles: tiles follow the snapshot after the window-only move",
+      "passed": true,
+      "detail": {
+        "stacks": "P,R,QS / U,T,V",
+        "tiles": 6,
+        "focused": "P",
+        "scroll": {
+          "value": 3,
+          "pageSize": 400,
+          "upper": 403,
+          "layoutHeight": 403
+        }
+      }
+    },
+    {
+      "name": "map geometry: after the window-only move: tile actors are allocated at their layout rectangles",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "column": 0,
+          "row": 0,
+          "layout": [
+            32,
+            266,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            266,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 477,
+          "allocated": true
+        },
+        {
+          "name": "R",
+          "column": 0,
+          "row": 1,
+          "layout": [
+            32,
+            149,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            149,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 360,
+          "allocated": true
+        },
+        {
+          "name": "QS",
+          "column": 0,
+          "row": 2,
+          "layout": [
+            32,
+            32,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            32,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 243,
+          "allocated": true
+        },
+        {
+          "name": "U",
+          "column": 1,
+          "row": 0,
+          "layout": [
+            204,
+            266,
+            140,
+            105
+          ],
+          "allocation": [
+            204,
+            266,
+            140,
+            105
+          ],
+          "stageX": 416,
+          "stageBottom": 477,
+          "allocated": true
+        },
+        {
+          "name": "T",
+          "column": 1,
+          "row": 1,
+          "layout": [
+            204,
+            149,
+            140,
+            105
+          ],
+          "allocation": [
+            204,
+            149,
+            140,
+            105
+          ],
+          "stageX": 416,
+          "stageBottom": 360,
+          "allocated": true
+        },
+        {
+          "name": "V",
+          "column": 1,
+          "row": 2,
+          "layout": [
+            204,
+            32,
+            140,
+            105
+          ],
+          "allocation": [
+            204,
+            32,
+            140,
+            105
+          ],
+          "stageX": 416,
+          "stageBottom": 243,
+          "allocated": true
+        }
+      ]
+    },
+    {
+      "name": "map geometry: after the window-only move: base tiles stand on a common floor",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "column": 0,
+          "row": 0,
+          "layout": [
+            32,
+            266,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            266,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 477,
+          "allocated": true
+        },
+        {
+          "name": "U",
+          "column": 1,
+          "row": 0,
+          "layout": [
+            204,
+            266,
+            140,
+            105
+          ],
+          "allocation": [
+            204,
+            266,
+            140,
+            105
+          ],
+          "stageX": 416,
+          "stageBottom": 477,
+          "allocated": true
+        }
+      ]
+    },
+    {
+      "name": "map geometry: after the window-only move: x grows with the stack index",
+      "passed": true,
+      "detail": [
+        [
+          "P",
+          32,
+          244
+        ],
+        [
+          "U",
+          204,
+          416
+        ]
+      ]
+    },
+    {
+      "name": "map geometry: after the window-only move: y decreases with the row",
+      "passed": true,
+      "detail": [
+        [
+          "P",
+          0,
+          0,
+          266,
+          477
+        ],
+        [
+          "R",
+          0,
+          1,
+          149,
+          360
+        ],
+        [
+          "QS",
+          0,
+          2,
+          32,
+          243
+        ],
+        [
+          "U",
+          1,
+          0,
+          266,
+          477
+        ],
+        [
+          "T",
+          1,
+          1,
+          149,
+          360
+        ],
+        [
+          "V",
+          1,
+          2,
+          32,
+          243
+        ]
+      ]
+    },
+    {
+      "name": "map focus: focus stays on P after the window-only move",
+      "passed": true,
+      "detail": {
+        "expected": "P",
+        "focused": "P",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map overflow: U onto the top of stack 1",
+      "passed": true,
+      "detail": {
+        "kind": "moved",
+        "columnId": "column-1",
+        "sourceColumnRemoved": false
+      }
+    },
+    {
+      "name": "map overflow: T onto the top of stack 1",
+      "passed": true,
+      "detail": {
+        "kind": "moved",
+        "columnId": "column-1",
+        "sourceColumnRemoved": false
+      }
+    },
+    {
+      "name": "map overflow: V onto the top of stack 1",
+      "passed": true,
+      "detail": {
+        "kind": "moved",
+        "columnId": "column-1",
+        "sourceColumnRemoved": true
+      }
+    },
+    {
+      "name": "map overflow: one stack of six, native order unchanged",
+      "passed": true,
+      "detail": "P*|R|QS|U|T|V|_ 6"
+    },
+    {
+      "name": "map overflow: six tiles in one stack",
+      "passed": true,
+      "detail": {
+        "stacks": "P,R,QS,U,T,V",
+        "tiles": 6,
+        "focused": "P",
+        "scroll": {
+          "value": 354,
+          "pageSize": 400,
+          "upper": 754,
+          "layoutHeight": 754
+        }
+      }
+    },
+    {
+      "name": "map tiles: one stack of six",
+      "passed": true,
+      "detail": {
+        "stacks": "P,R,QS,U,T,V",
+        "tiles": 6,
+        "focused": "P",
+        "scroll": {
+          "value": 354,
+          "pageSize": 400,
+          "upper": 754,
+          "layoutHeight": 754
+        }
+      }
+    },
+    {
+      "name": "map geometry: one stack of six: tile actors are allocated at their layout rectangles",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "column": 0,
+          "row": 0,
+          "layout": [
+            32,
+            617,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            617,
+            140,
+            105
+          ],
+          "stageX": 330,
+          "stageBottom": 477,
+          "allocated": true
+        },
+        {
+          "name": "R",
+          "column": 0,
+          "row": 1,
+          "layout": [
+            32,
+            500,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            500,
+            140,
+            105
+          ],
+          "stageX": 330,
+          "stageBottom": 360,
+          "allocated": true
+        },
+        {
+          "name": "QS",
+          "column": 0,
+          "row": 2,
+          "layout": [
+            32,
+            383,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            383,
+            140,
+            105
+          ],
+          "stageX": 330,
+          "stageBottom": 243,
+          "allocated": true
+        },
+        {
+          "name": "U",
+          "column": 0,
+          "row": 3,
+          "layout": [
+            32,
+            266,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            266,
+            140,
+            105
+          ],
+          "stageX": 330,
+          "stageBottom": 126,
+          "allocated": true
+        },
+        {
+          "name": "T",
+          "column": 0,
+          "row": 4,
+          "layout": [
+            32,
+            149,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            149,
+            140,
+            105
+          ],
+          "stageX": 330,
+          "stageBottom": 9,
+          "allocated": true
+        },
+        {
+          "name": "V",
+          "column": 0,
+          "row": 5,
+          "layout": [
+            32,
+            32,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            32,
+            140,
+            105
+          ],
+          "stageX": 330,
+          "stageBottom": -108,
+          "allocated": true
+        }
+      ]
+    },
+    {
+      "name": "map geometry: one stack of six: base tiles stand on a common floor",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "column": 0,
+          "row": 0,
+          "layout": [
+            32,
+            617,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            617,
+            140,
+            105
+          ],
+          "stageX": 330,
+          "stageBottom": 477,
+          "allocated": true
+        }
+      ]
+    },
+    {
+      "name": "map geometry: one stack of six: x grows with the stack index",
+      "passed": true,
+      "detail": [
+        [
+          "P",
+          32,
+          330
+        ]
+      ]
+    },
+    {
+      "name": "map geometry: one stack of six: y decreases with the row",
+      "passed": true,
+      "detail": [
+        [
+          "P",
+          0,
+          0,
+          617,
+          477
+        ],
+        [
+          "R",
+          0,
+          1,
+          500,
+          360
+        ],
+        [
+          "QS",
+          0,
+          2,
+          383,
+          243
+        ],
+        [
+          "U",
+          0,
+          3,
+          266,
+          126
+        ],
+        [
+          "T",
+          0,
+          4,
+          149,
+          9
+        ],
+        [
+          "V",
+          0,
+          5,
+          32,
+          -108
+        ]
+      ]
+    },
+    {
+      "name": "map overflow: content taller than the visible area",
+      "passed": true,
+      "detail": {
+        "upper": 754,
+        "pageSize": 400,
+        "layoutHeight": 754,
+        "metrics": {
+          "tileWidth": 140,
+          "tileHeight": 105,
+          "columnGap": 32,
+          "rowGap": 12,
+          "padding": 32
+        }
+      }
+    },
+    {
+      "name": "map scroll: overflow entry starts at the floor",
+      "passed": true,
+      "detail": {
+        "value": 354,
+        "floor": 354
+      }
+    },
+    {
+      "name": "map scroll: overflow entry reveals active P",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          32,
+          617,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 354,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 754
+        },
+        "stageTile": [
+          330,
+          372,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: overflow: keyboard focus enters on active P",
+      "passed": true,
+      "detail": {
+        "expected": "P",
+        "focused": "P",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map focus: overflow: arrowUp focuses row 2 (R)",
+      "passed": true,
+      "detail": {
+        "expected": "R",
+        "focused": "R",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: overflow: arrowUp focuses row 2 (R): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          32,
+          500,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 354,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 754
+        },
+        "stageTile": [
+          330,
+          255,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: overflow: arrowUp focuses row 3 (QS)",
+      "passed": true,
+      "detail": {
+        "expected": "QS",
+        "focused": "QS",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: overflow: arrowUp focuses row 3 (QS): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          32,
+          383,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 354,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 754
+        },
+        "stageTile": [
+          330,
+          138,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: overflow: arrowUp focuses row 4 (U)",
+      "passed": true,
+      "detail": {
+        "expected": "U",
+        "focused": "U",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: overflow: arrowUp focuses row 4 (U): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          32,
+          266,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 266,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 754
+        },
+        "stageTile": [
+          330,
+          109,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: overflow: arrowUp focuses row 5 (T)",
+      "passed": true,
+      "detail": {
+        "expected": "T",
+        "focused": "T",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: overflow: arrowUp focuses row 5 (T): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          32,
+          149,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 149,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 754
+        },
+        "stageTile": [
+          330,
+          109,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: overflow: arrowUp focuses row 6 (V)",
+      "passed": true,
+      "detail": {
+        "expected": "V",
+        "focused": "V",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: overflow: arrowUp focuses row 6 (V): tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          32,
+          32,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 32,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 754
+        },
+        "stageTile": [
+          330,
+          109,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map focus: overflow: arrowUp at the top keeps V",
+      "passed": true,
+      "detail": {
+        "expected": "V",
+        "focused": "V",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map scroll: overflow: arrowUp at the top keeps V: tile fully visible",
+      "passed": true,
+      "detail": {
+        "overflow": true,
+        "byAdjustments": true,
+        "onStage": true,
+        "tile": [
+          32,
+          32,
+          140,
+          105
+        ],
+        "scroll": {
+          "x": 0,
+          "y": 32,
+          "pageWidth": 800,
+          "pageHeight": 400,
+          "upperX": 800,
+          "upperY": 754
+        },
+        "stageTile": [
+          330,
+          109,
+          140,
+          105
+        ],
+        "stageView": [
+          0,
+          109,
+          800,
+          400
+        ]
+      }
+    },
+    {
+      "name": "map scroll: walking up scrolled away from the floor",
+      "passed": true,
+      "detail": {
+        "value": 32,
+        "floor": 354
+      }
+    },
+    {
+      "name": "map search: typing on a focused tile opens search",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": true
+      }
+    },
+    {
+      "name": "map search: the map is not mapped while search is active",
+      "passed": true,
+      "detail": {
+        "mapped": false,
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": true
+      }
+    },
+    {
+      "name": "overview: map search: stage two with the map as content before Escape",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": true
+      }
+    },
+    {
+      "name": "overview: map search: Escape returns to the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map scroll: returning from search keeps the scroll position",
+      "passed": true,
+      "detail": {
+        "before": 32,
+        "after": 32,
+        "mapped": true
+      }
+    },
+    {
+      "name": "map scroll: precondition: content can keep a distance from the floor after losing a row",
+      "passed": true,
+      "detail": {
+        "wanted": 60,
+        "room": 237,
+        "pitch": 117,
+        "layoutHeight": 754,
+        "pageSize": 400
+      }
+    },
+    {
+      "name": "map scroll: programmatic scroll to a distance from the floor",
+      "passed": true,
+      "detail": {
+        "wanted": 60,
+        "gap": 60,
+        "value": 294,
+        "upper": 754,
+        "pageSize": 400
+      }
+    },
+    {
+      "name": "map overflow: V from the top of the stack into a new stack on the right",
+      "passed": true,
+      "detail": {
+        "result": {
+          "kind": "moved",
+          "columnId": "column-4",
+          "sourceColumnRemoved": false
+        },
+        "structure": "5/1"
+      }
+    },
+    {
+      "name": "map live: redraw shows the new stack",
+      "passed": true,
+      "detail": {
+        "stacks": "P,R,QS,U,T / V",
+        "tiles": 6,
+        "focused": null,
+        "scroll": {
+          "value": 177,
+          "pageSize": 400,
+          "upper": 754,
+          "layoutHeight": 637
+        }
+      }
+    },
+    {
+      "name": "map scroll: precondition: still overflowing after the split",
+      "passed": true,
+      "detail": {
+        "gapBefore": 60,
+        "value": 177,
+        "upper": 637,
+        "pageSize": 400,
+        "layoutHeight": 637,
+        "reallocated": true
+      }
+    },
+    {
+      "name": "map scroll: redraw while overflowing keeps the distance to the floor",
+      "passed": true,
+      "detail": {
+        "gapBefore": 60,
+        "value": 177,
+        "upper": 637,
+        "pageSize": 400,
+        "layoutHeight": 637,
+        "reallocated": true,
+        "gapAfter": 60
+      }
+    },
+    {
+      "name": "map tiles: tiles follow the snapshot after the split",
+      "passed": true,
+      "detail": {
+        "stacks": "P,R,QS,U,T / V",
+        "tiles": 6,
+        "focused": null,
+        "scroll": {
+          "value": 177,
+          "pageSize": 400,
+          "upper": 637,
+          "layoutHeight": 637
+        }
+      }
+    },
+    {
+      "name": "map geometry: after the split (5/1): tile actors are allocated at their layout rectangles",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "column": 0,
+          "row": 0,
+          "layout": [
+            32,
+            500,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            500,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 537,
+          "allocated": true
+        },
+        {
+          "name": "R",
+          "column": 0,
+          "row": 1,
+          "layout": [
+            32,
+            383,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            383,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 420,
+          "allocated": true
+        },
+        {
+          "name": "QS",
+          "column": 0,
+          "row": 2,
+          "layout": [
+            32,
+            266,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            266,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 303,
+          "allocated": true
+        },
+        {
+          "name": "U",
+          "column": 0,
+          "row": 3,
+          "layout": [
+            32,
+            149,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            149,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 186,
+          "allocated": true
+        },
+        {
+          "name": "T",
+          "column": 0,
+          "row": 4,
+          "layout": [
+            32,
+            32,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            32,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 69,
+          "allocated": true
+        },
+        {
+          "name": "V",
+          "column": 1,
+          "row": 0,
+          "layout": [
+            204,
+            500,
+            140,
+            105
+          ],
+          "allocation": [
+            204,
+            500,
+            140,
+            105
+          ],
+          "stageX": 416,
+          "stageBottom": 537,
+          "allocated": true
+        }
+      ]
+    },
+    {
+      "name": "map geometry: after the split (5/1): base tiles stand on a common floor",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "column": 0,
+          "row": 0,
+          "layout": [
+            32,
+            500,
+            140,
+            105
+          ],
+          "allocation": [
+            32,
+            500,
+            140,
+            105
+          ],
+          "stageX": 244,
+          "stageBottom": 537,
+          "allocated": true
+        },
+        {
+          "name": "V",
+          "column": 1,
+          "row": 0,
+          "layout": [
+            204,
+            500,
+            140,
+            105
+          ],
+          "allocation": [
+            204,
+            500,
+            140,
+            105
+          ],
+          "stageX": 416,
+          "stageBottom": 537,
+          "allocated": true
+        }
+      ]
+    },
+    {
+      "name": "map geometry: after the split (5/1): x grows with the stack index",
+      "passed": true,
+      "detail": [
+        [
+          "P",
+          32,
+          244
+        ],
+        [
+          "V",
+          204,
+          416
+        ]
+      ]
+    },
+    {
+      "name": "map geometry: after the split (5/1): y decreases with the row",
+      "passed": true,
+      "detail": [
+        [
+          "P",
+          0,
+          0,
+          500,
+          537
+        ],
+        [
+          "R",
+          0,
+          1,
+          383,
+          420
+        ],
+        [
+          "QS",
+          0,
+          2,
+          266,
+          303
+        ],
+        [
+          "U",
+          0,
+          3,
+          149,
+          186
+        ],
+        [
+          "T",
+          0,
+          4,
+          32,
+          69
+        ],
+        [
+          "V",
+          1,
+          0,
+          500,
+          537
+        ]
+      ]
+    },
+    {
+      "name": "map focus: focus on active P before disable",
+      "passed": true,
+      "detail": {
+        "expected": "P",
+        "focused": "P",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "native overview restored: disabled from map with tiles",
+      "passed": true,
+      "detail": {
+        "display": "AppDisplay",
+        "own": []
+      }
+    },
+    {
+      "name": "map lifecycle: key focus left the destroyed tiles",
+      "passed": true
+    },
+    {
+      "name": "overview: native app grid after disable from map with tiles",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map lifecycle: tiles rebuilt for the current snapshot after re-enable",
+      "passed": true,
+      "detail": {
+        "stacks": "P,R,QS,U,T / V",
+        "tiles": 6,
+        "focused": "P",
+        "scroll": {
+          "value": 237,
+          "pageSize": 400,
+          "upper": 637,
+          "layoutHeight": 637
+        }
+      }
+    },
+    {
+      "name": "map tiles: after re-enable",
+      "passed": true,
+      "detail": {
+        "stacks": "P,R,QS,U,T / V",
+        "tiles": 6,
+        "focused": "P",
+        "scroll": {
+          "value": 237,
+          "pageSize": 400,
+          "upper": 637,
+          "layoutHeight": 637
+        }
+      }
+    },
+    {
+      "name": "map focus: after re-enable: keyboard focus enters on active P",
+      "passed": true,
+      "detail": {
+        "expected": "P",
+        "focused": "P",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map: no input grab remains after closing",
+      "passed": true,
+      "detail": {
+        "modal": 0,
+        "visible": false
+      }
+    },
+    {
+      "name": "map: all probe windows still exist",
+      "passed": true
+    },
+    {
+      "name": "map: every window keeps its workspace object since the last intended move (S joined Q in (f2))",
+      "passed": true,
+      "detail": {
+        "moved": []
+      }
+    },
+    {
+      "name": "map: final grouping P, R, QS, U, T, V, one empty end workspace",
+      "passed": true,
+      "detail": "P*|R|QS|U|T|V|_"
+    }
+  ],
+  "mode": "map",
+  "start": "PQRSTUV*|_",
+  "mapIconRows": [
+    {
+      "name": "P",
+      "icons": 1,
+      "kinds": [
+        "St_Icon"
+      ],
+      "apps": [
+        "window:1"
+      ]
+    },
+    {
+      "name": "S",
+      "icons": 1,
+      "kinds": [
+        "St_Icon"
+      ],
+      "apps": [
+        "window:1"
+      ]
+    },
+    {
+      "name": "R",
+      "icons": 1,
+      "kinds": [
+        "St_Icon"
+      ],
+      "apps": [
+        "window:1"
+      ]
+    },
+    {
+      "name": "Q",
+      "icons": 1,
+      "kinds": [
+        "St_Icon"
+      ],
+      "apps": [
+        "window:1"
+      ]
+    },
+    {
+      "name": "U",
+      "icons": 1,
+      "kinds": [
+        "St_Icon"
+      ],
+      "apps": [
+        "window:1"
+      ]
+    },
+    {
+      "name": "T",
+      "icons": 1,
+      "kinds": [
+        "St_Icon"
+      ],
+      "apps": [
+        "window:1"
+      ]
+    },
+    {
+      "name": "V",
+      "icons": 1,
+      "kinds": [
+        "St_Icon"
+      ],
+      "apps": [
+        "window:1"
+      ]
+    }
+  ],
+  "mapFocusAfterFirstEntry": "Q",
+  "mapScroll421": {
+    "overflow": true,
+    "byAdjustments": true,
+    "onStage": true,
+    "tile": [
+      32,
+      32,
+      140,
+      105
+    ],
+    "scroll": {
+      "x": 0,
+      "y": 32,
+      "pageWidth": 800,
+      "pageHeight": 400,
+      "upperX": 800,
+      "upperY": 520
+    },
+    "stageTile": [
+      158,
+      109,
+      140,
+      105
+    ],
+    "stageView": [
+      0,
+      109,
+      800,
+      400
+    ],
+    "layoutHeight": 520,
+    "metrics": {
+      "tileWidth": 140,
+      "tileHeight": 105,
+      "columnGap": 32,
+      "rowGap": 12,
+      "padding": 32
+    }
+  },
+  "mapScrollBeforeSelect": 88,
+  "mapFocusAfterReentry": "P",
+  "mapOverflow": {
+    "upper": 754,
+    "pageSize": 400,
+    "layoutHeight": 754,
+    "metrics": {
+      "tileWidth": 140,
+      "tileHeight": 105,
+      "columnGap": 32,
+      "rowGap": 12,
+      "padding": 32
+    }
+  },
+  "passed": true,
+  "productState": 1,
+  "clientAliveAtCompletion": true,
+  "productLog": [],
+  "runtime": {
+    "completedUtc": "2026-12-05T20:52:18.367246+00:00",
+    "shell": "GNOME Shell 51.0",
+    "gjs": "gjs 1.90.0",
+    "packages": [
+      "mutter-51.0-1.fc45.x86_64",
+      "gjs-1.90.0-1.fc45.x86_64"
+    ],
+    "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
+    "sessionExitCode": 0,
+    "mode": "map",
+    "instrumentedEntrySha256": null
+  },
+  "sourceSha256": {
+    "experiments/m2-integration/run.py": "d9492c2d1719028599a2915fec66bfa9d5475492aedfd8774ed92838ce4e7ab8",
+    "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
+    "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
+    "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "cb57c3cb70434fc8ecbccb0b31173da9c434d48920191c3d9451852cc474493a",
+    "experiments/m2-integration/extension/extension.js": "620baa4818f2b2fd74e6022e279fc339ccb129a9d712e306b62352685a8dd67e",
+    "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
+  }
+}

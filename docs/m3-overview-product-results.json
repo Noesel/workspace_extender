@@ -254,6 +254,62 @@
       }
     },
     {
+      "overview": "animated: map before the interrupted shift",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: programmatic _shiftState(UP) during the DOWN ease settles on the map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: Super+A after the interrupted shift returns to the window picker",
+      "state": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "animated: regression after interrupted shift",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
       "overview": "instant: Super opens the window picker",
       "state": {
         "visible": true,
@@ -953,6 +1009,81 @@
       }
     },
     {
+      "name": "overview: animated: map before the interrupted shift",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "animated: programmatic _shiftState(DOWN) from the map is still easing when _shiftState(UP) follows",
+      "passed": true,
+      "detail": {
+        "value": 1.868624,
+        "downStillRunning": true,
+        "checked": true
+      }
+    },
+    {
+      "name": "overview: animated: programmatic _shiftState(UP) during the DOWN ease settles on the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "overview: animated: Super+A after the interrupted shift returns to the window picker",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 1,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "regression: app grid after interrupted programmatic shift down/up from the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false,
+        "mapShown": false,
+        "interruptedAt": {
+          "value": 1.868624,
+          "downStillRunning": true,
+          "checked": true
+        }
+      }
+    },
+    {
       "name": "overview: instant: Super opens the window picker",
       "passed": true,
       "detail": {
@@ -1457,7 +1588,7 @@
   "clientAliveAtCompletion": true,
   "productLog": [],
   "runtime": {
-    "completedUtc": "2026-12-04T23:38:33.337811+00:00",
+    "completedUtc": "2026-12-05T20:49:10.620251+00:00",
     "shell": "GNOME Shell 51.0",
     "gjs": "gjs 1.90.0",
     "packages": [
@@ -1470,12 +1601,12 @@
     "instrumentedEntrySha256": null
   },
   "sourceSha256": {
-    "experiments/m2-integration/run.py": "8bdfde047520049cd2bbf15a97142d4cfc4ba57f5732e11ccf9f3d06f8e9e852",
+    "experiments/m2-integration/run.py": "d9492c2d1719028599a2915fec66bfa9d5475492aedfd8774ed92838ce4e7ab8",
     "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
     "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
     "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
-    "build/workspace-extender@local.invalid.shell-extension.zip": "c1e229d5731eb3f78de9a7d26b670bb90d0810b8d3667706e4c0aaca78bfa24f",
-    "experiments/m2-integration/extension/extension.js": "71be82ac35fad6f852d6ed4c5745068ce0a2e0bad220a3bff41dfb9bf8e5be0e",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "cb57c3cb70434fc8ecbccb0b31173da9c434d48920191c3d9451852cc474493a",
+    "experiments/m2-integration/extension/extension.js": "620baa4818f2b2fd74e6022e279fc339ccb129a9d712e306b62352685a8dd67e",
     "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
   }
 }
