@@ -37,6 +37,8 @@ FAILURE_INJECTION = (FAILURE_ANCHOR + "\n            if (!globalThis.__workspace
                      "\n                globalThis.__workspaceExtenderM2FailedOnce = true;"
                      f"\n                throw new Error('{FAILURE_MARKER}');\n            }}")
 DISPLAY = 'wayland-m2i'
+# Modes that drive the seven windows P..V of SHAPE_WINDOW_CLIENT; all others use A..D.
+SEVEN_WINDOW_MODES = ('shape', 'stacks', 'map')
 SESSION_TIMEOUT = 90
 GROUP_TIMEOUT = 110
 
@@ -49,6 +51,24 @@ def load_m0():
 
 
 m0 = load_m0()
+
+
+def probe_mode(fail_first_enable=False, shape=False, stacks=False, overview=False, stack_map=False):
+    """Name of the probe scenario passed to the session; the variants are mutually exclusive."""
+    if fail_first_enable + shape + stacks + overview + stack_map > 1:
+        raise RuntimeError('Choose either --fail-first-enable, --shape, --stacks, --overview or --map')
+    return ('failure' if fail_first_enable else 'shape' if shape else 'stacks' if stacks
+            else 'overview' if overview else 'map' if stack_map else 'normal')
+
+
+def window_client(mode):
+    """Test window client started in the isolated session for a probe mode."""
+    return SHAPE_WINDOW_CLIENT if mode in SEVEN_WINDOW_MODES else WINDOW_CLIENT
+
+
+def animations_setting(mode):
+    """Isolated `enable-animations` value: only the overview run needs them (it forces them itself)."""
+    return 'true' if mode == 'overview' else 'false'
 
 
 def run_session(root):
@@ -65,8 +85,7 @@ def run_session(root):
         ('org.gnome.shell', 'welcome-dialog-last-shown-version', "'51.0'"),
         # The overview run needs animations available; it toggles global.force_animations itself
         # (GNOME suppresses animations under software rendering unless forced).
-        ('org.gnome.desktop.interface', 'enable-animations',
-         'true' if os.environ.get(MODE_VARIABLE) == 'overview' else 'false'),
+        ('org.gnome.desktop.interface', 'enable-animations', animations_setting(os.environ.get(MODE_VARIABLE))),
         ('org.gnome.desktop.session', 'idle-delay', 'uint32 0'),
         ('org.gnome.desktop.screensaver', 'lock-enabled', 'false'),
         ('org.gnome.shell', 'enabled-extensions', f"['{PRODUCT}', '{UUID}']"),
@@ -93,9 +112,7 @@ def run_session(root):
                 if client is None and (runtime / DISPLAY).exists():
                     env = os.environ.copy()
                     env.update(WAYLAND_DISPLAY=DISPLAY, GDK_BACKEND='wayland')
-                    window_client = (SHAPE_WINDOW_CLIENT if os.environ.get(MODE_VARIABLE) in ('shape', 'stacks')
-                                     else WINDOW_CLIENT)
-                    client = subprocess.Popen(['gjs', '-m', str(window_client)],
+                    client = subprocess.Popen(['gjs', '-m', str(window_client(os.environ.get(MODE_VARIABLE)))],
                                               env=env, stdout=log, stderr=subprocess.STDOUT)
                 if client is not None and client.poll() is not None:
                     raise RuntimeError(f'Test window client exited with {client.returncode}')
@@ -133,9 +150,8 @@ def run_session(root):
             m0.stop(shell)
 
 
-def run_probe(output, fail_first_enable=False, shape=False, stacks=False, overview=False):
-    if fail_first_enable + shape + stacks + overview > 1:
-        raise RuntimeError('Choose either --fail-first-enable, --shape, --stacks or --overview')
+def run_probe(output, fail_first_enable=False, shape=False, stacks=False, overview=False, stack_map=False):
+    mode = probe_mode(fail_first_enable, shape, stacks, overview, stack_map)
     for tool in ('gnome-shell', 'gjs', 'gsettings', 'dbus-run-session', 'rpm'):
         if not shutil.which(tool):
             raise RuntimeError(f'Missing prerequisite: {tool}')
@@ -145,8 +161,7 @@ def run_probe(output, fail_first_enable=False, shape=False, stacks=False, overvi
     with tempfile.TemporaryDirectory(prefix='workspace-m2-integration-') as name:
         root = Path(name)
         env = m0.isolated_environment(root)
-        env[MODE_VARIABLE] = ('failure' if fail_first_enable else 'shape' if shape
-                              else 'stacks' if stacks else 'overview' if overview else 'normal')
+        env[MODE_VARIABLE] = mode
         target = root / 'data' / 'gnome-shell' / 'extensions' / UUID
         target.parent.mkdir(parents=True)
         shutil.copytree(HERE / 'extension', target)
@@ -238,10 +253,13 @@ def main():
                         help='M3 P2: move whole workspaces by ID and the new-workspace-on-top shortcut')
     parser.add_argument('--overview', action='store_true',
                         help='M3 P4: entry paths into the stack map and the app grid, and their lifecycle')
+    parser.add_argument('--map', action='store_true',
+                        help='M3 P5: stack map tiles, keyboard selection, scrolling and live updates')
     parser.add_argument('--session', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     try:
-        return run_session(args.session) if args.session else run_probe(args.output, args.fail_first_enable, args.shape, args.stacks, args.overview)
+        return run_session(args.session) if args.session else run_probe(
+            args.output, args.fail_first_enable, args.shape, args.stacks, args.overview, args.map)
     except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
         print(f'M2 integration probe failed: {error}', file=sys.stderr)
         return 1

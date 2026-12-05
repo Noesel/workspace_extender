@@ -2,7 +2,8 @@
 // drop targets with insertion marks and keyboard neighbours.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {clampScroll, floorScroll, layoutStackMap, neighbourTile, resolveDrop, revealTile, scrollLimits}
+import {clampScroll, floorScroll, layoutStackMap, neighbourTile, resolveDrop, revealTile, scrollLimits,
+    tileLabel, tileMetricsFor}
     from '../dist/map/stackMapLayout.js';
 
 // Content: width 30+100+20+100+20+100+30 = 400, height 30+4*60+3*10+30 = 330, floor at y=300.
@@ -151,4 +152,59 @@ test('keyboard neighbours follow the stacks; left and right keep the height abov
     assert.equal(neighbourTile(gap, 'c0', 'left'), 'a0');
     assert.throws(() => neighbourTile(map, 'a0', 'diagonal'), RangeError);
     assert.throws(() => neighbourTile(map, 'gone', 'up'), RangeError);
+});
+
+test('tileMetricsFor: typical 1920x1080 at scale 1 and 2 (only gaps scale, 16% is within the scaled limits)', () => {
+    assert.deepEqual(tileMetricsFor({width: 1920, height: 1080}, 1),
+        {tileWidth: 307, tileHeight: 173, columnGap: 32, rowGap: 12, padding: 32});
+    assert.deepEqual(tileMetricsFor({width: 1920, height: 1080}, 2),
+        {tileWidth: 307, tileHeight: 173, columnGap: 64, rowGap: 24, padding: 64});
+});
+
+test('tileMetricsFor: tile width is clamped at both ends', () => {
+    assert.equal(tileMetricsFor({width: 400, height: 400}, 1).tileWidth, 140);
+    assert.equal(tileMetricsFor({width: 400, height: 400}, 2).tileWidth, 280);
+    assert.equal(tileMetricsFor({width: 7680, height: 4320}, 1).tileWidth, 320);
+    assert.equal(tileMetricsFor({width: 7680, height: 4320}, 2).tileWidth, 640);
+});
+
+test('tileMetricsFor: tile keeps the monitor aspect ratio, also in portrait', () => {
+    const metrics = tileMetricsFor({width: 1080, height: 1920}, 1);
+    assert.equal(metrics.tileWidth, 173);
+    assert.equal(metrics.tileHeight, 308);
+});
+
+test('tileMetricsFor: result is accepted by layoutStackMap', () => {
+    const map = layoutStackMap(COLUMNS, tileMetricsFor({width: 1920, height: 1080}, 1));
+    assert.equal(map.tiles.length, 7);
+    assert.equal(map.width, 2 * 32 + 3 * 307 + 2 * 32);
+});
+
+test('tileMetricsFor: rejects invalid input', () => {
+    const ok = {width: 1920, height: 1080};
+    for (const bad of [null, undefined, 5, 'x'])
+        assert.throws(() => tileMetricsFor(bad, 1), TypeError);
+    for (const bad of [null, NaN, Infinity, '1', undefined]) {
+        assert.throws(() => tileMetricsFor({...ok, width: bad}, 1), TypeError);
+        assert.throws(() => tileMetricsFor({...ok, height: bad}, 1), TypeError);
+        assert.throws(() => tileMetricsFor(ok, bad), TypeError);
+    }
+    for (const bad of [0, -1]) {
+        assert.throws(() => tileMetricsFor({...ok, width: bad}, 1), RangeError);
+        assert.throws(() => tileMetricsFor({...ok, height: bad}, 1), RangeError);
+        assert.throws(() => tileMetricsFor(ok, bad), RangeError);
+    }
+});
+
+test('tileLabel: position in the stack and accessible text for a 4/2/1 layout', () => {
+    const map = layout();
+    assert.deepEqual(tileLabel(map, 'a0'), {short: '1', accessible: 'Stack 1 of 3, workspace 1 of 4'});
+    assert.deepEqual(tileLabel(map, 'b1'), {short: '2', accessible: 'Stack 2 of 3, workspace 2 of 2'});
+    assert.deepEqual(tileLabel(map, 'a3'), {short: '4', accessible: 'Stack 1 of 3, workspace 4 of 4'});
+    assert.deepEqual(tileLabel(map, 'a2'), {short: '3', accessible: 'Stack 1 of 3, workspace 3 of 4'});
+    assert.deepEqual(tileLabel(map, 'c0'), {short: '1', accessible: 'Stack 3 of 3, workspace 1 of 1'});
+});
+
+test('tileLabel: unknown workspace ID is rejected', () => {
+    assert.throws(() => tileLabel(layout(), 'nope'), RangeError);
 });

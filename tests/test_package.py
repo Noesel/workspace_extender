@@ -16,6 +16,10 @@ package = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(package)
 
 
+# Minimal valid content per file type for the fixture archive.
+FIXTURE_CONTENT = {'js': 'export {};', 'xml': '<schemalist/>', 'css': '.test {}'}
+
+
 class PackageTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -33,7 +37,7 @@ class PackageTests(unittest.TestCase):
             if javascript is not None:
                 archive.writestr('extension.js', javascript)
             for name in sorted(package.PACKAGE_FILES - {'metadata.json', 'extension.js'} - set(omit)):
-                archive.writestr(name, 'export {};' if name.endswith('.js') else '<schemalist/>')
+                archive.writestr(name, FIXTURE_CONTENT[name.rsplit('.', 1)[-1]])
             for name, value in entries or []:
                 archive.writestr(name, value)
 
@@ -91,6 +95,13 @@ class PackageTests(unittest.TestCase):
         self.write_archive(omit=['gnome/keybindings.js'],
                            entries=[('gnome/keybindings.js', "import {M} from '../workspaceModel.js';")])
         package.validate_archive(self.path)
+
+    def test_empty_stylesheet_rejected(self):
+        # Its absence is covered by test_missing_runtime_module_or_schema_rejected.
+        self.assertIn('stylesheet.css', package.PACKAGE_FILES)
+        self.write_archive(omit=['stylesheet.css'], entries=[('stylesheet.css', ' \n')])
+        with self.assertRaisesRegex(package.PackageError, 'Empty stylesheet'):
+            package.validate_archive(self.path)
 
     def test_missing_entry_point_rejected(self):
         self.write_archive(javascript=None)

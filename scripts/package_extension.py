@@ -20,10 +20,15 @@ SCHEMA_FILE = f'{SCHEMA_ID}.gschema.xml'
 RUNTIME_MODULES = ('extension.js', 'workspaceModel.js', 'changeNotifier.js',
                    'gnome/workspaceBinding.js', 'gnome/keybindings.js',
                    'gnome/panelIndicator.js', 'panel/panelIndicatorLayout.js',
-                   'gnome/overviewIntegration.js', 'gnome/stackMapContent.js')
+                   'gnome/overviewIntegration.js', 'gnome/stackMapContent.js',
+                   'gnome/stackMapView.js', 'map/stackMapLayout.js')
+# GNOME Shell loads stylesheet.css from the extension directory by itself;
+# gnome-extensions pack includes it from the source directory by default
+# (checked with gnome-extensions 51.1).
+STYLESHEET = 'stylesheet.css'
 # gnome-extensions pack ships the schema source only; gnome-extensions install
 # compiles schemas/gschemas.compiled (verified on GNOME 51 in the test VM).
-PACKAGE_FILES = frozenset({'metadata.json', f'schemas/{SCHEMA_FILE}', *RUNTIME_MODULES})
+PACKAGE_FILES = frozenset({'metadata.json', STYLESHEET, f'schemas/{SCHEMA_FILE}', *RUNTIME_MODULES})
 # Relative module specifiers in static imports/re-exports and dynamic import().
 # GNOME resolves them inside the installed extension directory, so each one must
 # name a packaged file; GJS syntax parsing alone does not notice a missing module.
@@ -72,6 +77,8 @@ def validate_archive(path, expected_metadata=None, expected_files=PACKAGE_FILES)
             validate_metadata(metadata)
             if expected_metadata is not None and metadata != expected_metadata:
                 raise PackageError('Archive metadata differs from source metadata')
+            if not archive.read(STYLESHEET).decode('utf-8').strip():
+                raise PackageError(f'Empty stylesheet: {STYLESHEET}')
             sources = {name: archive.read(name).decode('utf-8') for name in sorted(files) if name.endswith('.js')}
             for name, source in sources.items():
                 if not source.strip():
@@ -122,6 +129,7 @@ def package():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / 'dist' / module, target)
         shutil.copy2(ROOT / 'metadata.json', staging / 'metadata.json')
+        shutil.copy2(ROOT / STYLESHEET, staging / STYLESHEET)
         subprocess.run(['glib-compile-schemas', '--strict', '--dry-run', str(ROOT / 'schemas')], check=True)
         # gnome-extensions packs only extension.js by default; other modules and
         # subdirectories must be passed as extra sources (top-level names).

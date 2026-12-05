@@ -46,6 +46,9 @@ export class WorkspaceBinding {
     #pendingReconcile: number | null = null;
     readonly #changes = new ChangeNotifier<WorkspaceSnapshot>(
         error => logError(error as object, 'Workspace Extender: change listener failed'));
+    readonly #windowListeners = new Set<() => void>();
+    // Set by window events; delivered after the next reconciliation that is not busy.
+    #windowsChanged = false;
 
     constructor(manager: Meta.WorkspaceManager, saved: BindingState | null = null) {
         this.#manager = manager;
@@ -139,6 +142,53 @@ export class WorkspaceBinding {
      */
     subscribe(listener: ChangeListener): () => void {
         return this.#changes.subscribe(listener);
+    }
+
+    /**
+     * Windows shown for a workspace. This is the binding's own rule, not GNOME's
+     * overview thumbnail rule: the windows that count for occupancy (see `#occupied`;
+     * minimized windows and dialogs are included, windows on all workspaces are
+     * excluded on purpose because they would appear on every tile), without
+     * `skip_taskbar` windows. Ordered by stable sequence (creation order). Read-only:
+     * it reads the registered state and does not reconcile, so unknown IDs and a
+     * workspace GNOME has just added (until adopted) give []. A runtime change of
+     * `skip_taskbar` triggers no notification.
+     */
+    windowsOf(workspaceId: string): Meta.Window[] {
+        const workspace = this.#workspace(workspaceId);
+        if (!workspace)
+            return [];
+        return workspace.list_windows()
+            .filter(window => !window.skip_taskbar && !window.is_on_all_workspaces())
+            .sort((a, b) => a.get_stable_sequence() - b.get_stable_sequence());
+    }
+
+    /**
+     * Get notified after a window was added to or removed from a registered
+     * workspace. Notifications arrive after reconciliation, never during the
+     * binding's own operations. One change can cause several calls (a window on all
+     * workspaces emits for every workspace; a move emits removed and added), so
+     * listeners should coalesce. Returns a function that unsubscribes (repeated calls
+     * are harmless). Listener errors are logged and do not affect other listeners or
+     * reconciliation. destroy() drops all listeners.
+     */
+    subscribeWindows(listener: () => void): () => void {
+        if (typeof listener !== 'function')
+            throw new TypeError('Window listener must be a function');
+        this.#windowListeners.add(listener);
+        return () => {
+            this.#windowListeners.delete(listener);
+        };
+    }
+
+    #notifyWindowListeners(): void {
+        for (const listener of [...this.#windowListeners]) {
+            try {
+                listener();
+            } catch (error) {
+                logError(error as object, 'Workspace Extender: window listener failed');
+            }
+        }
     }
 
     /** Activate a workspace chosen by ID, for example a tile of the stack map. */
@@ -301,6 +351,8 @@ export class WorkspaceBinding {
             object.disconnect(id);
         this.#signals = [];
         this.#changes.clear();
+        this.#windowListeners.clear();
+        this.#windowsChanged = false;
         this.#releaseWorkspaces();
     }
 
@@ -391,6 +443,10 @@ export class WorkspaceBinding {
         }
         // Listeners share this snapshot; its type is read-only.
         this.#changes.publish(this.#model.snapshot);
+        if (this.#windowsChanged) {
+            this.#windowsChanged = false;
+            this.#notifyWindowListeners();
+        }
     }
 
     // A workspace the binding did not create: GNOME's new trailing workspace becomes the
@@ -451,7 +507,10 @@ export class WorkspaceBinding {
         this.#ids.set(workspace, id ?? `workspace-${this.#nextWorkspace++}`);
         // Window changes decide whether the new-column slot became a column.
         this.#workspaceSignals.set(workspace, (['window-added', 'window-removed'] as const).map(name =>
-            ({object: workspace, id: workspace.connect(name, () => this.#reconcile())})));
+            ({object: workspace, id: workspace.connect(name, () => {
+                this.#windowsChanged = true;
+                this.#reconcile();
+            })})));
     }
 
     #freshColumnId(): string {

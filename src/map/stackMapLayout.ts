@@ -90,6 +90,43 @@ function requireSize(size: Size): void {
     requireNumber(size.height, 'Viewport height', 0, true);
 }
 
+/**
+ * Tile metrics for the primary monitor (decision D06-A: readable tiles, the map
+ * scrolls as a whole). `screen` is in stage pixels like all actor sizes. Tiles take
+ * 16% of the screen width, limited to 140..320 design pixels times `scaleFactor`,
+ * and keep the monitor's aspect ratio; gaps and padding scale with `scaleFactor`.
+ */
+export function tileMetricsFor(screen: Size, scaleFactor: number): StackMapMetrics {
+    if (screen === null || typeof screen !== 'object')
+        throw new TypeError('Screen must be an object');
+    requireNumber(screen.width, 'Screen width', 0, false);
+    requireNumber(screen.height, 'Screen height', 0, false);
+    requireNumber(scaleFactor, 'Scale factor', 0, false);
+    const tileWidth = Math.round(Math.min(Math.max(screen.width * 0.16, 140 * scaleFactor), 320 * scaleFactor));
+    return {
+        tileWidth,
+        tileHeight: Math.round(tileWidth * screen.height / screen.width),
+        // The column gap doubles as the drop zone for a new stack.
+        columnGap: Math.round(32 * scaleFactor),
+        rowGap: Math.round(12 * scaleFactor),
+        padding: Math.round(32 * scaleFactor),
+    };
+}
+
+/**
+ * Tile caption: `short` is the position in the stack (1 = base); `accessible`
+ * uses the wording of the panel indicator. Throws if the ID is not on the map.
+ */
+export function tileLabel(layout: StackMapLayout, workspaceId: string): {readonly short: string; readonly accessible: string} {
+    const tile = requireTile(layout, workspaceId);
+    const height = layout.columns[tile.columnIndex]?.workspaceIds.length ?? 0;
+    return {
+        short: String(tile.rowIndex + 1),
+        accessible: `Stack ${tile.columnIndex + 1} of ${layout.columns.length}, ` +
+            `workspace ${tile.rowIndex + 1} of ${height}`,
+    };
+}
+
 /** Place all tiles on the common floor. Throws on invalid metrics or duplicate IDs. */
 export function layoutStackMap(columns: readonly StackMapColumn[], metrics: StackMapMetrics): StackMapLayout {
     if (metrics === null || typeof metrics !== 'object')

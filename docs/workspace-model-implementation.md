@@ -58,7 +58,7 @@ npm run check
 - [Grundtests](../tests/workspaceModel.test.js): 8 Fälle zu Erstübernahme, Validierung, Bestätigung und losgelösten Kopien.
 - [Struktur- und Navigationstests](../tests/workspaceModelStructure.test.js): 29 Fälle nach der Testmatrix der Spezifikation, T02–T16, N01–N13, der E4-Folgefall und drei Fälle zur Wiederherstellung (M2.7).
 - [M3-Verschiebetests](../tests/workspaceModelMoves.test.js): 18 Fälle zu `moveWorkspace`, `moveWorkspaceToNewColumn` und `newTopTarget` mit 4/2/1, leer werdender und reservierter Quellspalte, Merkern, wiederholten Drops und ungültigen Eingaben.
-- [Kartengeometrie](../tests/stackMapLayout.test.js): 10 Fälle zu [`stackMapLayout.ts`](../src/map/stackMapLayout.ts) (gemeinsamer Boden, Scrollen, Ablageziele, Tastaturnachbarn).
+- [Kartengeometrie](../tests/stackMapLayout.test.js): 17 Fälle zu [`stackMapLayout.ts`](../src/map/stackMapLayout.ts) (gemeinsamer Boden, Scrollen, Ablageziele, Tastaturnachbarn, Kachelmaße `tileMetricsFor` und Kachelbeschriftung `tileLabel`).
 - [Panel-Anzeige](../tests/panelIndicatorLayout.test.js): 5 Fälle zu [`panelIndicatorLayout.ts`](../src/panel/panelIndicatorLayout.ts).
 - [Änderungsbenachrichtigung](../tests/changeNotifier.test.js): 7 Fälle zu [`changeNotifier.ts`](../src/changeNotifier.ts), darunter der Regressionsfall „Rückkehr zum zuletzt gemeldeten Zustand nach einer Lücke ohne Abonnenten“.
 

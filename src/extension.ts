@@ -53,7 +53,7 @@ export default class WorkspaceExtender extends Extension {
                 logError(error as object, 'Workspace Extender: panel indicator not available');
             }
             try {
-                this.#overview = new OverviewIntegration();
+                this.#overview = new OverviewIntegration(binding);
             } catch (error) {
                 logError(error as object, 'Workspace Extender: stack map not available');
             }

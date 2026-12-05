@@ -1,0 +1,37 @@
+/* Workspace Extender: stack map on the overview's second stage (M3 P5).
+ * GNOME Shell loads this file for the extension. Only St CSS features that
+ * GNOME 51's own theme uses; the focus ring matches GNOME's .overview-tile. */
+
+.workspace-extender-tile {
+  border-radius: 16px;
+  border: 2px solid transparent;
+  padding: 8px;
+  background-color: rgba(255, 255, 255, 0.08);
+  transition-duration: 100ms;
+}
+
+.workspace-extender-tile:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.workspace-extender-tile:active {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.workspace-extender-tile:focus {
+  box-shadow: inset 0 0 0 2px st-transparentize(st-mix(-st-accent-color, #ffffff, 60%), 0.2);
+}
+
+/* The active workspace; a style class, not the :active (pressed) pseudo class. */
+.workspace-extender-tile.active {
+  border-color: -st-accent-color;
+}
+
+.workspace-extender-tile-number,
+.workspace-extender-tile-more {
+  font-weight: bold;
+}
+
+.workspace-extender-tile-icons {
+  spacing: 6px;
+}

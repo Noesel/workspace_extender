@@ -13,8 +13,12 @@ import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 // It never removes workspaces or closes windows itself.
 const PRODUCT = 'workspace-extender@local.invalid';
 const INDICATOR = 'workspace-extender-indicator';
-const KEY = {ESC: 1, TAB: 15, A: 30, Z: 44, SPACE: 57, LEFTCTRL: 29, LEFTSHIFT: 42, LEFTALT: 56, UP: 103, LEFT: 105, RIGHT: 106,
-    DOWN: 108, LEFTMETA: 125};
+const KEY = {ESC: 1, TAB: 15, ENTER: 28, A: 30, Z: 44, SPACE: 57, LEFTCTRL: 29, LEFTSHIFT: 42, LEFTALT: 56, UP: 103,
+    LEFT: 105, RIGHT: 106, DOWN: 108, LEFTMETA: 125};
+// Probe modes that use the seven windows P..V; must match SEVEN_WINDOW_MODES in run.py.
+const SEVEN_WINDOW_MODES = ['shape', 'stacks', 'map'];
+// Mirrors the product's MAX_ICONS (stackMapView.ts): more apps show MAX - 1 icons and "+N".
+const MAP_MAX_ICONS = 4;
 const COMBOS = {
     right: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.RIGHT],
     left: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.LEFT],
@@ -34,6 +38,12 @@ const COMBOS = {
     z: [KEY.Z],
     ctrlAltTab: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.TAB],
     space: [KEY.SPACE],
+    enter: [KEY.ENTER],
+    // Plain arrows (stack map keyboard navigation); left/right/up/down above are Ctrl+Alt.
+    arrowLeft: [KEY.LEFT],
+    arrowRight: [KEY.RIGHT],
+    arrowUp: [KEY.UP],
+    arrowDown: [KEY.DOWN],
 };
 
 export default class IntegrationProbe extends Extension {
@@ -381,6 +391,17 @@ export default class IntegrationProbe extends Extension {
         await this._wait(300);
     }
 
+    // Deterministic map entry for the map run: window picker, then shift-overview-up
+    // (Super+Alt+Up). Pressing Super twice depends on the opening transition still
+    // running and did not reach stage two in this run (VM, 2026-12-05); --overview
+    // covers that entry path.
+    async _openMap(name) {
+        Main.overview.show();
+        await this._settle(1, `${name}: window picker`);
+        await this._press('superAltUp', 200);
+        await this._settle(2, name);
+    }
+
     async _doubleSuper() {
         // GNOME shifts to stage two when Super comes again while the overview opens.
         for (let i = 0; i < 2; i++) {
@@ -713,6 +734,460 @@ export default class IntegrationProbe extends Extension {
             'all probe windows still exist');
     }
 
+    // ---- M3 P5a: stack map tiles ----
+
+    _view() {
+        return this._integration()?.mapView ?? null;
+    }
+
+    // Like _until, but reports whether the condition was met, so that the caller
+    // records a specific check with detail instead of a bare timeout.
+    async _waitFor(predicate, timeoutMs = 8000) {
+        const deadline = GLib.get_monotonic_time() + timeoutMs * 1000;
+        while (!predicate()) {
+            if (GLib.get_monotonic_time() > deadline)
+                return false;
+            await this._wait(20);
+        }
+        return true;
+    }
+
+    // Probe window names on a workspace ID, for readable details.
+    _wsName(id) {
+        if (id === null || id === undefined)
+            return null;
+        const names = (this._binding()?.windowsOf(id) ?? []).filter(window => this._names.has(window))
+            .map(window => this._names.get(window)).sort().join('');
+        return names || `${id} (no probe window)`;
+    }
+
+    // Stacks as the map draws them: the snapshot's columns that hold workspaces.
+    _mapColumns() {
+        return this._binding().model.snapshot.columns.filter(column => column.workspaceIds.length > 0);
+    }
+
+    _workspaceCount() {
+        return this._mapColumns().reduce((sum, column) => sum + column.workspaceIds.length, 0);
+    }
+
+    // Distinct apps of the windows the binding lists for a workspace (the product's icon rule).
+    _appsOf(id) {
+        const tracker = Shell.WindowTracker.get_default();
+        const apps = [];
+        for (const window of this._binding().windowsOf(id)) {
+            const app = tracker.get_window_app(window);
+            if (app && !apps.includes(app))
+                apps.push(app);
+        }
+        return apps;
+    }
+
+    // Number label text and icon row children of a tile button.
+    _tileParts(button) {
+        const children = button.get_child()?.get_children() ?? [];
+        const withClass = name => children.find(child => child instanceof St.Widget && child.has_style_class_name(name));
+        return {
+            number: withClass('workspace-extender-tile-number')?.text ?? null,
+            icons: withClass('workspace-extender-tile-icons')?.get_children() ?? null,
+        };
+    }
+
+    // Differences between the drawn tiles and the binding's current snapshot, by
+    // aspect; all lists empty means the map shows exactly the snapshot.
+    _mapProblems() {
+        const view = this._view();
+        const problems = {placement: [], labels: [], active: [], icons: []};
+        if (!view?.layout) {
+            problems.placement.push('no drawing');
+            return problems;
+        }
+        const activeId = this._binding().model.snapshot.activeWorkspaceId;
+        const columns = this._mapColumns();
+        const count = this._workspaceCount();
+        if (view.tiles.size !== count || view.layout.tiles.length !== count || view.layout.columns.length !== columns.length) {
+            problems.placement.push({tiles: view.tiles.size, layoutTiles: view.layout.tiles.length,
+                layoutColumns: view.layout.columns.length, expectedTiles: count, expectedColumns: columns.length});
+        }
+        columns.forEach((column, c) => column.workspaceIds.forEach((id, r) => {
+            const name = this._wsName(id);
+            const tile = view.layout.tiles.find(candidate => candidate.workspaceId === id);
+            const button = view.tiles.get(id);
+            if (!tile || !button || tile.columnIndex !== c || tile.rowIndex !== r) {
+                problems.placement.push({name, expected: [c, r], layout: tile ? [tile.columnIndex, tile.rowIndex] : null,
+                    button: Boolean(button)});
+                return;
+            }
+            const parts = this._tileParts(button);
+            const accessible = `Stack ${c + 1} of ${columns.length}, workspace ${r + 1} of ${column.workspaceIds.length}`;
+            if (button.accessible_name !== accessible || parts.number !== String(r + 1))
+                problems.labels.push({name, accessible: button.accessible_name, expected: accessible, number: parts.number});
+            if (button.has_style_class_name('active') !== (id === activeId))
+                problems.active.push({name, active: button.has_style_class_name('active')});
+            const apps = this._appsOf(id).length;
+            const expected = apps > MAP_MAX_ICONS ? MAP_MAX_ICONS : apps;
+            if (parts.icons?.length !== expected)
+                problems.icons.push({name, icons: parts.icons?.length ?? null, apps});
+        }));
+        return problems;
+    }
+
+    _mapRecord() {
+        const view = this._view();
+        const v = view?.actor.vadjustment;
+        return {
+            stacks: this._mapColumns().map(column => column.workspaceIds.map(id => this._wsName(id)).join(',')).join(' / '),
+            tiles: view?.tiles.size ?? null,
+            focused: this._wsName(view?.focusedWorkspaceId ?? null),
+            scroll: v ? {value: v.value, pageSize: v.page_size, upper: v.upper, layoutHeight: view.layout?.height ?? null} : null,
+        };
+    }
+
+    _checkMapMatches(name) {
+        const found = Object.entries(this._mapProblems()).filter(([, list]) => list.length > 0);
+        this._check(found.length === 0, `map tiles: ${name}`, found.length > 0 ? Object.fromEntries(found) : this._mapRecord());
+    }
+
+    _checkFocus(name, id) {
+        const view = this._view();
+        const tile = view?.tiles.get(id) ?? null;
+        const focus = global.stage.get_key_focus();
+        this._check(tile !== null && view.focusedWorkspaceId === id && focus === tile, `map focus: ${name}`, {
+            expected: this._wsName(id),
+            focused: this._wsName(view?.focusedWorkspaceId ?? null),
+            stageFocus: tile !== null && focus === tile ? 'expected tile' : focus?.constructor?.name ?? null,
+        });
+    }
+
+    // Whether a tile is fully inside the visible part of the map, measured twice: in
+    // content coordinates against the scroll adjustments, and on the stage against
+    // the ScrollView's rectangle (independent of how the product maps the two).
+    _visibility(id) {
+        const view = this._view();
+        const tile = view?.layout?.tiles.find(candidate => candidate.workspaceId === id);
+        const button = view?.tiles.get(id);
+        if (!tile || !button)
+            return {missing: this._wsName(id), byAdjustments: false, onStage: false};
+        const h = view.actor.hadjustment;
+        const v = view.actor.vadjustment;
+        const within = (start, size, adjustment) => start >= adjustment.value - 1 &&
+            start + size <= adjustment.value + adjustment.page_size + 1;
+        const [bx, by] = button.get_transformed_position();
+        const [bw, bh] = button.get_transformed_size();
+        const [sx, sy] = view.actor.get_transformed_position();
+        const [sw, sh] = view.actor.get_transformed_size();
+        return {
+            overflow: v.upper - v.page_size > 0.5 || h.upper - h.page_size > 0.5,
+            byAdjustments: within(tile.x, tile.width, h) && within(tile.y, tile.height, v),
+            onStage: bx >= sx - 1 && by >= sy - 1 && bx + bw <= sx + sw + 1 && by + bh <= sy + sh + 1,
+            tile: [tile.x, tile.y, tile.width, tile.height],
+            scroll: {x: h.value, y: v.value, pageWidth: h.page_size, pageHeight: v.page_size, upperX: h.upper, upperY: v.upper},
+            stageTile: [bx, by, bw, bh].map(Math.round),
+            stageView: [sx, sy, sw, sh].map(Math.round),
+        };
+    }
+
+    _checkVisible(name, id) {
+        const state = this._visibility(id);
+        this._check(state.byAdjustments && state.onStage, `map scroll: ${name}`, state);
+    }
+
+    // Scroll offset a new map entry must show: the common floor, moved only as far
+    // as needed to reveal the active tile (floorScroll + revealTile of the layout).
+    _entryScroll(id) {
+        const view = this._view();
+        const v = view.actor.vadjustment;
+        const tile = view.layout.tiles.find(candidate => candidate.workspaceId === id);
+        const floor = Math.max(0, v.upper - v.page_size);
+        return tile && tile.y < floor ? tile.y : floor;
+    }
+
+    // Tiles stand on a common floor: layout, actor allocation and stage position agree.
+    _checkFloor(name) {
+        const view = this._view();
+        const close = (a, b) => Math.abs(a - b) <= 1;
+        const placed = view.layout.tiles.map(tile => {
+            const button = view.tiles.get(tile.workspaceId);
+            const box = button.get_allocation_box();
+            const [x, y] = button.get_transformed_position();
+            const [, height] = button.get_transformed_size();
+            return {name: this._wsName(tile.workspaceId), column: tile.columnIndex, row: tile.rowIndex,
+                layout: [tile.x, tile.y, tile.width, tile.height],
+                allocation: [box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y1],
+                stageX: Math.round(x), stageBottom: Math.round(y + height), allocated: button.has_allocation()};
+        });
+        this._check(placed.every(p => p.allocated && p.layout.every((value, i) => close(value, p.allocation[i]))),
+            `map geometry: ${name}: tile actors are allocated at their layout rectangles`, placed);
+        const base = placed.filter(p => p.row === 0).sort((a, b) => a.column - b.column);
+        const first = base[0];
+        this._check(base.length === view.layout.columns.length &&
+            base.every(p => p.layout[1] + p.layout[3] === first.layout[1] + first.layout[3] &&
+                close(p.allocation[1] + p.allocation[3], first.allocation[1] + first.allocation[3]) &&
+                close(p.stageBottom, first.stageBottom)),
+        `map geometry: ${name}: base tiles stand on a common floor`, base);
+        this._check(base.every((p, i) => i === 0 || (p.layout[0] > base[i - 1].layout[0] && p.stageX > base[i - 1].stageX)),
+            `map geometry: ${name}: x grows with the stack index`, base.map(p => [p.name, p.layout[0], p.stageX]));
+        this._check(placed.every(p => p.row === 0 || placed.some(below => below.column === p.column &&
+            below.row === p.row - 1 && below.layout[1] > p.layout[1] && below.stageBottom > p.stageBottom)),
+        `map geometry: ${name}: y decreases with the row`, placed.map(p => [p.name, p.column, p.row, p.layout[1], p.stageBottom]));
+    }
+
+    async _focusMap() {
+        this._controls().navigate_focus(null, St.DirectionType.TAB_FORWARD, false);
+        await this._wait(200);
+    }
+
+    // M3 P5a: tiles of the stack map, keyboard selection, scrolling and live updates.
+    // Keyboard only: the virtual pointer did not reach actors in the headless session (P4).
+    async _mapScenario(windows) {
+        await this._buildShape(windows);
+        const binding = this._binding();
+        const id = name => this._idOf(windows, name);
+        this._check(this._layout() === 'P|S|R|Q*|U|T|V|_' && this._structure() === '4/2/1', 'map: 4/2/1 start',
+            `${this._layout()} ${this._structure()}`);
+        this._check(this._view() !== null, 'map: overview integration with map view active');
+
+        // (a) First entry: the tiles of 4/2/1.
+        await this._openMap('map: first entry');
+        this._checkOv('map: Super+Alt+Up from the window picker shows the map', {map: true, stage: 2, modal: 1});
+        this._check(await this._waitFor(() => this._view()?.tiles.size === 7), 'map: seven tiles drawn for 4/2/1',
+            this._mapRecord());
+        const problems = this._mapProblems();
+        this._check(problems.placement.length === 0, 'map tiles: column and row of every tile follow the snapshot',
+            problems.placement.length > 0 ? problems.placement : this._mapRecord());
+        this._checkFloor('4/2/1');
+        this._check(problems.labels.length === 0,
+            'map tiles: number is the position in the stack; accessible name "Stack c of n, workspace r of m"', problems.labels);
+        const tileQ = this._view().tiles.get(id('Q'));
+        const partsQ = this._tileParts(tileQ);
+        this._check(tileQ.accessible_name === 'Stack 1 of 3, workspace 4 of 4' && partsQ.number === '4',
+            'map tiles: Q reads "Stack 1 of 3, workspace 4 of 4" with number 4',
+            {accessible: tileQ.accessible_name, number: partsQ.number});
+        const activeTiles = [...this._view().tiles].filter(([, button]) => button.has_style_class_name('active'))
+            .map(([key]) => this._wsName(key));
+        this._check(problems.active.length === 0 && activeTiles.length === 1 && activeTiles[0] === 'Q',
+            'map tiles: exactly the tile of active Q has class active', activeTiles);
+        const iconRows = [...this._view().tiles].map(([key, button]) => {
+            const icons = this._tileParts(button).icons;
+            return {name: this._wsName(key), icons: icons?.length ?? null, kinds: icons?.map(icon => icon.constructor.name) ?? null,
+                apps: this._appsOf(key).map(app => app.get_id())};
+        });
+        this._report.mapIconRows = iconRows;
+        this._check(problems.icons.length === 0 && iconRows.every(row => row.icons === 1),
+            'map tiles: every icon row shows exactly one app icon', iconRows);
+        // Observation only: whether GNOME's own focus handling already put focus on a tile.
+        this._report.mapFocusAfterFirstEntry = this._wsName(this._view().focusedWorkspaceId);
+        const firstEntry = this._view().actor.vadjustment;
+        this._report.mapScroll421 = {...this._visibility(id('Q')), layoutHeight: this._view().layout.height,
+            metrics: this._view().layout.metrics};
+        const expectedEntry = this._entryScroll(id('Q'));
+        this._check(Math.abs(firstEntry.value - expectedEntry) <= 1,
+            'map scroll: first entry starts at the floor and reveals active Q',
+            {value: firstEntry.value, expected: expectedEntry, upper: firstEntry.upper, pageSize: firstEntry.page_size});
+        this._checkVisible('active Q fully visible on first entry', id('Q'));
+
+        // (b) Keyboard: focus enters on the active tile; arrows follow neighbourTile on 4/2/1.
+        await this._focusMap();
+        this._checkFocus('keyboard focus enters the map on active Q', id('Q'));
+        this._checkVisible('Q fully visible after focus entry', id('Q'));
+        for (const [combo, from, to, note] of [
+            ['arrowRight', 'Q', 'T', 'height limited to the top of stack 2'],
+            ['arrowRight', 'T', 'V', 'height limited to the top of stack 3'],
+            ['arrowRight', 'V', 'V', 'right edge'],
+            ['arrowLeft', 'V', 'U', 'same height'],
+            ['arrowUp', 'U', 'T', 'within the stack'],
+            ['arrowUp', 'T', 'T', 'top of the stack'],
+            ['arrowDown', 'T', 'U', 'within the stack'],
+            ['arrowDown', 'U', 'U', 'base of the stack'],
+            ['arrowLeft', 'U', 'P', 'same height'],
+        ]) {
+            await this._press(combo, 300);
+            const name = `${combo} from ${from} focuses ${to} (${note})`;
+            this._checkFocus(name, id(to));
+            this._checkVisible(`${name}: tile fully visible`, id(to));
+            if (from === to)
+                this._checkOv(`${name}: map stays open`, {map: true, stage: 2});
+        }
+
+        // (c) Return on the focused tile activates its workspace and closes the overview.
+        this._report.mapScrollBeforeSelect = this._view().actor.vadjustment.value;
+        await this._press('enter', 300);
+        this._check(await this._waitFor(() => !Main.overview.visible && Main.modalCount === 0),
+            'map select: Return on P closes the overview', this._ov());
+        await this._wait(300);
+        this._check(this._layout() === 'P*|S|R|Q|U|T|V|_', 'map select: Return on P activates P, windows unchanged',
+            this._layout());
+
+        // (d) Re-entry in a later overview session: P active, scroll at the floor again.
+        await this._openMap('map: re-entry');
+        this._checkOv('map: Super+Alt+Up shows the map again', {map: true, stage: 2});
+        await this._waitFor(() => Object.values(this._mapProblems()).every(list => list.length === 0));
+        this._checkMapMatches('re-entry shows the current snapshot with P active');
+        const reentry = this._view().actor.vadjustment;
+        const reentryFloor = reentry.upper > reentry.page_size ? reentry.upper - reentry.page_size : 0;
+        this._check(Math.abs(reentry.value - reentryFloor) <= 1, 'map scroll: re-entry starts at the floor',
+            {value: reentry.value, floor: reentryFloor, before: this._report.mapScrollBeforeSelect});
+        this._report.mapFocusAfterReentry = this._wsName(this._view().focusedWorkspaceId);
+        await this._focusMap();
+        this._checkFocus('re-entry: keyboard focus enters on active P', id('P'));
+
+        // (e) Snapshot change while the map is open: V onto the top of stack 2 (4/3).
+        const focusBefore = this._view().focusedWorkspaceId;
+        const idV = id('V');
+        const moved = binding.moveWorkspace(idV, this._columnOf(id('U')), 2);
+        this._check(moved?.kind === 'moved', 'map live: binding moves V onto the top of stack 2', moved);
+        this._check(await this._waitFor(() => {
+            const tile = this._view()?.layout?.tiles.find(candidate => candidate.workspaceId === idV);
+            return tile?.columnIndex === 1 && tile.rowIndex === 2 && this._view().layout.columns.length === 2;
+        }), 'map live: redraw shows V in stack 2, row 3, and stack 3 gone', this._mapRecord());
+        this._check(this._structure() === '4/3' && this._layout() === 'P*|S|R|Q|U|T|V|_', 'map live: 4/3 after moving V',
+            `${this._layout()} ${this._structure()}`);
+        this._check(this._view().tiles.size === 7, 'map live: still seven tiles after moving V', this._mapRecord());
+        this._checkMapMatches('tiles follow the snapshot after moving V');
+        this._checkFocus('focus stays on the same workspace (P) across the redraw', focusBefore);
+
+        // (f) Window change while open: S joins R; GNOME removes S's emptied workspace.
+        windows.get('S').change_workspace(windows.get('R').get_workspace());
+        this._check(await this._waitFor(() => this._layout() === 'P*|RS|Q|U|T|V|_' && this._view()?.tiles.size === 6 &&
+            this._mapProblems().placement.length === 0),
+        'map live: S moved onto R, GNOME removed the emptied workspace, six tiles',
+        {layout: this._layout(), structure: this._structure(), map: this._mapRecord()});
+        const idR = id('R');
+        const appsR = this._appsOf(idR);
+        const iconsR = this._tileParts(this._view().tiles.get(idR)).icons;
+        const expectedIconsR = appsR.length > MAP_MAX_ICONS ? MAP_MAX_ICONS : appsR.length;
+        this._check(binding.windowsOf(idR).length === 2 && iconsR?.length === expectedIconsR,
+            'map live: R\'s icon row shows one icon per distinct app of R and S',
+            {windows: binding.windowsOf(idR).length, icons: iconsR?.length ?? null, apps: appsR.map(app => app.get_id())});
+        this._checkMapMatches('tiles follow the snapshot after the window move');
+        this._checkFocus('focus stays on P after the window move', id('P'));
+        this._report.steps.push({map: 'after window move', layout: this._layout(), structure: this._structure()});
+
+        // (g) Overflow: all workspaces in one stack, taller than the 800x600 screen.
+        await this._closeOverview();
+        while (binding.model.snapshot.columns.length > 1) {
+            const [first, second] = binding.model.snapshot.columns;
+            const moving = second.workspaceIds[0];
+            const name = this._wsName(moving);
+            const result = binding.moveWorkspace(moving, first.id, first.workspaceIds.length);
+            this._check(result?.kind === 'moved', `map overflow: ${name} onto the top of stack 1`, result);
+            await this._wait(200);
+        }
+        this._check(this._structure() === '6' && this._layout() === 'P*|RS|Q|U|T|V|_',
+            'map overflow: one stack of six, native order unchanged', `${this._layout()} ${this._structure()}`);
+        await this._openMap('map: overflow entry');
+        this._check(await this._waitFor(() => this._view()?.tiles.size === 6 && this._mapProblems().placement.length === 0),
+            'map overflow: six tiles in one stack', this._mapRecord());
+        this._checkMapMatches('one stack of six');
+        this._checkFloor('one stack of six');
+        const tall = this._view().actor.vadjustment;
+        this._report.mapOverflow = {upper: tall.upper, pageSize: tall.page_size, layoutHeight: this._view().layout.height,
+            metrics: this._view().layout.metrics};
+        this._check(tall.upper > tall.page_size + 1, 'map overflow: content taller than the visible area',
+            this._report.mapOverflow);
+        const floorY = tall.upper - tall.page_size;
+        this._check(Math.abs(tall.value - floorY) <= 1, 'map scroll: overflow entry starts at the floor',
+            {value: tall.value, floor: floorY});
+        this._checkVisible('overflow entry reveals active P', id('P'));
+        await this._focusMap();
+        this._checkFocus('overflow: keyboard focus enters on active P', id('P'));
+        const stack = binding.model.snapshot.columns[0].workspaceIds;
+        for (let row = 1; row <= stack.length; row++) {
+            const target = stack[Math.min(row, stack.length - 1)];
+            await this._press('arrowUp', 300);
+            const name = row < stack.length
+                ? `overflow: arrowUp focuses row ${row + 1} (${this._wsName(target)})`
+                : `overflow: arrowUp at the top keeps ${this._wsName(target)}`;
+            this._checkFocus(name, target);
+            this._checkVisible(`${name}: tile fully visible`, target);
+        }
+        const topScroll = this._view().actor.vadjustment.value;
+        this._check(topScroll < floorY - 1, 'map scroll: walking up scrolled away from the floor',
+            {value: topScroll, floor: floorY});
+
+        // Search from the map and back keeps the scroll position.
+        await this._press('z', 300);
+        this._check(await this._waitFor(() => this._controls()._searchController.searchActive),
+            'map search: typing on a focused tile opens search', this._ov());
+        await this._press('escape', 300);
+        await this._waitFor(() => !this._controls()._searchController.searchActive);
+        await this._wait(300);
+        this._checkOv('map search: Escape returns to the map', {map: true, stage: 2, search: false});
+        const afterSearch = this._view().actor;
+        this._check(afterSearch.mapped && Math.abs(afterSearch.vadjustment.value - topScroll) <= 1,
+            'map scroll: returning from search keeps the scroll position',
+            {before: topScroll, after: afterSearch.vadjustment.value, mapped: afterSearch.mapped});
+
+        // (h) A redraw while overflowing keeps the distance to the floor. A programmatic
+        // scroll (stand-in for scrolling by hand) first sets a distance that the content
+        // can still keep after it shrinks by one row.
+        const before = this._view();
+        const pitch = before.layout.metrics.tileHeight + before.layout.metrics.rowGap;
+        const room = before.layout.height - pitch - before.actor.vadjustment.page_size;
+        const wanted = room > 2 ? Math.floor(Math.min(60, room / 2)) : 0;
+        const adjustment = before.actor.vadjustment;
+        adjustment.set_value(adjustment.upper - adjustment.page_size - wanted);
+        await this._wait(200);
+        const gapBefore = adjustment.upper - (adjustment.value + adjustment.page_size);
+        this._check(Math.abs(gapBefore - wanted) <= 1, 'map scroll: programmatic scroll to a distance from the floor',
+            {wanted, gap: gapBefore, value: adjustment.value, upper: adjustment.upper, pageSize: adjustment.page_size});
+        const top = binding.model.snapshot.columns[0].workspaceIds.at(-1);
+        const topName = this._wsName(top);
+        const split = binding.moveWorkspaceToNewColumn(top, 1);
+        this._check(split?.kind === 'moved' && this._structure() === '5/1',
+            `map overflow: ${topName} from the top of the stack into a new stack on the right`,
+            {result: split, structure: this._structure()});
+        this._check(await this._waitFor(() => this._view()?.layout?.columns.length === 2),
+            'map live: redraw shows the new stack', this._mapRecord());
+        const shrunk = this._view();
+        // Upper follows the new content size once the viewport is allocated again.
+        const reallocated = await this._waitFor(() => Math.abs(shrunk.actor.vadjustment.upper -
+            Math.max(shrunk.layout.height, shrunk.actor.vadjustment.page_size)) < 1, 2000);
+        await this._wait(300);
+        const after = shrunk.actor.vadjustment;
+        const stillOverflowing = after.upper > after.page_size + 1;
+        const gapAfter = after.upper - (after.value + after.page_size);
+        this._check(stillOverflowing ? Math.abs(gapAfter - gapBefore) <= 1 : after.value <= 1,
+            stillOverflowing ? 'map scroll: redraw while overflowing keeps the distance to the floor'
+                : 'map scroll: redraw that no longer overflows shows the content from 0',
+            {gapBefore, gapAfter, value: after.value, upper: after.upper, pageSize: after.page_size,
+                layoutHeight: shrunk.layout.height, reallocated});
+        this._checkMapMatches('tiles follow the snapshot after the split');
+
+        // (i) Disable while the map is shown and a tile has key focus.
+        await this._focusMap();
+        this._checkFocus('focus on active P before disable', id('P'));
+        const oldTiles = [...this._view().tiles.values()];
+        Main.extensionManager.disableExtension(PRODUCT);
+        await this._until(() => this._productState() === ExtensionState.INACTIVE, 'disabled from map with tiles');
+        await this._wait(400);
+        this._checkNativeOverview('disabled from map with tiles');
+        // Identity comparison only; the destroyed tiles are never accessed.
+        this._check(!oldTiles.includes(global.stage.get_key_focus()), 'map lifecycle: key focus left the destroyed tiles');
+        this._checkOv('native app grid after disable from map with tiles', {apps: true, strip: true});
+        await this._press('escape', 300);
+        await this._press('escape', 300);
+        await this._closeOverview();
+        await this._reenable();
+        await this._openMap('map: after re-enable');
+        this._check(await this._waitFor(() => this._view()?.tiles.size === this._workspaceCount() &&
+            Object.values(this._mapProblems()).every(list => list.length === 0)),
+        'map lifecycle: tiles rebuilt for the current snapshot after re-enable', this._mapRecord());
+        this._checkMapMatches('after re-enable');
+        await this._focusMap();
+        this._checkFocus('after re-enable: keyboard focus enters on active P', id('P'));
+        await this._closeOverview();
+
+        // (j) Nothing lost: windows exist; only S's workspace went, removed by GNOME by design.
+        this._check(Main.modalCount === 0 && !Main.overview.visible, 'map: no input grab remains after closing',
+            {modal: Main.modalCount, visible: Main.overview.visible});
+        this._check([...windows.values()].every(window => global.get_window_actors().some(a => a.meta_window === window)),
+            'map: all probe windows still exist');
+        const groups = this._layout().split('|').map(part => part.replace('*', ''));
+        this._check(JSON.stringify(groups.filter(part => part !== '_').sort()) === JSON.stringify(['P', 'Q', 'RS', 'T', 'U', 'V']) &&
+            groups.filter(part => part === '_').length === 1 && groups.at(-1) === '_',
+        'map: every window keeps its workspace (S joined R by design), one empty end workspace', this._layout());
+    }
+
     async _reenable() {
         Main.extensionManager.enableExtension(PRODUCT);
         await this._until(() => this._productState() === ExtensionState.ACTIVE, 'product re-enabled');
@@ -726,7 +1201,7 @@ export default class IntegrationProbe extends Extension {
     async _run(token) {
         const mode = GLib.getenv('WORKSPACE_EXTENDER_M2_MODE') ?? 'normal';
         const failureMode = mode === 'failure';
-        const names = mode === 'shape' || mode === 'stacks' ? ['P', 'Q', 'R', 'S', 'T', 'U', 'V'] : ['A', 'B', 'C', 'D'];
+        const names = SEVEN_WINDOW_MODES.includes(mode) ? ['P', 'Q', 'R', 'S', 'T', 'U', 'V'] : ['A', 'B', 'C', 'D'];
         this._report.mode = mode;
         const expectedState = failureMode ? ExtensionState.ERROR : ExtensionState.ACTIVE;
         await this._until(() => this._productState() === expectedState, 'product extension started');
@@ -757,6 +1232,10 @@ export default class IntegrationProbe extends Extension {
         }
         if (mode === 'overview') {
             await this._overviewScenario();
+            return;
+        }
+        if (mode === 'map') {
+            await this._mapScenario(windows);
             return;
         }
         if (failureMode) {

@@ -24,11 +24,18 @@
 // corrected and nothing depends on signal order. From the map, the apps button,
 // Super+A and Escape therefore act like GNOME's toggle and go back to the window
 // picker; a second press opens the app grid.
+//
+// The map itself is a StackMapView (P5) owned by this adapter: it reads the
+// binding's snapshots and activates workspaces by ID; selecting a tile closes the
+// overview through Main.overview.hide(). The view is destroyed before the content
+// and GNOME's app display are restored.
 import Clutter from 'gi://Clutter';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {StackMapContent, type AppDisplayLike} from './stackMapContent.js';
+import {StackMapView} from './stackMapView.js';
+import type {WorkspaceBinding} from './workspaceBinding.js';
 
 const WINDOW_PICKER = 1;
 const APP_GRID = 2;
@@ -60,6 +67,7 @@ interface Controls extends St.Widget {
 type Method = (...args: never[]) => unknown;
 
 export class OverviewIntegration {
+    #binding: WorkspaceBinding;
     #controls: Controls;
     #layout: ControlsLayout;
     #original: AppDisplayLike;
@@ -69,6 +77,7 @@ export class OverviewIntegration {
     #index: number;
     #originalVisible: boolean;
     #content: StackMapContent | null = null;
+    #view: StackMapView | null = null;
     #methods: {object: object; name: string; descriptor: PropertyDescriptor | undefined}[] = [];
     #signals: {object: {disconnect(id: number): void}; id: number}[] = [];
     #parkedWorkspaces = false;
@@ -76,7 +85,7 @@ export class OverviewIntegration {
     #mapPending = false;
 
     /** Checks the expected GNOME structure and installs; on any failure nothing stays changed. */
-    constructor() {
+    constructor(binding: WorkspaceBinding) {
         const controls = (Main.overview as unknown as {_overview?: {controls?: Controls}})._overview?.controls;
         const layout = controls?.layout_manager as ControlsLayout | undefined;
         const original = controls?._appDisplay as AppDisplayLike | undefined;
@@ -89,6 +98,7 @@ export class OverviewIntegration {
                 !(controls.dash?.showAppsButton instanceof St.Button) ||
                 typeof controls._stateAdjustment?.getStateTransitionParams !== 'function')
             throw new Error('Unsupported GNOME overview structure');
+        this.#binding = binding;
         this.#controls = controls;
         this.#layout = layout;
         this.#original = original;
@@ -110,12 +120,19 @@ export class OverviewIntegration {
         return this.#mapStage;
     }
 
+    /** The stack map view, or null after destroy(); for the isolated VM probe, not a stable interface. */
+    get mapView(): StackMapView | null {
+        return this.#view;
+    }
+
     get #mapStage(): boolean {
         return Boolean(this.#content?.showingMap && this.#adjustment.value > WINDOW_PICKER);
     }
 
     #install(): void {
-        const content = new StackMapContent(this.#original, () => this.#showApps());
+        const view = new StackMapView(this.#binding, () => Main.overview.hide());
+        this.#view = view;
+        const content = new StackMapContent(this.#original, () => this.#showApps(), view);
         this.#content = content;
         this.#controls.remove_child(this.#original);
         content.add_child(this.#original);
@@ -190,10 +207,19 @@ export class OverviewIntegration {
             this.#showApps();
     }
 
+    // Every map entry starts the view at the floor again, also when the map is still
+    // the chosen content from an earlier entry. A map still on screen (a swipe
+    // reversed during the transition back) is no new entry. Returning from search
+    // does not come here (GNOME only shows the content again), so the scroll stays.
     #showMap(): void {
-        if (this.#content && !this.#content.showingMap) {
-            this.#content.showMap();
+        const content = this.#content;
+        if (!content)
+            return;
+        if (!content.showingMap) {
+            content.showMap();
             this.#sync();
+        } else if (!this.#view?.actor.mapped) {
+            content.showMap();
         }
     }
 
@@ -245,6 +271,9 @@ export class OverviewIntegration {
         this.#methods = [];
         this.#mapPending = false;
 
+        // Its tiles go first; a focused tile takes the key focus with it.
+        this.#view?.destroy();
+        this.#view = null;
         const content = this.#content;
         this.#content = null;
         if (content) {
