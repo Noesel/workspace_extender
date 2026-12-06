@@ -617,6 +617,7 @@ export default class IntegrationProbe extends Extension {
         await this._wait(200);
         const focus = global.stage.get_key_focus();
         this._check(focus !== null && content._map.contains(focus), 'keyboard focus enters the map', focus?.constructor?.name);
+        const searchTile = this._view().focusedWorkspaceId;
         await this._press('z', 300);
         await this._until(() => this._controls()._searchController.searchActive, 'search from map');
         this._checkOv('typing in the map opens search', {search: true});
@@ -624,6 +625,9 @@ export default class IntegrationProbe extends Extension {
         await this._until(() => !this._controls()._searchController.searchActive, 'search closed');
         await this._wait(300);
         this._checkOv('Escape after search returns to the map', {map: true, stage: 2});
+        await this._until(() => !this._controls()._searchController.mapped, 'search fade completed');
+        await this._wait(200);
+        this._checkFocus('animated search: tile focus survives the search controller unmapping', searchTile);
         const appId = Shell.AppSystem.get_default().get_installed().find(info => info.should_show()).get_id();
         Main.overview.selectApp(appId);
         await this._settle(2, 'selectApp');
@@ -811,6 +815,28 @@ export default class IntegrationProbe extends Extension {
         const after = JSON.stringify(this._binding().model.snapshot.columns.map(column => column.workspaceIds));
         this._check(after === before, 're-enable restores moved stacks', after);
         await this._step('left', 'R|P*|U|Q|S|T|V|_');
+        // User report: own shortcuts stop after one move. Do not repair focus
+        // between presses: verify delivery and the focused window on every call.
+        const liveBinding = this._binding();
+        for (const [combo, method] of [['newTop', 'moveToNewTop'], ['newColumnRight', 'moveToNewColumnRight']]) {
+            const original = liveBinding[method];
+            const received = [];
+            liveBinding[method] = function (window, time) {
+                received.push(window);
+                return original.call(this, window, time);
+            };
+            try {
+                for (let press = 1; press <= 3; press++) {
+                    await this._step(combo, 'R|P*|U|Q|S|T|V|_');
+                    this._check(received.length === press && received[press - 1] === windows.get('P'),
+                        `${combo}: repeated press ${press} reaches the binding with P`, received.length);
+                    this._check(global.display.focus_window === windows.get('P'),
+                        `${combo}: repeated press ${press} preserves window focus`);
+                }
+            } finally {
+                delete liveBinding[method];
+            }
+        }
         this._check([...windows.values()].every(window => global.get_window_actors().some(a => a.meta_window === window)),
             'all probe windows still exist');
     }
@@ -1236,7 +1262,8 @@ export default class IntegrationProbe extends Extension {
         this._check(topScroll < floorY - 1, 'map scroll: walking up scrolled away from the floor',
             {value: topScroll, floor: floorY});
 
-        // Search from the map and back keeps the scroll position.
+        // Search from the map and back keeps scroll and restores keyboard focus.
+        const focusBeforeSearch = this._view().focusedWorkspaceId;
         await this._press('z', 300);
         this._check(await this._waitFor(() => this._controls()._searchController.searchActive),
             'map search: typing on a focused tile opens search', this._ov());
@@ -1249,6 +1276,11 @@ export default class IntegrationProbe extends Extension {
         await this._waitFor(() => !this._controls()._searchController.searchActive);
         await this._wait(300);
         this._checkOv('map search: Escape returns to the map', {map: true, stage: 2, search: false});
+        this._checkFocus('map search: Escape restores the previously focused tile', focusBeforeSearch);
+        await this._press('arrowDown', 200);
+        this._checkFocus('map search: arrows work immediately without Tab', stack[stack.length - 2]);
+        await this._press('arrowUp', 200);
+        this._checkFocus('map search: arrows return to the previous tile', focusBeforeSearch);
         const afterSearch = this._view().actor;
         this._check(afterSearch.mapped && Math.abs(afterSearch.vadjustment.value - topScroll) <= 1,
             'map scroll: returning from search keeps the scroll position',

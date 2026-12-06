@@ -215,3 +215,92 @@ Der Runner hält die bereits vor Einschalten der Probe entstandenen Meldungen ü
 Die vier synthetischen Testfenster behielten ihre Identität und Workspace-Zuordnung; die Probe fordert keine Workspace- oder Fensterbewegung an. Nach Sicherung der Ergebnisse wurde die zuvor ausgeschaltete Test-VM regulär über ihren Guest Agent heruntergefahren. Es wurde keine Extension auf dem aktiven Hostdesktop installiert.
 
 Grenzen: Das ist ein funktionaler Headless-Nachweis innerhalb einer VM. Physisches Touchpad, Rendering-Leistung, Live-Stapelvorschauen, Drag-and-drop, Walzen, mehrere Monitore, Skalierungswechsel, Sperrbildschirm, vollständige Barrierefreiheit und GNOME 51.1 sind damit nicht abgenommen. M3.1/M3.3 und die vor produktiver Umsetzung verlangte Gesamteinschätzung bleiben offen.
+
+
+## M3 G2 – Hardwaretest vorbereiten
+
+Status: Vorbereitung nach erfolgreichem manuellen VM-Nachtest; **G2 nicht
+abgenommen**. Maßgeblich sind [M3-Plan und Gates](m3-plan.md). Der Test muss auf
+echter Grafik in einem separaten GNOME-Testbenutzerkonto stattfinden, nicht in
+der Arbeitssitzung und nicht in der VM. Das Anlegen eines Kontos, zusätzliche
+Systempakete und Eingriffe in die laufende Arbeitssitzung erfolgen nicht allein
+aufgrund dieser Anleitung. Das separat angelegte Konto heißt `workspace-test`;
+der Nutzer hat den funktionalen Hardware-Vorlauf darin bestätigt. Die
+Leistungsmessung selbst ist noch offen.
+
+### Vor dem Test
+
+1. Eigenes Testkonto verwenden, ohne private Projekte, Browserprofile oder
+   Arbeitsdaten zu übernehmen. Arbeitskonto nicht abmelden oder neu starten.
+   Für vergleichbare Messungen keine zweite aktive grafische Sitzung parallel
+   belasten; ein reiner funktionaler Vorlauf ist von der Messung zu trennen.
+2. Tatsächliches GNOME 51, Wayland und Hardware-Rendering im Testkonto
+   nachweisen. GNOME-Version allein belegt keinen Hardware-Renderer; Renderer
+   und Treiberversion anhand der dort verfügbaren Grafikdiagnose festhalten.
+   Ein Software-Renderer ist kein Ersatz für G2.
+3. Monitor, Auflösung, Bildwiederholrate, Skalierung, Grafikgerät, Treiber,
+   Energieprofil und wirksame Animationseinstellung protokollieren. Für den
+   ersten Vergleich bei einem Monitor und unveränderter Skalierung bleiben;
+   weitere Konfigurationen gehören zur späteren Härtung.
+4. Geprüftes Entwicklungs-ZIP mit SHA-256 und zugehörigem Quellstand sichern;
+   bei uncommittierten Änderungen auch den Diff bzw. die geänderten
+   Quellinhalte sichern. Einen Commitnamen allein nicht als Paketidentität
+   behandeln. Installation ausschließlich im Testkonto gemäß der vorhandenen
+   Installationsanleitung, Registrierung nötigenfalls nach neuer Anmeldung.
+5. Vorherigen Zustand von dynamischen Workspaces und aktiven Extensions
+   notieren. Für diesen Test sind native dynamische Workspaces erforderlich.
+   Nur das Testkonto konfigurieren; keine globalen Einstellungen ändern.
+6. Für G2 ein geeignetes Messwerkzeug zur Erfassung von Bildzeiten und
+   Eingabereaktion auswählen und dessen Aufzeichnung an GNOMEs Normalübersicht
+   erproben. Keine neue Systeminstallation ist hiermit ausgeführt oder
+   vorausgesetzt. Stoppuhr, subjektiver Eindruck und RSS allein reichen nicht
+   als vollständiger Leistungsnachweis.
+
+### Vergleich und Abläufe
+
+Mit synthetischen Testfenstern zuerst die native Übersicht bei deaktivierter
+Extension messen, danach die Karte mit aktivierter Extension in derselben
+Sitzung. Gleiche Fensterzahl, Apps, Auflösung und Einstellungen verwenden.
+Die native Übersicht ist linear, die Karte zweidimensional: vergleichbare
+Abläufe und unvermeidbare Unterschiede ausdrücklich festhalten. Beide
+Varianten aufwärmen; beim Wiederholungsvergleich dieselbe Reihenfolge und
+Anzahl von Öffnen/Schließen sowie dieselben Ruhezeiten verwenden.
+
+- Kleines Szenario: sieben belegte Desktops als 4/2/1-Stapel in der Karte.
+- Überlauf: einen Stapel über die Bildschirmhöhe hinaus erweitern; außerdem
+  mehrere seitliche Stapel erzeugen. Tatsächliche Anzahl der Desktops und
+  Fenster pro Desktop notieren, mehrere Apps verwenden.
+- Übersicht öffnen/schließen; Kacheln wählen; mit Pfeilen navigieren und
+  scrollen; ganze Desktops im Stapel, zwischen Stapeln und in Lücken ablegen.
+- Mausziehen an den Rand, Randscrollen und Abbruch per Escape/außerhalb testen.
+  Strg+Pfeile und Loslassen von Strg sowie Abbruch testen.
+- Suche öffnen, App starten, Karte erneut öffnen, wieder suchen, abbrechen und
+  sofort per Tastatur umordnen; auf verlorenen Fenster- und Kachelfokus achten.
+- „Neuer Desktop oben“ und „neue Spalte rechts“ mehrfach mit demselben Fenster
+  auslösen; dokumentierte No-ops von einem fehlenden Aufruf unterscheiden.
+- Nach wiederholten Zyklen auf verbleibende Eingabesperren, Fensterverlust,
+  ungewollte Verschiebungen und eine weiter wachsende Speichernutzung achten.
+  Speicher jeweils nach gleicher Ruhezeit erfassen, nicht verschiedene Phasen
+  miteinander vergleichen. Native und Kartenmessungen wiederholen, um
+  einmalige Aufwärmkosten von fortgesetztem Wachstum zu unterscheiden.
+
+Keine beliebige FPS- oder Speicherschwelle erfinden. Bildzeit-Ausreißer,
+verzögerte Eingaben, Fokusverlust oder nicht abklingendes Wachstum samt
+vergleichbarer Baseline festhalten. Bei Auffälligkeiten G2 offen lassen,
+Ursache eingrenzen und die betroffene Prüfung wiederholen; vor P6 keine
+Live-Vorschauen hinzufügen.
+
+### Abschluss und Nachweis
+
+Ergebnis mit Paket-/Quellidentität, Messwerkzeug und Aufzeichnungsparametern,
+Systemdaten, Fensteraufbau, Wiederholungen, nativen Vergleichswerten,
+Kartenwerten, Auffälligkeiten und Grenzen dokumentieren. Profilaufzeichnungen
+können Fenster-/Prozessdaten enthalten: nur synthetische Daten verwenden und
+Rohaufzeichnungen lokal behalten. Noch nicht ausgeführte Messungen bleiben
+ausdrücklich offen.
+
+Nach dem Test die Extension im Testkonto deaktivieren und prüfen, dass GNOMEs
+Übersicht und Bedienung wieder nativ sind und Testfenster erhalten bleiben.
+Nur eigens für den Test geänderte Einstellungen auf die notierten Werte
+zurückstellen, ohne zwischenzeitliche fremde Änderungen zu überschreiben.
+Das Arbeitskonto und die VM werden für diesen Rückbau nicht verändert.

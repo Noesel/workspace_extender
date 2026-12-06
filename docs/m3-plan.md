@@ -188,6 +188,94 @@ Grenzen: Ziehen mit einem echten Zeiger (Klick gegenüber Ziehen, Gestenerkennun
 
 Offen aus P5b: (a) den Fensterfokus in den Aufbau-Hilfen der VM-Probe robust machen; (b) Messung auf echter Hardware (G2).
 
+#### Handtest und Korrekturen vom 2026-12-06
+
+Der Nutzer hat in der grafischen Test-VM Mausziehen und Ablegen, Tastatur-Umordnen
+und erreichbare Kacheln beim Scrollen bestätigt (unstrukturierter Handtest,
+keine Gesamt- oder Hardwareabnahme). Gemeldet wurden eine überlange vertikale
+Einfügemarke, fehlender Kachelfokus nach der Suche und scheinbar nur einmal
+wirksame Kürzel für „neu oben“ und „neue Spalte rechts“.
+
+Korrekturen:
+
+- Vertikale Einfügemarken reichen vom gemeinsamen Boden bis zur Höhe des
+  größeren direkten Nachbarstapels (am äußeren Rand nur des einen Nachbarn),
+  mindestens eine Kachelhöhe. Ein entfernter hoher Stapel vergrößert sie nicht.
+  Maus und Tastatur verwenden dieselbe Geometrie; Node-Regression für 4/2/1/1.
+- Bei der Rückkehr zur Karte nach der Suche wird die zuletzt fokussierte
+  Desktop-ID wieder fokussiert; falls sie verschwunden ist, die aktive oder
+  erste Kachel. Der Idle-Rücklauf wird beim Ausblenden und Rückbau abgebrochen.
+  Fokuswiederherstellung nach Suche und Neuzeichnen verändert den manuell
+  gewählten Scrollausschnitt nicht. Der `--map`-Lauf prüft Fokus und sofortige
+  Pfeilbedienung ohne vorheriges Tab.
+- Der `--stacks`-Lauf prüft beide eigenen Kürzel dreimal hintereinander ohne
+  Nachfokussieren: jeder Aufruf erreicht die Anbindung mit demselben Fenster,
+  dessen Fokus erhalten bleibt. Ein Hookverlust ist in diesem Szenario nicht
+  reproduziert; die Kürzellogik bleibt unverändert. „Neu oben“ bleibt für das
+  einzige Fenster auf der Spitze absichtlich wirkungslos. Rechts kann beim
+  Verschieben eines Einzelstapels wegen der nativen Leerraum-Bereinigung
+  optisch unverändert bleiben. Der vollständige manuelle Such-/App-Start-Ablauf
+  ist damit nicht abgenommen.
+
+Prüfung: `npm run check` bestanden (darunter 38 Geometrietests),
+`git diff --check` sauber. In privaten Headless-Sitzungen der GNOME-51.0-Test-VM:
+`--map` 159/159, `--overview` 69/69 und `--reorder` 405/405 mit dem endgültigen
+Paket; `--stacks` 99/99 mit dem ersten Korrekturpaket (vor der abschließenden
+Scrollkorrektur, identische Kürzel-/Anbindungsquellen). Lokale Berichte unter
+`build/m3-feedback-map.json`, `build/m3-feedback-stacks.json`,
+`build/overview-fixed.json`, `build/reorder-fixed.json` (nicht versioniert).
+Der erste Kartenlauf bestand die neue Fokusprüfung, scheiterte aber an der
+Scrollposition beim späteren Neuzeichnen (60 px Bodenabstand wurden zu 32 px).
+Die Korrektur unterdrückt automatisches Enthüllen bei Fokuswiederherstellung;
+der vollständige erneute Kartenlauf bestand. Der Fehlversuch bleibt unter
+`build/m3-feedback-map-first.json` erhalten.
+
+Das endgültige Paket ist im grafischen Testbenutzer installiert, ohne dessen
+Sitzung zu beenden; zum Laden der geänderten ES-Module ist erneutes Ab-/Anmelden
+im Gast nötig. Anschließend bestätigte der Nutzer im Chat: „funktioniert alles“.
+Das ist ein erfolgreicher unstrukturierter manueller Nachtest der gemeldeten
+Punkte, kein einzeln protokollierter Nachweis jedes Such-/App-Start-Schritts.
+Hardware und G2 bleiben offen. Die G2-Vorbereitung steht in der
+[Testanleitung](testing.md#m3-g2--hardwaretest-vorbereiten).
+
+#### Hardware-Funktionsvorlauf: weiteres Nutzerfeedback
+
+Der Nutzer berichtet nach dem Ausprobieren auf dem echten Rechner: Bedienung
+ansonsten funktionierend und subjektiv performant. Das ist kein gemessener
+G2-Nachweis; Renderer, Laufzeitversion und Messdaten sind hier nicht unabhängig
+verifiziert. Der Suchfokus war entgegen dem ersten Nachtest **noch fehlerhaft**:
+Nach Abbruch der Suche erscheint die Kachelumrandung kurz und verschwindet.
+Die frühere Korrektur ist deshalb nicht als vollständige Behebung zu werten.
+
+Ursachenprüfung: GNOMEs `SearchController.vfunc_unmap()` ruft nach der
+Suchausblendung `reset()` auf und löscht den globalen Tastaturfokus. Die Karte
+kann schon vorher wieder sichtbar und fokussiert sein. Gegen GNOME
+[51.0](https://raw.githubusercontent.com/GNOME/gnome-shell/51.0/js/ui/searchController.js)
+und [51.1](https://raw.githubusercontent.com/GNOME/gnome-shell/51.1/js/ui/searchController.js)
+geprüft. Regression: Fokus muss nach vollständig ausgeblendeter Suchansicht
+mit eingeschalteten Animationen erhalten bleiben, nicht nur beim Wiederanzeigen
+der Karte. Vor Korrektur gezielt in der VM reproduziert: Kachelfokus und
+Bühnenfokus nach der Suchanimation beide `null` (`build/m3-search-before.json`).
+Nach Korrektur: `npm run check` bestanden; VM auf GNOME 51.0:
+`--overview` 70/70 mit erzwungenen Animationen, `--map` 159/159 ohne Animationen
+(`build/search-after.json`, `build/search-map.json`, lokale Berichte).
+Der Adapter beobachtet das Ende des Such-Unmappings und stellt Fokus nur bei
+weiter sichtbarer Karte, beendeter Suche und leerem Bühnenfokus erneut her;
+Idle-Arbeit wird beim Ausblenden/Rückbau abgebrochen. Keine dauerhafte
+Fokussperre und keine Änderung von GNOMEs Suchmethoden. Nach Bereitstellung
+des Updates bestätigte der Nutzer im Chat erneut, dass alles funktioniert.
+Damit ist der manuelle Hardware-Nachtest der gemeldeten Suchfokus-Korrektur
+bestätigt (unstrukturierter Bericht, keine neue Messung oder Gesamt-Abnahme).
+Die Testkonto-Installation erfolgt separat, ohne eine laufende Sitzung
+automatisch zu beenden. G2-Leistungsmessungen bleiben offen.
+
+Zusätzlicher Bedienbefund: Super+Strg+Shift+Links erzeugt keine Spalte links
+von Stapel 1; dafür existiert bisher kein eigener Befehl. „Neu oben“ ist schon
+vorhanden, bleibt beim einzigen Fenster auf der Stapelspitze aber absichtlich
+ein No-op. Offene Produktentscheidung: neuer Erzeugungsbefehl nach links,
+auch vor dem ersten Stapel? Die bestehende Schwerkraftregel und fehlende
+Links-Aktion nicht ohne ausdrückliche Entscheidung ändern.
+
 #### Gesamtumfang und Akzeptanz P5
 
 Umfang: Kacheln ohne Live-Vorschau (Nummer, App-Symbole der Fenster). Auswahl per Klick/Enter, Tastaturnavigation in beiden Achsen, Scrollen des Ausschnitts, Ziehen ganzer Desktops mit Einfügemarke, Abbruch per Escape oder Ablegen außerhalb, Randscrollen, Umordnen per Tastatur (Vorschlag: gegriffene Kachel mit Pfeiltasten bewegen).
@@ -213,6 +301,12 @@ Zuerst ein isolierter Versuch, ob GNOMEs Workspace-Animation pro Wechsel die Ric
 Standardmäßig aus. Nur auf physischem Touchpad entwickel- und abnehmbar. Erst nach P4, weil der Modus die Gestenübergabe an die Übersicht nicht stören darf. Darf aus dem ersten Release herausfallen.
 
 ### P9 – Härtung und Alltag (M3.4–M3.6, D04)
+
+**Ergänzter Abnahmepunkt aus dem Handtest:** Aktiven Desktop (wo die Sitzung
+steht) und Tastaturfokus (welche Kachel Enter/Strg+Pfeile bedient) klar visuell
+unterscheidbar machen. Die positiv bewertete Umrandung erhalten; konkrete
+Gestaltung vor Umsetzung abstimmen. Beide Zustände müssen auch gleichzeitig,
+bei hohem Kontrast und ohne ausschließliche Farbcodierung unterscheidbar sein.
 
 Zweiter Monitor mit beiden GNOME-Einstellungen („Workspaces nur auf dem Hauptbildschirm“ an/aus); Skalierung; Bildschirmleser und Tastaturfokus; reduzierte Animationen; Konflikte mit anderen Übersichts-/Kürzel-Extensions; Benutzeranleitung; Alltagstest mit mehreren VS-Code- und Agentenfenstern; Feedback einarbeiten.
 

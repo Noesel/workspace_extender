@@ -298,7 +298,7 @@ function columnX(layout: StackMapLayout, index: number): number {
 
 /** Shared by pointer and keyboard drops so both produce identical markers. */
 function gapDropTarget(layout: StackMapLayout, dragged: TilePlacement, gapIndex: number): DropTarget {
-    const {columnGap, padding} = layout.metrics;
+    const {columnGap, padding, tileHeight, rowGap} = layout.metrics;
     const count = layout.columns.length;
     const draggedColumn = layout.columns[dragged.columnIndex];
     if (draggedColumn?.workspaceIds.length === 1 &&
@@ -311,8 +311,12 @@ function gapDropTarget(layout: StackMapLayout, dragged: TilePlacement, gapIndex:
         x = layout.width - padding / 2;
     else
         x = columnX(layout, gapIndex) - columnGap / 2;
+    // A gap belongs to its neighbours, not to an unrelated taller stack elsewhere.
+    const rows = Math.max(1, layout.columns[gapIndex - 1]?.workspaceIds.length ?? 0,
+        layout.columns[gapIndex]?.workspaceIds.length ?? 0);
+    const height = span(rows, tileHeight, rowGap);
     return {kind: 'newColumn', gapIndex,
-        marker: {x, y: padding, width: 0, height: layout.height - 2 * padding}};
+        marker: {x, y: layout.height - padding - height, width: 0, height}};
 }
 
 /** `place` counts insertion slots from the floor in the current layout, before removal. */

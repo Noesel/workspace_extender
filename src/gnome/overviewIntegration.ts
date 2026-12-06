@@ -55,6 +55,7 @@ interface WorkspacesDisplay extends Clutter.Actor {
 
 interface Controls extends St.Widget {
     _appDisplay: Clutter.Actor;
+    _searchController: St.Widget & {readonly searchActive: boolean};
     _workspacesDisplay: WorkspacesDisplay;
     _stateAdjustment: StateAdjustment;
     dash: {showAppsButton: St.Button};
@@ -95,6 +96,7 @@ export class OverviewIntegration {
                 typeof controls._workspacesDisplay?.prepareToEnterOverview !== 'function' ||
                 typeof controls.gestureBegin !== 'function' || typeof controls.gestureEnd !== 'function' ||
                 typeof controls._shiftState !== 'function' ||
+                !(controls._searchController instanceof St.Widget) ||
                 !(controls.dash?.showAppsButton instanceof St.Button) ||
                 typeof controls._stateAdjustment?.getStateTransitionParams !== 'function')
             throw new Error('Unsupported GNOME overview structure');
@@ -191,6 +193,15 @@ export class OverviewIntegration {
             return result;
         });
 
+        // GNOME 51.0/51.1 searchController.js: vfunc_unmap() calls reset(),
+        // clearing global key focus AFTER the map has already appeared during
+        // the search fade. Restoring on the map's first mapping alone is too early.
+        const search = this.#controls._searchController;
+        this.#connect(search, search.connect('notify::mapped', () => {
+            if (!search.mapped && !search.searchActive && this.#mapStage &&
+                    global.stage.get_key_focus() === null)
+                this.#view?.restoreFocusAfterSearch();
+        }));
         this.#connect(this.#button, this.#button.connect('notify::checked', () => this.#onButtonChecked()));
         this.#connect(this.#adjustment, this.#adjustment.connect('notify::value', () => this.#sync()));
         this.#connect(this.#controls, this.#controls.connect('notify::mapped', () => this.#sync()));

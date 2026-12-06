@@ -56,3 +56,19 @@ Nicht abgedeckt in `--reorder`: ein echter Zeiger, also Klick gegen Ziehen, GNOM
 Bekannte Instabilität beim Aufbau von 4/2/1 (alle Modi mit den Fenstern P–V): In einem von drei `--map`-Läufen (2026-12-05) scheiterte `V still focused`. Nachdem im Gast eine grafische Sitzung benutzt worden war, scheiterte der Aufbau fünf Läufe in Folge an `V still focused` (P oder T hatte 300 ms nach Vs Aktivierung den Fokus), auch nach einem Neustart des Gastes. Seitdem wartet `_focusSettled` vor der ersten Aktivierung, bis der Fokus 1 s lang unverändert ist (höchstens 10 s). Danach bestanden alle Modi, die 4/2/1 aufbauen. `_focusAndStep` prüft den Fokus weiterhin unverändert 300 ms nach jeder Aktivierung. Scheitert diese Prüfung erneut, den Lauf wiederholen und den Fehlschlag notieren; die Prüfung wird dafür nicht gelockert.
 
 Lokale Launcher-Tests ohne Shell: `npm run test:m2-integration`. Sie prüfen auch die GJS-Modulsyntax des Probe-Helpers und des Fenster-Clients, ohne Imports auszuführen.
+
+### Regressionen aus dem Handtest vom 2026-12-06
+
+`--map` prüft zusätzlich nach Escape aus der Suche den vorherigen Kachelfokus
+und sofortige Pfeilbedienung ohne Tab. Die Scrollposition bleibt dabei erhalten.
+`--stacks` drückt „neu oben“ und „neue Spalte rechts“ jeweils dreimal ohne
+programmatisches Nachfokussieren und zählt die Anbindungsaufrufe samt
+Fensterreferenz und echtem Fensterfokus. Die vorübergehenden Methoden-Hüllen
+werden im `finally` entfernt. Dies ersetzt nicht den manuellen Test nach einem
+App-Start aus der Suche.
+
+Ergänzung nach dem Hardware-Funktionsvorlauf: `--overview` prüft mit erzwungenen
+Animationen den Kachelfokus auch nach vollständigem Unmapping der Suchansicht
+und weiterer Wartezeit. Das reproduziert den späten Fokus-Reset aus
+`SearchController.vfunc_unmap()`, den der animationslose `--map`-Lauf nicht
+nachweist. Vor der Korrektur: Fokus und Bühnenfokus `null`, Prüfung fehlgeschlagen.

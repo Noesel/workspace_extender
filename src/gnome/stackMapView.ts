@@ -153,6 +153,9 @@ export class StackMapView {
     // Workspace of the tile that currently has key focus; maintained by the tiles'
     // key-focus-in/out handlers.
     #focusedId: string | null = null;
+    // Keep an ID across search, where GNOME moves key focus out of the map.
+    #lastFocusedId: string | null = null;
+    #focusIdleId = 0;
     #pending: ScrollRequest | null = null;
     #scale = 1;
     #reorder: ActiveReorder | null = null;
@@ -198,16 +201,21 @@ export class StackMapView {
         this.#connect(this.#vadjustment, this.#vadjustment.connect('changed', () => this.#applyPending()));
         this.#connect(actor, actor.connect('notify::mapped', () => {
             if (!actor.mapped) {
+                if (this.#focusIdleId !== 0)
+                    GLib.source_remove(this.#focusIdleId);
+                this.#focusIdleId = 0;
                 // Overview closing, app grid or search shown: a reorder ends unseen.
                 this.#finish(false);
                 return;
             }
             if (this.#entering) {
                 this.#enter();
-            } else if (this.#dirty) {
+            } else {
                 // Back on screen without a new entry, e.g. returning from search:
                 // catch up on changes but keep the scroll position.
-                this.#render();
+                if (this.#dirty)
+                    this.#render();
+                this.restoreFocusAfterSearch();
             }
         }));
         // The parent may destroy the actor first. The adjustments outlive it as long
@@ -340,6 +348,28 @@ export class StackMapView {
             this.#enter();
     }
 
+    /** Restore after GNOME has unmapped its fading search controller and reset focus. */
+    restoreFocusAfterSearch(): void {
+        if (this.#destroyed || !this.actor.mapped || this.#focusIdleId !== 0)
+            return;
+        this.#focusIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this.#focusIdleId = 0;
+            if (!this.#destroyed && this.actor.mapped && Main.modalCount <= 1) {
+                const id = this.#lastFocusedId !== null && this.#tiles.has(this.#lastFocusedId)
+                    ? this.#lastFocusedId : this.#initialId();
+                // Restoring focus must not change the manually chosen viewport.
+                this.#restoringFocus = true;
+                try {
+                    if (id !== null)
+                        this.#tiles.get(id)?.grab_key_focus();
+                } finally {
+                    this.#restoringFocus = false;
+                }
+            }
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
     /** Focus the active tile, or the first one if the active workspace is not on the map. */
     focusInitial(): void {
         const id = this.#initialId();
@@ -394,6 +424,10 @@ export class StackMapView {
         if (this.#idleId !== 0)
             GLib.source_remove(this.#idleId);
         this.#idleId = 0;
+        if (this.#focusIdleId !== 0)
+            GLib.source_remove(this.#focusIdleId);
+        this.#focusIdleId = 0;
+        this.#lastFocusedId = null;
         this.#pending = null;
         this.#entering = false;
         this.#tiles.clear();
@@ -476,8 +510,13 @@ export class StackMapView {
             // The focused tile was rebuilt; keep focus on its workspace, or fall back
             // like focusInitial() if it vanished, so the keyboard stays in the map.
             const id = focusedBefore !== null && this.#tiles.has(focusedBefore) ? focusedBefore : this.#initialId();
-            if (id !== null)
-                this.#tiles.get(id)?.grab_key_focus();
+            this.#restoringFocus = true;
+            try {
+                if (id !== null)
+                    this.#tiles.get(id)?.grab_key_focus();
+            } finally {
+                this.#restoringFocus = false;
+            }
         }
         this.#applyPending();
     }
@@ -540,6 +579,7 @@ export class StackMapView {
         button.connect('clicked', () => this.#activate(id));
         button.connect('key-focus-in', () => {
             this.#focusedId = id;
+            this.#lastFocusedId = id;
             if (!this.#restoringFocus)
                 this.#requestReveal(id);
         });

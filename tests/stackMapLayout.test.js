@@ -117,11 +117,11 @@ test('drop within the own stack converts to the model index and detects no-ops',
 
 test('drop between or outside stacks creates a new stack (Q2)', () => {
     const map = layout();
-    const line = x => ({x, y: 30, width: 0, height: 270});
+    const line = (x, rows = 4) => ({x, y: 300 - (rows * 60 + (rows - 1) * 10), width: 0, height: rows * 60 + (rows - 1) * 10});
     assert.deepEqual(resolveDrop(map, 'a3', {x: 140, y: 100}), {kind: 'newColumn', gapIndex: 1, marker: line(140)});
     assert.deepEqual(resolveDrop(map, 'a3', {x: 10, y: 100}), {kind: 'newColumn', gapIndex: 0, marker: line(15)});
-    assert.deepEqual(resolveDrop(map, 'a3', {x: 395, y: 100}), {kind: 'newColumn', gapIndex: 3, marker: line(385)});
-    assert.deepEqual(resolveDrop(map, 'a3', {x: 900, y: -50}), {kind: 'newColumn', gapIndex: 3, marker: line(385)});
+    assert.deepEqual(resolveDrop(map, 'a3', {x: 395, y: 100}), {kind: 'newColumn', gapIndex: 3, marker: line(385, 1)});
+    assert.deepEqual(resolveDrop(map, 'a3', {x: 900, y: -50}), {kind: 'newColumn', gapIndex: 3, marker: line(385, 1)});
     // c0 is alone: both gaps next to its own stack keep it where it is.
     assert.deepEqual(resolveDrop(map, 'c0', {x: 260, y: 100}), {kind: 'unchanged'});
     assert.deepEqual(resolveDrop(map, 'c0', {x: 395, y: 100}), {kind: 'unchanged'});
@@ -270,7 +270,7 @@ test('drop targets for places: below the base, on top, gaps', () => {
     assert.equal(dropTargetForPlace(map, 'a0', stackPlace(0, 3)).index, 2);
     assert.equal(dropTargetForPlace(map, 'a3', stackPlace(0, 0)).index, 0);
     assert.deepEqual(dropTargetForPlace(map, 'a0', {kind: 'gap', gapIndex: 2}), {kind: 'newColumn', gapIndex: 2,
-        marker: {x: 260, y: 30, width: 0, height: 270}});
+        marker: {x: 260, y: 170, width: 0, height: 130}});
     assert.equal(dropTargetForPlace(map, 'a0', {kind: 'gap', gapIndex: 0}).gapIndex, 0);
     assert.equal(dropTargetForPlace(map, 'a0', {kind: 'gap', gapIndex: 3}).gapIndex, 3);
 });
@@ -540,4 +540,15 @@ test('marks and revealed rects reject invalid input', () => {
     assert.throws(() => revealRect(map, viewport, {x: 0, y: 0}, null), TypeError);
     assert.throws(() => revealRect(map, viewport, {x: 0, y: 0}, {...rect, height: -2}), RangeError);
     assert.throws(() => revealRect(map, null, {x: 0, y: 0}, rect), TypeError);
+});
+
+
+test('gap markers follow adjacent stacks, not a remote tall stack', () => {
+    const map = layout([...COLUMNS, {id: 'D', workspaceIds: ['d0']}]);
+    const expected = {x: 380, y: 240, width: 0, height: 60};
+    assert.deepEqual(dropTargetForPlace(map, 'a3', {kind: 'gap', gapIndex: 3}).marker, expected);
+    assert.deepEqual(resolveDrop(map, 'a3', {x: 380, y: 40}).marker, expected);
+    const empty = layout([{id: 'A', workspaceIds: ['a0', 'a1']},
+        {id: 'E', workspaceIds: []}, {id: 'F', workspaceIds: []}]);
+    assert.equal(dropTargetForPlace(empty, 'a1', {kind: 'gap', gapIndex: 2}).marker.height, 60);
 });
