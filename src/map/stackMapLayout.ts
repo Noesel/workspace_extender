@@ -215,6 +215,52 @@ export function revealTile(layout: StackMapLayout, viewport: Size, scroll: Point
 }
 
 /**
+ * Smallest change of `scroll` that shows `rect` (content coordinates), for the
+ * insertion mark of a keyboard reorder. Unlike `revealTile`, an axis on which the
+ * rect is larger than the viewport moves only as far as needed to lie within the
+ * rect, so a tall new-stack mark keeps the current height in view.
+ */
+export function revealRect(layout: StackMapLayout, viewport: Size, scroll: Point, rect: Rect): Point {
+    requireRect(rect);
+    const current = clampScroll(layout, viewport, scroll);
+    const axis = (start: number, size: number, offset: number, visible: number): number => {
+        const low = Math.min(start, start + size - visible);
+        const high = Math.max(start, start + size - visible);
+        return Math.min(Math.max(offset, low), high);
+    };
+    return clampScroll(layout, viewport, {
+        x: axis(rect.x, rect.width, current.x, viewport.width),
+        y: axis(rect.y, rect.height, current.y, viewport.height),
+    });
+}
+
+/**
+ * Actor box for an insertion mark: a zero-width or zero-height `marker` line
+ * gets `thickness`, centred on the line; a non-zero extent stays as it is.
+ */
+export function markerRect(marker: Rect, thickness: number): Rect {
+    requireRect(marker);
+    requireNumber(thickness, 'Thickness', 0, false);
+    const vertical = marker.width === 0;
+    const horizontal = marker.height === 0;
+    return {
+        x: vertical ? marker.x - thickness / 2 : marker.x,
+        y: horizontal ? marker.y - thickness / 2 : marker.y,
+        width: vertical ? thickness : marker.width,
+        height: horizontal ? thickness : marker.height,
+    };
+}
+
+function requireRect(rect: Rect): void {
+    if (rect === null || typeof rect !== 'object')
+        throw new TypeError('Rect must be an object');
+    requireNumber(rect.x, 'Rect x', -Infinity, false);
+    requireNumber(rect.y, 'Rect y', -Infinity, false);
+    requireNumber(rect.width, 'Rect width', 0, true);
+    requireNumber(rect.height, 'Rect height', 0, true);
+}
+
+/**
  * Drop target for `draggedWorkspaceId` released at `point` (content coordinates).
  * Over a stack, the insertion place follows the tile centres, measured from the
  * floor; above a stack means on top of it. Between or outside stacks means a new
@@ -223,40 +269,58 @@ export function revealTile(layout: StackMapLayout, viewport: Size, scroll: Point
 export function resolveDrop(layout: StackMapLayout, draggedWorkspaceId: string, point: Point): DropTarget {
     const dragged = requireTile(layout, draggedWorkspaceId);
     requirePoint(point);
-    const {tileWidth, tileHeight, columnGap, rowGap, padding} = layout.metrics;
-    const columnX = (index: number): number => padding + index * (tileWidth + columnGap);
+    const {tileWidth, tileHeight, rowGap, padding} = layout.metrics;
     const count = layout.columns.length;
     const columnIndex = layout.columns.findIndex((_, index) =>
-        point.x >= columnX(index) && point.x < columnX(index) + tileWidth);
+        point.x >= columnX(layout, index) && point.x < columnX(layout, index) + tileWidth);
 
     if (columnIndex === -1) {
         let gapIndex = 0;
-        while (gapIndex < count && columnX(gapIndex) + tileWidth / 2 < point.x)
+        while (gapIndex < count && columnX(layout, gapIndex) + tileWidth / 2 < point.x)
             gapIndex++;
-        const draggedColumn = layout.columns[dragged.columnIndex];
-        if (draggedColumn?.workspaceIds.length === 1 &&
-                (gapIndex === dragged.columnIndex || gapIndex === dragged.columnIndex + 1))
-            return {kind: 'unchanged'};
-        let x: number;
-        if (gapIndex === 0)
-            x = padding / 2;
-        else if (gapIndex === count)
-            x = layout.width - padding / 2;
-        else
-            x = columnX(gapIndex) - columnGap / 2;
-        return {kind: 'newColumn', gapIndex,
-            marker: {x, y: padding, width: 0, height: layout.height - 2 * padding}};
+        return gapDropTarget(layout, dragged, gapIndex);
     }
 
     const column = layout.columns[columnIndex];
     if (!column)
         throw new RangeError('Column index out of range');
-    const length = column.workspaceIds.length;
     const pitch = tileHeight + rowGap;
-    const floor = layout.height - padding;
-    const aboveFloor = floor - point.y;
+    const aboveFloor = layout.height - padding - point.y;
     // Number of tiles in this stack whose centre lies below the pointer.
-    const place = Math.min(Math.max(Math.floor((aboveFloor - tileHeight / 2) / pitch) + 1, 0), length);
+    const place = Math.min(Math.max(Math.floor((aboveFloor - tileHeight / 2) / pitch) + 1, 0),
+        column.workspaceIds.length);
+    return stackDropTarget(layout, dragged, columnIndex, place);
+}
+
+function columnX(layout: StackMapLayout, index: number): number {
+    return layout.metrics.padding + index * (layout.metrics.tileWidth + layout.metrics.columnGap);
+}
+
+/** Shared by pointer and keyboard drops so both produce identical markers. */
+function gapDropTarget(layout: StackMapLayout, dragged: TilePlacement, gapIndex: number): DropTarget {
+    const {columnGap, padding} = layout.metrics;
+    const count = layout.columns.length;
+    const draggedColumn = layout.columns[dragged.columnIndex];
+    if (draggedColumn?.workspaceIds.length === 1 &&
+            (gapIndex === dragged.columnIndex || gapIndex === dragged.columnIndex + 1))
+        return {kind: 'unchanged'};
+    let x: number;
+    if (gapIndex === 0)
+        x = padding / 2;
+    else if (gapIndex === count)
+        x = layout.width - padding / 2;
+    else
+        x = columnX(layout, gapIndex) - columnGap / 2;
+    return {kind: 'newColumn', gapIndex,
+        marker: {x, y: padding, width: 0, height: layout.height - 2 * padding}};
+}
+
+/** `place` counts insertion slots from the floor in the current layout, before removal. */
+function stackDropTarget(layout: StackMapLayout, dragged: TilePlacement, columnIndex: number, place: number): DropTarget {
+    const {tileWidth, tileHeight, rowGap, padding} = layout.metrics;
+    const column = layout.columns[columnIndex];
+    if (!column)
+        throw new RangeError('Column index out of range');
     let index = place;
     if (columnIndex === dragged.columnIndex) {
         if (place === dragged.rowIndex || place === dragged.rowIndex + 1)
@@ -264,9 +328,166 @@ export function resolveDrop(layout: StackMapLayout, draggedWorkspaceId: string, 
         if (place > dragged.rowIndex)
             index = place - 1;
     }
+    const pitch = tileHeight + rowGap;
+    const floor = layout.height - padding;
     const y = place === 0 ? floor : floor - place * pitch + rowGap / 2;
     return {kind: 'workspace', columnId: column.id, index,
-        marker: {x: columnX(columnIndex), y, width: tileWidth, height: 0}};
+        marker: {x: columnX(layout, columnIndex), y, width: tileWidth, height: 0}};
+}
+
+/**
+ * Keyboard drop place (decision Q6), in the current layout before the dragged
+ * workspace is removed.
+ * - `stack`: insertion slot `place` in a stack, counted from the floor (0 = below
+ *   the base, height = on top). The two slots next to the dragged tile in its own
+ *   stack both mean "stay", as do the two gaps next to a stack holding only the
+ *   dragged tile. `stepDropPlace` visits each of them; the keyboard uses
+ *   `nextDropPlace`, which skips consecutive "stay" places so that every press
+ *   changes what is shown.
+ * - `gap`: a new stack at `gapIndex` (0 = left of the first stack, count = right of
+ *   the last). `level` remembers the last stack slot so that stepping back into a
+ *   stack keeps the height above the floor; absent means 0.
+ */
+export type DropPlace =
+    | {readonly kind: 'stack'; readonly columnIndex: number; readonly place: number}
+    | {readonly kind: 'gap'; readonly gapIndex: number; readonly level?: number};
+
+function requireInteger(value: unknown, name: string, max: number): asserts value is number {
+    if (typeof value !== 'number' || !Number.isInteger(value))
+        throw new TypeError(`${name} must be an integer`);
+    if (value < 0 || value > max)
+        throw new RangeError(`${name} must be between 0 and ${max}`);
+}
+
+function requireDropPlace(layout: StackMapLayout, place: DropPlace): void {
+    if (place === null || typeof place !== 'object')
+        throw new TypeError('Drop place must be an object');
+    if (place.kind === 'stack') {
+        requireInteger(place.columnIndex, 'Column index', layout.columns.length - 1);
+        requireInteger(place.place, 'Place', layout.columns[place.columnIndex]?.workspaceIds.length ?? 0);
+    } else if (place.kind === 'gap') {
+        requireInteger(place.gapIndex, 'Gap index', layout.columns.length);
+        if (place.level !== undefined)
+            requireInteger(place.level, 'Level', Number.MAX_SAFE_INTEGER);
+    } else {
+        throw new RangeError('Unknown drop place kind');
+    }
+}
+
+/** The dragged tile's own slot; `dropTargetForPlace` maps it to `unchanged`. */
+export function initialDropPlace(layout: StackMapLayout, draggedWorkspaceId: string): DropPlace {
+    const dragged = requireTile(layout, draggedWorkspaceId);
+    return {kind: 'stack', columnIndex: dragged.columnIndex, place: dragged.rowIndex};
+}
+
+/**
+ * One keyboard step of the insertion marker. Up/down move within a stack
+ * (clamped, no effect in a gap); left/right walk gap, stack, gap ... across the
+ * whole map and stay at the outer gaps. Entering a stack keeps the slot number,
+ * limited to the stack's height. Empty stacks are visited with slot 0.
+ */
+export function stepDropPlace(layout: StackMapLayout, draggedWorkspaceId: string, from: DropPlace,
+    direction: MapDirection): DropPlace {
+    requireTile(layout, draggedWorkspaceId);
+    requireDropPlace(layout, from);
+    if (direction !== 'left' && direction !== 'right' && direction !== 'up' && direction !== 'down')
+        throw new RangeError('Unknown direction');
+    const heightOf = (columnIndex: number): number => layout.columns[columnIndex]?.workspaceIds.length ?? 0;
+
+    if (from.kind === 'stack') {
+        switch (direction) {
+        case 'up':
+            return {...from, place: Math.min(from.place + 1, heightOf(from.columnIndex))};
+        case 'down':
+            return {...from, place: Math.max(from.place - 1, 0)};
+        case 'left':
+            return {kind: 'gap', gapIndex: from.columnIndex, level: from.place};
+        default:
+            return {kind: 'gap', gapIndex: from.columnIndex + 1, level: from.place};
+        }
+    }
+    const level = from.level ?? 0;
+    if (direction === 'left' && from.gapIndex > 0) {
+        const columnIndex = from.gapIndex - 1;
+        return {kind: 'stack', columnIndex, place: Math.min(level, heightOf(columnIndex))};
+    }
+    if (direction === 'right' && from.gapIndex < layout.columns.length) {
+        const columnIndex = from.gapIndex;
+        return {kind: 'stack', columnIndex, place: Math.min(level, heightOf(columnIndex))};
+    }
+    return from;
+}
+
+/**
+ * One keyboard press (decision Q6): like `stepDropPlace`, but every press changes
+ * what is shown. From a visible mark, one step suffices, even onto a "stay" place
+ * (the mark disappears). From a "stay" place, stepping continues past further
+ * "stay" places until a visible target appears or the map edge stops it; at the
+ * edge the last place reached is returned, so nothing shown changes there.
+ *
+ * Terminates: in a fixed direction `stepDropPlace` either moves strictly onward
+ * (up/down along a stack's slots, left/right along the gap, stack, gap ... order)
+ * or returns the same place at a clamp, which ends the loop.
+ */
+export function nextDropPlace(layout: StackMapLayout, draggedWorkspaceId: string, from: DropPlace,
+    direction: MapDirection): DropPlace {
+    let place = stepDropPlace(layout, draggedWorkspaceId, from, direction);
+    // Leaving a visible mark for "stay" hides the mark: already a visible change.
+    if (dropTargetForPlace(layout, draggedWorkspaceId, from).kind !== 'unchanged')
+        return place;
+    while (dropTargetForPlace(layout, draggedWorkspaceId, place).kind === 'unchanged') {
+        const next = stepDropPlace(layout, draggedWorkspaceId, place, direction);
+        if (samePlace(next, place))
+            return place;
+        place = next;
+    }
+    return place;
+}
+
+// `level` is ignored: a gap step that does not move returns the same place anyway.
+function samePlace(a: DropPlace, b: DropPlace): boolean {
+    if (a.kind === 'stack')
+        return b.kind === 'stack' && a.columnIndex === b.columnIndex && a.place === b.place;
+    return b.kind === 'gap' && a.gapIndex === b.gapIndex;
+}
+
+/** Same result and marker as `resolveDrop` for a pointer in the corresponding slot or gap. */
+export function dropTargetForPlace(layout: StackMapLayout, draggedWorkspaceId: string, place: DropPlace): DropTarget {
+    const dragged = requireTile(layout, draggedWorkspaceId);
+    requireDropPlace(layout, place);
+    return place.kind === 'stack'
+        ? stackDropTarget(layout, dragged, place.columnIndex, place.place)
+        : gapDropTarget(layout, dragged, place.gapIndex);
+}
+
+/**
+ * Scroll delta per tick while dragging near the viewport edge. `pointer` is in
+ * viewport coordinates. Per axis: 0 outside the `band`, otherwise proportional to
+ * the depth into the band, up to `maxStep`; negative toward top/left. A pointer
+ * up to `band` outside the viewport counts as full depth; farther out on either
+ * axis there is no scrolling at all, so a pointer that has left the map does not
+ * keep it moving. A band wider than half the viewport is limited to half inside
+ * it so opposite bands never overlap. The caller applies `clampScroll`.
+ */
+export function edgeScrollStep(viewport: Size, pointer: Point, band: number, maxStep: number): Point {
+    requireSize(viewport);
+    requirePoint(pointer);
+    requireNumber(band, 'Band', 0, false);
+    requireNumber(maxStep, 'Maximum step', 0, true);
+    if (pointer.x < -band || pointer.x > viewport.width + band ||
+            pointer.y < -band || pointer.y > viewport.height + band)
+        return {x: 0, y: 0};
+    const axis = (position: number, size: number): number => {
+        const width = Math.min(band, size / 2);
+        if (width <= 0)
+            return 0;
+        if (position < width)
+            return -maxStep * Math.min((width - position) / width, 1) || 0;
+        if (position > size - width)
+            return maxStep * Math.min((position - (size - width)) / width, 1) || 0;
+        return 0;
+    };
+    return {x: axis(pointer.x, viewport.width), y: axis(pointer.y, viewport.height)};
 }
 
 /**

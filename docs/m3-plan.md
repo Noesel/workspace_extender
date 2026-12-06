@@ -1,6 +1,6 @@
 # M3 – Bedienung und Stapelkarte
 
-Status: **in Umsetzung auf `3-feature/m3-stack-map`; P1–P4 und P5a umgesetzt, P5b–P9 offen.** Planungsrichtung D01–D08 jeweils Option A, bestätigt am 2026-12-03 ([Planentscheidungen](planentscheidungen.md)). Die Umsetzung erfolgt paketweise auf ausdrücklichen Auftrag.
+Status: **in Umsetzung auf `3-feature/m3-stack-map`; P1–P4 und P5 (P5a, P5b) umgesetzt, P6–P9 offen; G2 steht aus.** Planungsrichtung D01–D08 jeweils Option A, bestätigt am 2026-12-03 ([Planentscheidungen](planentscheidungen.md)). Die Umsetzung erfolgt paketweise auf ausdrücklichen Auftrag.
 
 Grundlage: [Implementierungsplan](../IMPLEMENTATION_PLAN.md#milestone-m3--bedienung-und-alltagstauglichkeit), [M2-Abnahme](m2-acceptance.md), [Machbarkeit der eigenen Übersicht](m3-overview-feasibility.md), Entscheidungen [0002](decisions/0002-m2-native-dynamic-workspaces.md)–[0005](decisions/0005-m2-no-reserved-stacks-e6.md).
 
@@ -140,7 +140,7 @@ Grenze der Rückverfolgbarkeit: Der ZIP-Hash ist nicht reproduzierbar, weil `gno
 
 ### P5 – Karte mit einfachen Kacheln (M3.3, D03/D06) · **Gate G2**
 
-Aufgeteilt in P5a (Kacheln, Auswahl, Tastatur, Scrollen, Live-Aktualisierung; umgesetzt) und P5b (Ziehen und Umordnen; offen).
+Aufgeteilt in P5a (Kacheln, Auswahl, Tastatur, Scrollen, Live-Aktualisierung) und P5b (Ziehen und Umordnen); beide umgesetzt und in der Test-VM bestanden. Gate G2 (Hardwaremessung) steht aus.
 
 #### P5a – Kacheln der Stapelkarte
 
@@ -152,7 +152,7 @@ Status: **umgesetzt am 2026-12-05, in der Test-VM bestanden.** Die zweite Übers
 - Live-Neuzeichnen bei Strukturänderungen (`subscribe`) und Fensteränderungen (`subscribeWindows`, neues schreibgeschütztes `windowsOf` der Anbindung), zusammengefasst; der Fokus bleibt über die Desktop-ID erhalten.
 - Dateien: [`stackMapView.ts`](../src/gnome/stackMapView.ts) (neu), [`stackMapContent.ts`](../src/gnome/stackMapContent.ts), [`overviewIntegration.ts`](../src/gnome/overviewIntegration.ts), [`stackMapLayout.ts`](../src/map/stackMapLayout.ts) (`tileMetricsFor`, `tileLabel`), [`workspaceBinding.ts`](../src/gnome/workspaceBinding.ts), [`stylesheet.css`](../stylesheet.css). Das Paket enthält jetzt auch `map/stackMapLayout.js` (Laufzeit-Import, wie in [0006](decisions/0006-m3-stack-map-architecture.md) vorgesehen) und `stylesheet.css`.
 
-Nachweis: Lokal `npm run check` grün, darunter 7 neue Layout-Tests (jetzt 17 Geometrietests). In der Test-VM (GNOME Shell 51.0, GJS 1.90.0, headless, 800×600, Software-Rendering, virtuelle Tastatur) mit einem Paket (ZIP SHA-256 `cb57c3cb…`), abgeschlossen am 2026-12-05: neuer Modus `--map` 156/156 ([Ergebnis](m3-map-results.json)); `--overview` 69/69 mit einer neuen Regressionsprüfung ([Ergebnis](m3-overview-product-results.json)); `--stacks` 81/81 ([Ergebnis](m3-stacks-results.json)); normal 43/43, 4/2/1 57/57, Fehlstart 10/10 ([normal](m3-regression-normal-results.json), [4/2/1](m3-regression-shape-results.json), [Fehlstart](m3-regression-failure-results.json)). Der Kartenausschnitt war in der VM 400 px hoch; 4/2/1 lief bereits über (Layout 520 px), für den Überlauf diente ein Stapel aus sechs Desktops (754 px). Gemessene Scrollwerte: erster Einstieg 32 statt Boden 120, um die aktive oberste Kachel Q zu zeigen, Wiedereinstieg am Boden, Rückkehr aus der Suche unverändert, Neuzeichnen behielt 60 px Abstand zum Boden.
+Nachweis: Lokal `npm run check` grün, darunter 7 neue Layout-Tests (jetzt 17 Geometrietests). In der Test-VM (GNOME Shell 51.0, GJS 1.90.0, headless, 800×600, Software-Rendering, virtuelle Tastatur) mit einem Paket (ZIP SHA-256 `cb57c3cb…`), abgeschlossen am 2026-12-05: neuer Modus `--map` 156/156 ([Ergebnis](m3-map-results.json)); `--overview` 69/69 mit einer neuen Regressionsprüfung ([Ergebnis](m3-overview-product-results.json)); `--stacks` 81/81 ([Ergebnis](m3-stacks-results.json)); normal 43/43, 4/2/1 57/57, Fehlstart 10/10 ([normal](m3-regression-normal-results.json), [4/2/1](m3-regression-shape-results.json), [Fehlstart](m3-regression-failure-results.json)). Der Kartenausschnitt war in der VM 400 px hoch; 4/2/1 lief bereits über (Layout 520 px), für den Überlauf diente ein Stapel aus sechs Desktops (754 px). Gemessene Scrollwerte: erster Einstieg 32 statt Boden 120, um die aktive oberste Kachel Q zu zeigen, Wiedereinstieg am Boden, Rückkehr aus der Suche unverändert, Neuzeichnen behielt 60 px Abstand zum Boden. Die verlinkten Berichte enthalten inzwischen die P5b-Läufe (ZIP `07b916a0…`); die Berichte dieses Laufs stehen in Commit `494363f`.
 
 Befunde während P5a (alle behoben):
 
@@ -167,9 +167,26 @@ Grenzen: Kein echter Mausklick und kein Mausrad in der VM (nur Tastatur; ein man
 
 Offen aus P5a (nicht erledigt): (a) Zwei Aufwärtsverschiebungen während des Übergangs (dreimal schnell Super oder zweimal Super+Alt+Hoch während des Übergangs) könnten laut Code-Review im App-Raster statt auf der Karte landen (nicht reproduziert; bereits vor P5a vorhanden); (b) den 4/2/1-Aufbau gegen die Fokus-Instabilität robust machen; (c) der ZIP-Hash ist nicht reproduzierbar (siehe Nachprüfung oben).
 
-#### P5b – Ziehen und Umordnen (offen)
+#### P5b – Ziehen und Umordnen
 
-Status: **offen.** Umfang: Ziehen ganzer Desktops mit Einfügemarke, Abbruch per Escape oder Ablegen außerhalb, Randscrollen, Umordnen per Tastatur nach Q6 (entschieden 2026-12-05). G2 (Hardwaremessung) folgt nach P5b.
+Status: **umgesetzt am 2026-12-06, in der Test-VM bestanden (Maus nur programmatisch).** Ganze Desktops lassen sich in der Karte umsortieren; Fenster und natives Workspace-Objekt bleiben erhalten, Modell und native Reihenfolge ändern sich erst beim Ablegen mit genau einem Aufruf der Anbindung (D03-A).
+
+- **Maus:** Kachel greifen und ziehen (`St.DndStartGesture`, Grab über `Main.pushModal` wie GNOMEs `ui/dnd.js`); eine Einfügemarke zeigt das Ziel aus `resolveDrop`: im Stapel, unter der Basis (Q1), in einen anderen Stapel oder in eine Lücke als neuer Stapel (Q2). Loslassen über der Karte legt ab, außerhalb oder Escape bricht ab; Randscrollen beim Ziehen (nur innerhalb der Karte und bis zu einer Randbreite außerhalb). Die gezogene Kachel bleibt gedimmt an ihrem Platz.
+- **Tastatur (Q6):** Strg halten und Pfeile bewegen die Marke (`nextDropPlace`, jeder Druck ändert die Anzeige außer am Kartenrand), Loslassen von Strg legt ab, Escape bricht ab und lässt die Karte offen. Strg zusammen mit Shift, Alt oder Super startet kein Greifen.
+- **Abbruchregeln:** Jede Struktur- oder Fensteränderung, Neuzeichnen, Ausblenden der Karte (Übersicht schließt, App-Raster, Suche), Fokusverlust der gegriffenen Kachel und Deaktivieren brechen sicher ab; es wird nichts verschoben.
+- Dateien: [`stackMapView.ts`](../src/gnome/stackMapView.ts), [`stackMapContent.ts`](../src/gnome/stackMapContent.ts), [`stackMapLayout.ts`](../src/map/stackMapLayout.ts) (`initialDropPlace`, `stepDropPlace`, `nextDropPlace`, `dropTargetForPlace`, `edgeScrollStep`, `markerRect`, `revealRect`), [`stylesheet.css`](../stylesheet.css).
+
+Nachweis: Lokal `npm run check` grün (37 Geometrietests, darunter eine erschöpfende Eigenschaftsprüfung für `nextDropPlace`). In der Test-VM (GNOME Shell 51.0, headless 800×600, ein Paket, ZIP SHA-256 `07b916a0…`, 2026-12-06): neuer Modus `--reorder` 405/405 ([Ergebnis](m3-reorder-results.json)), `--map` 156/156, `--overview` 69/69, `--stacks` 81/81, normal 43/43, 4/2/1 57/57, Fehlstart 10/10 (Ergebnisdateien wie bei P5a verlinkt). `--reorder` prüft mit echten Tastenereignissen alle Zielarten per Strg+Pfeil, Abbruch per Escape, Strg+Return ohne Aktivierung, Strg+Shift ohne Greifen; nach jedem Schritt unveränderten Snapshot und native Reihenfolge, nach jedem Ablegen genau einen Aufruf von `moveWorkspace` bzw. `moveWorkspaceToNewColumn` mit dem angezeigten Ziel und null Aufrufe bei Abbruch; Ziehen über die Programmschnittstelle der Ansicht (`dragBegin/dragMotion/dragEnd`, derselbe Pfad wie echte Zeigerereignisse) mit Marke, Aktionsmodus, Modal-Zähler und Aufräumen; externe Fensteränderung, Ausblenden, App-Raster, Fokusverlust und Deaktivieren während des Greifens; Randscrollen.
+
+Befunde während P5b:
+
+- **Review:** Tastendrücke auf einem zweiten „bleibt“-Platz zeigten nichts; behoben mit `nextDropPlace`.
+- **VM:** Direkt nach einem Neuzeichnen meldete die Karte über `width`/`height` ihre Wunschgröße (720 px) statt der zugeteilten Fläche (800 px); Treffer- und Randscrollprüfung nutzen jetzt `get_allocation_box()`.
+- **Testumgebung:** Nach einer grafischen Gastsitzung scheiterte der 4/2/1-Aufbau fünfmal in Folge an `V still focused`, auch nach einem Gast-Neustart; der Aufbau wartet seitdem, bis der Fokus eine Sekunde stabil ist (`_focusSettled`), die Fokusprüfungen selbst sind unverändert. Im abschließenden Durchgang scheiterten trotzdem normal (Schritt `moveRight`) und `--stacks` (`V still focused`) einmal an Fokus-Timing beim Aufbau; beide bestanden in je zwei Wiederholungen, abgelegt sind die Wiederholungen. Ursache nicht weiter untersucht.
+
+Grenzen: Ziehen mit einem echten Zeiger (Klick gegenüber Ziehen, Gestenerkennung, Zeigerform), Touch und echte Hardware sind in der VM nicht geprüft; ein unstrukturierter Handtest des Nutzers im VM-Fenster steht für diesen Stand aus. Nicht abgedeckt außerdem: Suche, Super+A und App-Knopf während des Greifens, der Ersatz-Abwurf, wenn das Loslassen von Strg die Karte nie erreicht, das Ergebnis `failed` bei einer Ausnahme der Anbindung und die Randscroll-Grenze „bis eine Randbreite außerhalb“ (nur Node-Test). Bekannte Grenze beim Umordnen per Tastatur: Mit Einrastfunktion (Sticky Keys) gilt ein eingerastetes Strg nur für einen Schritt (der nächste Tastendruck legt ab), ein gesperrtes Strg hält den Griff, bis Strg erneut gedrückt und losgelassen wird, und bei zwei gehaltenen Strg-Tasten legt bereits das Loslassen einer davon ab.
+
+Offen aus P5b: (a) den Fensterfokus in den Aufbau-Hilfen der VM-Probe robust machen; (b) Messung auf echter Hardware (G2).
 
 #### Gesamtumfang und Akzeptanz P5
 

@@ -100,13 +100,13 @@
   "productState": 1,
   "clientAliveAtCompletion": true,
   "productLog": [
-    "(gnome-shell:10813): GNOME Shell-CRITICAL **: 21:51:19.390: Extension workspace-extender@local.invalid: Error: M2_INIT_PROBE",
-    "  enable@file:///tmp/workspace-m2-integration-fp3_7m3e/data/gnome-shell/extensions/workspace-extender@local.invalid/extension.js:60:23"
+    "(gnome-shell:11935): GNOME Shell-CRITICAL **: 12:03:56.458: Extension workspace-extender@local.invalid: Error: M2_INIT_PROBE",
+    "  enable@file:///tmp/workspace-m2-integration-e3t2wqb6/data/gnome-shell/extensions/workspace-extender@local.invalid/extension.js:60:23"
   ],
   "expectedFailureLogged": true,
   "unexpectedProductLog": [],
   "runtime": {
-    "completedUtc": "2026-12-05T20:51:27.119649+00:00",
+    "completedUtc": "2026-12-06T11:04:03.325155+00:00",
     "shell": "GNOME Shell 51.0",
     "gjs": "gjs 1.90.0",
     "packages": [
@@ -119,12 +119,12 @@
     "instrumentedEntrySha256": "1cf919dca81f3c5e6c3f7c8ae95c1b19a52c2299e7e27aa5c809c043e97addd0"
   },
   "sourceSha256": {
-    "experiments/m2-integration/run.py": "d9492c2d1719028599a2915fec66bfa9d5475492aedfd8774ed92838ce4e7ab8",
+    "experiments/m2-integration/run.py": "7ae0dcbcffd743d24f2a7f3998fb816d9004a90e0b6252d8d91f26b6c502a284",
     "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
     "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
     "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
-    "build/workspace-extender@local.invalid.shell-extension.zip": "cb57c3cb70434fc8ecbccb0b31173da9c434d48920191c3d9451852cc474493a",
-    "experiments/m2-integration/extension/extension.js": "620baa4818f2b2fd74e6022e279fc339ccb129a9d712e306b62352685a8dd67e",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "07b916a0ccb8bbf553acf5c6b66f6b189e6a9e0a00ed2246b36e3ae9aa089ff3",
+    "experiments/m2-integration/extension/extension.js": "70dba61f2d1d823e4b178dc859462b43b9e7f83047ee76a64bfdb3232e69d30f",
     "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
   }
 }

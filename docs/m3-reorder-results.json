@@ -1,0 +1,6228 @@
+{
+  "shell": "51.0",
+  "steps": [
+    {
+      "combo": "newColumnRight",
+      "expected": "PQRSTU|V*|_",
+      "layout": "PQRSTU|V*|_"
+    },
+    {
+      "combo": "left",
+      "expected": "PQRSTU*|V|_",
+      "layout": "PQRSTU*|V|_"
+    },
+    {
+      "combo": "newColumnRight",
+      "expected": "PQRST|U*|V|_",
+      "layout": "PQRST|U*|V|_"
+    },
+    {
+      "combo": "left",
+      "expected": "PQRST*|U|V|_",
+      "layout": "PQRST*|U|V|_"
+    },
+    {
+      "combo": "moveRight",
+      "expected": "PQRS|TU*|V|_",
+      "layout": "PQRS|TU*|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "PQRS|U|T*|V|_",
+      "layout": "PQRS|U|T*|V|_"
+    },
+    {
+      "combo": "left",
+      "expected": "PQRS*|U|T|V|_",
+      "layout": "PQRS*|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "PQR|S*|U|T|V|_",
+      "layout": "PQR|S*|U|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "PQR*|S|U|T|V|_",
+      "layout": "PQR*|S|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "PQ|RS*|U|T|V|_",
+      "layout": "PQ|RS*|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "PQ|S|R*|U|T|V|_",
+      "layout": "PQ|S|R*|U|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "PQ|S*|R|U|T|V|_",
+      "layout": "PQ|S*|R|U|T|V|_"
+    },
+    {
+      "combo": "down",
+      "expected": "PQ*|S|R|U|T|V|_",
+      "layout": "PQ*|S|R|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "P|QS*|R|U|T|V|_",
+      "layout": "P|QS*|R|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "P|S|QR*|U|T|V|_",
+      "layout": "P|S|QR*|U|T|V|_"
+    },
+    {
+      "combo": "moveUp",
+      "expected": "P|S|R|Q*|U|T|V|_",
+      "layout": "P|S|R|Q*|U|T|V|_"
+    },
+    {
+      "overview": "reorder keyboard: P up two places within its stack: map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder keyboard: active Q from the top below the base becomes the new base (Q1): map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder keyboard: R into stack 2 between U and T: map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder keyboard: T into the right outer gap: map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder keyboard: V up and back to its own place: map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder keyboard: Escape while Ctrl is held: map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder keyboard: Ctrl+Return during the grab, then R below U: map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): map stays open after the drop",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder pointer: S's workspace (S, T) below V within its stack: map stays open after the drop",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: map stays open after the drop",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder pointer: repeat 1: P below QS: map stays open after the drop",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder keyboard: repeat 3: R below U: map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder keyboard: repeat 4: T cancelled with Escape: map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder pointer: repeat 5: P back on top of QS: map stays open after the drop",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder pointer: repeat 6: R cancelled by a real Escape key: Escape ends only the drag; the map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder keyboard focus loss: map stays open",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder pointer: app grid during the drag: Main.overview.selectApp() (programmatic) shows the app grid instead of the map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder keyboard app grid: the app grid replaces the map",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "overview": "reorder pointer: after re-enable: QS on top of P: map stays open after the drop",
+      "state": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "product extension active",
+      "passed": true
+    },
+    {
+      "name": "start: one column plus GNOME end workspace",
+      "passed": true,
+      "detail": "PQRSTUV*|_"
+    },
+    {
+      "name": "V still focused",
+      "passed": true,
+      "detail": "V"
+    },
+    {
+      "name": "newColumnRight -> PQRSTU|V*|_",
+      "passed": true,
+      "detail": "PQRSTU|V*|_"
+    },
+    {
+      "name": "left -> PQRSTU*|V|_",
+      "passed": true,
+      "detail": "PQRSTU*|V|_"
+    },
+    {
+      "name": "U still focused",
+      "passed": true,
+      "detail": "U"
+    },
+    {
+      "name": "newColumnRight -> PQRST|U*|V|_",
+      "passed": true,
+      "detail": "PQRST|U*|V|_"
+    },
+    {
+      "name": "left -> PQRST*|U|V|_",
+      "passed": true,
+      "detail": "PQRST*|U|V|_"
+    },
+    {
+      "name": "T still focused",
+      "passed": true,
+      "detail": "T"
+    },
+    {
+      "name": "moveRight -> PQRS|TU*|V|_",
+      "passed": true,
+      "detail": "PQRS|TU*|V|_"
+    },
+    {
+      "name": "T still focused",
+      "passed": true,
+      "detail": "T"
+    },
+    {
+      "name": "moveUp -> PQRS|U|T*|V|_",
+      "passed": true,
+      "detail": "PQRS|U|T*|V|_"
+    },
+    {
+      "name": "left -> PQRS*|U|T|V|_",
+      "passed": true,
+      "detail": "PQRS*|U|T|V|_"
+    },
+    {
+      "name": "S still focused",
+      "passed": true,
+      "detail": "S"
+    },
+    {
+      "name": "moveUp -> PQR|S*|U|T|V|_",
+      "passed": true,
+      "detail": "PQR|S*|U|T|V|_"
+    },
+    {
+      "name": "down -> PQR*|S|U|T|V|_",
+      "passed": true,
+      "detail": "PQR*|S|U|T|V|_"
+    },
+    {
+      "name": "R still focused",
+      "passed": true,
+      "detail": "R"
+    },
+    {
+      "name": "moveUp -> PQ|RS*|U|T|V|_",
+      "passed": true,
+      "detail": "PQ|RS*|U|T|V|_"
+    },
+    {
+      "name": "R still focused",
+      "passed": true,
+      "detail": "R"
+    },
+    {
+      "name": "moveUp -> PQ|S|R*|U|T|V|_",
+      "passed": true,
+      "detail": "PQ|S|R*|U|T|V|_"
+    },
+    {
+      "name": "down -> PQ|S*|R|U|T|V|_",
+      "passed": true,
+      "detail": "PQ|S*|R|U|T|V|_"
+    },
+    {
+      "name": "down -> PQ*|S|R|U|T|V|_",
+      "passed": true,
+      "detail": "PQ*|S|R|U|T|V|_"
+    },
+    {
+      "name": "Q still focused",
+      "passed": true,
+      "detail": "Q"
+    },
+    {
+      "name": "moveUp -> P|QS*|R|U|T|V|_",
+      "passed": true,
+      "detail": "P|QS*|R|U|T|V|_"
+    },
+    {
+      "name": "Q still focused",
+      "passed": true,
+      "detail": "Q"
+    },
+    {
+      "name": "moveUp -> P|S|QR*|U|T|V|_",
+      "passed": true,
+      "detail": "P|S|QR*|U|T|V|_"
+    },
+    {
+      "name": "Q still focused",
+      "passed": true,
+      "detail": "Q"
+    },
+    {
+      "name": "moveUp -> P|S|R|Q*|U|T|V|_",
+      "passed": true,
+      "detail": "P|S|R|Q*|U|T|V|_"
+    },
+    {
+      "name": "stacks of 4, 2 and 1 workspaces built",
+      "passed": true
+    },
+    {
+      "name": "reorder: product geometry module loaded (resolveDrop, markerRect)",
+      "passed": true
+    },
+    {
+      "name": "reorder: 4/2/1 start: stacks P,S,R,Q / U,T / V, native P|S|R|Q*|U|T|V|_",
+      "passed": true,
+      "detail": {
+        "stacks": "P,S,R,Q / U,T / V",
+        "layout": "P|S|R|Q*|U|T|V|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder: 4/2/1 start",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "name": "reorder: first entry: map drawn for the current snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "P,S,R,Q / U,T / V",
+        "tiles": 7,
+        "focused": "Q",
+        "scroll": {
+          "value": 32,
+          "pageSize": 400,
+          "upper": 520,
+          "layoutHeight": 520
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder: keyboard focus enters on active Q",
+      "passed": true,
+      "detail": {
+        "expected": "Q",
+        "focused": "Q",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: without Ctrl, Down moves focus from Q to R (as in P5a)",
+      "passed": true,
+      "detail": {
+        "expected": "R",
+        "focused": "R",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: without Ctrl, Down starts no grab",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reorder keyboard: Ctrl+Shift+Down starts no grab (checked while the keys are held)",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: Ctrl+Shift+Down moves focus like a modified arrow (R to S)",
+      "passed": true,
+      "detail": {
+        "expected": "S",
+        "focused": "S",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: spot checks change nothing: stacks P,S,R,Q / U,T / V, native P|S|R|Q*|U|T|V|_",
+      "passed": true,
+      "detail": {
+        "stacks": "P,S,R,Q / U,T / V",
+        "layout": "P|S|R|Q*|U|T|V|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard: spot checks change nothing",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "name": "map focus: reorder keyboard: P up two places within its stack: programmatic grab_key_focus on P's tile",
+      "passed": true,
+      "detail": {
+        "expected": "P",
+        "focused": "P",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: P up two places within its stack: tap 1 (Ctrl+Up): keyboard grab, target changes to P's stack at index 1",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-1",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-1",
+            "index": 1,
+            "marker": {
+              "x": 32,
+              "y": 260,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: P up two places within its stack: tap 1 (Ctrl+Up): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "P,S,R,Q / U,T / V",
+        "stacksBefore": "P,S,R,Q / U,T / V",
+        "layout": "P|S|R|Q*|U|T|V|_",
+        "layoutBefore": "P|S|R|Q*|U|T|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-1",
+              "column-1",
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: P up two places within its stack: tap 2 (Ctrl+Up): keyboard grab, target changes to P's stack at index 2",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-1",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-1",
+            "index": 2,
+            "marker": {
+              "x": 32,
+              "y": 143,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": {
+          "kind": "workspace",
+          "columnId": "column-1",
+          "index": 1,
+          "marker": {
+            "x": 32,
+            "y": 260,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: P up two places within its stack: tap 2 (Ctrl+Up): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "P,S,R,Q / U,T / V",
+        "stacksBefore": "P,S,R,Q / U,T / V",
+        "layout": "P|S|R|Q*|U|T|V|_",
+        "layoutBefore": "P|S|R|Q*|U|T|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-1",
+              "column-1",
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: P up two places within its stack: releasing Ctrl ends the grab",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reorder keyboard: P up two places within its stack: releasing Ctrl drops: exactly one binding call, moveWorkspace with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-1",
+              "column-1",
+              2
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-1",
+              "column-1",
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: P up two places within its stack: releasing Ctrl drops: stacks S,R,P,Q / U,T / V, native S|R|P|Q*|U|T|V|_",
+      "passed": true,
+      "detail": {
+        "stacks": "S,R,P,Q / U,T / V",
+        "layout": "S|R|P|Q*|U|T|V|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard: P up two places within its stack: releasing Ctrl drops",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "name": "reorder keyboard: P up two places within its stack: P's workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "P"
+    },
+    {
+      "name": "map tiles: reorder keyboard: P up two places within its stack: tiles follow the snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "S,R,P,Q / U,T / V",
+        "tiles": 7,
+        "focused": "P",
+        "scroll": {
+          "value": 88,
+          "pageSize": 400,
+          "upper": 520,
+          "layoutHeight": 520
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: P up two places within its stack: focus stays on P's tile",
+      "passed": true,
+      "detail": {
+        "expected": "P",
+        "focused": "P",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "overview: reorder keyboard: P up two places within its stack: map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: active Q from the top below the base becomes the new base (Q1): programmatic grab_key_focus on Q's tile",
+      "passed": true,
+      "detail": {
+        "expected": "Q",
+        "focused": "Q",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: active Q from the top below the base becomes the new base (Q1): tap 1 (Ctrl+Down): keyboard grab, target changes to Q's stack at index 2",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-8",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-1",
+            "index": 2,
+            "marker": {
+              "x": 32,
+              "y": 260,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: active Q from the top below the base becomes the new base (Q1): tap 1 (Ctrl+Down): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "S,R,P,Q / U,T / V",
+        "stacksBefore": "S,R,P,Q / U,T / V",
+        "layout": "S|R|P|Q*|U|T|V|_",
+        "layoutBefore": "S|R|P|Q*|U|T|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-8",
+              "column-1",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: active Q from the top below the base becomes the new base (Q1): tap 2 (Ctrl+Down): keyboard grab, target changes to Q's stack at index 1",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-8",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-1",
+            "index": 1,
+            "marker": {
+              "x": 32,
+              "y": 377,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": {
+          "kind": "workspace",
+          "columnId": "column-1",
+          "index": 2,
+          "marker": {
+            "x": 32,
+            "y": 260,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: active Q from the top below the base becomes the new base (Q1): tap 2 (Ctrl+Down): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "S,R,P,Q / U,T / V",
+        "stacksBefore": "S,R,P,Q / U,T / V",
+        "layout": "S|R|P|Q*|U|T|V|_",
+        "layoutBefore": "S|R|P|Q*|U|T|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-8",
+              "column-1",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: active Q from the top below the base becomes the new base (Q1): tap 3 (Ctrl+Down): keyboard grab, target changes to Q's stack at index 0",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-8",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-1",
+            "index": 0,
+            "marker": {
+              "x": 32,
+              "y": 488,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": {
+          "kind": "workspace",
+          "columnId": "column-1",
+          "index": 1,
+          "marker": {
+            "x": 32,
+            "y": 377,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: active Q from the top below the base becomes the new base (Q1): tap 3 (Ctrl+Down): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "S,R,P,Q / U,T / V",
+        "stacksBefore": "S,R,P,Q / U,T / V",
+        "layout": "S|R|P|Q*|U|T|V|_",
+        "layoutBefore": "S|R|P|Q*|U|T|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-8",
+              "column-1",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: active Q from the top below the base becomes the new base (Q1): releasing Ctrl ends the grab",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reorder keyboard: active Q from the top below the base becomes the new base (Q1): releasing Ctrl drops: exactly one binding call, moveWorkspace with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-8",
+              "column-1",
+              0
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-8",
+              "column-1",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: active Q from the top below the base becomes the new base (Q1): releasing Ctrl drops: stacks Q,S,R,P / U,T / V, native Q*|S|R|P|U|T|V|_",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,S,R,P / U,T / V",
+        "layout": "Q*|S|R|P|U|T|V|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard: active Q from the top below the base becomes the new base (Q1): releasing Ctrl drops",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "name": "reorder keyboard: active Q from the top below the base becomes the new base (Q1): Q's workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "Q"
+    },
+    {
+      "name": "map tiles: reorder keyboard: active Q from the top below the base becomes the new base (Q1): tiles follow the snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,S,R,P / U,T / V",
+        "tiles": 7,
+        "focused": "Q",
+        "scroll": {
+          "value": 90,
+          "pageSize": 400,
+          "upper": 520,
+          "layoutHeight": 520
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: active Q from the top below the base becomes the new base (Q1): focus stays on Q's tile",
+      "passed": true,
+      "detail": {
+        "expected": "Q",
+        "focused": "Q",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "overview: reorder keyboard: active Q from the top below the base becomes the new base (Q1): map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: R into stack 2 between U and T: programmatic grab_key_focus on R's tile",
+      "passed": true,
+      "detail": {
+        "expected": "R",
+        "focused": "R",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: R into stack 2 between U and T: tap 1 (Ctrl+Right): keyboard grab, target changes to new stack at gap 1",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-7",
+          "target": {
+            "kind": "newColumn",
+            "gapIndex": 1,
+            "marker": {
+              "x": 188,
+              "y": 32,
+              "width": 0,
+              "height": 456
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: R into stack 2 between U and T: tap 1 (Ctrl+Right): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,S,R,P / U,T / V",
+        "stacksBefore": "Q,S,R,P / U,T / V",
+        "layout": "Q*|S|R|P|U|T|V|_",
+        "layoutBefore": "Q*|S|R|P|U|T|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-3",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: R into stack 2 between U and T: tap 2 (Ctrl+Right): keyboard grab, target changes to U's stack at index 2",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-7",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-3",
+            "index": 2,
+            "marker": {
+              "x": 204,
+              "y": 260,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": {
+          "kind": "newColumn",
+          "gapIndex": 1,
+          "marker": {
+            "x": 188,
+            "y": 32,
+            "width": 0,
+            "height": 456
+          }
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: R into stack 2 between U and T: tap 2 (Ctrl+Right): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,S,R,P / U,T / V",
+        "stacksBefore": "Q,S,R,P / U,T / V",
+        "layout": "Q*|S|R|P|U|T|V|_",
+        "layoutBefore": "Q*|S|R|P|U|T|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-3",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: R into stack 2 between U and T: tap 3 (Ctrl+Down): keyboard grab, target changes to U's stack at index 1",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-7",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-3",
+            "index": 1,
+            "marker": {
+              "x": 204,
+              "y": 377,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": {
+          "kind": "workspace",
+          "columnId": "column-3",
+          "index": 2,
+          "marker": {
+            "x": 204,
+            "y": 260,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: R into stack 2 between U and T: tap 3 (Ctrl+Down): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,S,R,P / U,T / V",
+        "stacksBefore": "Q,S,R,P / U,T / V",
+        "layout": "Q*|S|R|P|U|T|V|_",
+        "layoutBefore": "Q*|S|R|P|U|T|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-3",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: R into stack 2 between U and T: releasing Ctrl ends the grab",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reorder keyboard: R into stack 2 between U and T: releasing Ctrl drops: exactly one binding call, moveWorkspace with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-3",
+              1
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-3",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: R into stack 2 between U and T: releasing Ctrl drops: stacks Q,S,P / U,R,T / V, native Q*|S|P|U|R|T|V|_",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,S,P / U,R,T / V",
+        "layout": "Q*|S|P|U|R|T|V|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard: R into stack 2 between U and T: releasing Ctrl drops",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "name": "reorder keyboard: R into stack 2 between U and T: R's workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "R"
+    },
+    {
+      "name": "map tiles: reorder keyboard: R into stack 2 between U and T: tiles follow the snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,S,P / U,R,T / V",
+        "tiles": 7,
+        "focused": "R",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 403,
+          "layoutHeight": 403
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: R into stack 2 between U and T: focus stays on R's tile",
+      "passed": true,
+      "detail": {
+        "expected": "R",
+        "focused": "R",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "overview: reorder keyboard: R into stack 2 between U and T: map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): programmatic grab_key_focus on S's tile",
+      "passed": true,
+      "detail": {
+        "expected": "S",
+        "focused": "S",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): tap 1 (Ctrl+Right): keyboard grab, target changes to new stack at gap 1",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-6",
+          "target": {
+            "kind": "newColumn",
+            "gapIndex": 1,
+            "marker": {
+              "x": 188,
+              "y": 32,
+              "width": 0,
+              "height": 339
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): tap 1 (Ctrl+Right): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,S,P / U,R,T / V",
+        "stacksBefore": "Q,S,P / U,R,T / V",
+        "layout": "Q*|S|P|U|R|T|V|_",
+        "layoutBefore": "Q*|S|P|U|R|T|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-6",
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): tap 2 (Ctrl+Right): keyboard grab, target changes to U's stack at index 1",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-6",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-3",
+            "index": 1,
+            "marker": {
+              "x": 204,
+              "y": 260,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": {
+          "kind": "newColumn",
+          "gapIndex": 1,
+          "marker": {
+            "x": 188,
+            "y": 32,
+            "width": 0,
+            "height": 339
+          }
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): tap 2 (Ctrl+Right): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,S,P / U,R,T / V",
+        "stacksBefore": "Q,S,P / U,R,T / V",
+        "layout": "Q*|S|P|U|R|T|V|_",
+        "layoutBefore": "Q*|S|P|U|R|T|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-6",
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): tap 3 (Ctrl+Right): keyboard grab, target changes to new stack at gap 2",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-6",
+          "target": {
+            "kind": "newColumn",
+            "gapIndex": 2,
+            "marker": {
+              "x": 360,
+              "y": 32,
+              "width": 0,
+              "height": 339
+            }
+          }
+        },
+        "previous": {
+          "kind": "workspace",
+          "columnId": "column-3",
+          "index": 1,
+          "marker": {
+            "x": 204,
+            "y": 260,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): tap 3 (Ctrl+Right): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,S,P / U,R,T / V",
+        "stacksBefore": "Q,S,P / U,R,T / V",
+        "layout": "Q*|S|P|U|R|T|V|_",
+        "layoutBefore": "Q*|S|P|U|R|T|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-6",
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): releasing Ctrl ends the grab",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): releasing Ctrl drops: exactly one binding call, moveWorkspaceToNewColumn with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-6",
+              2
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-6",
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): releasing Ctrl drops: stacks Q,P / U,R,T / S / V, native Q*|P|U|R|T|S|V|_",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R,T / S / V",
+        "layout": "Q*|P|U|R|T|S|V|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): releasing Ctrl drops",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "name": "reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): S's workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "S"
+    },
+    {
+      "name": "map tiles: reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): tiles follow the snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R,T / S / V",
+        "tiles": 7,
+        "focused": "S",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 403,
+          "layoutHeight": 403
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): focus stays on S's tile",
+      "passed": true,
+      "detail": {
+        "expected": "S",
+        "focused": "S",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "overview: reorder keyboard: S into the gap between stacks 2 and 3 becomes a new stack (Q2): map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: T into the right outer gap: programmatic grab_key_focus on T's tile",
+      "passed": true,
+      "detail": {
+        "expected": "T",
+        "focused": "T",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: tap 1 (Ctrl+Right): keyboard grab, target changes to new stack at gap 2",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-5",
+          "target": {
+            "kind": "newColumn",
+            "gapIndex": 2,
+            "marker": {
+              "x": 360,
+              "y": 32,
+              "width": 0,
+              "height": 339
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: tap 1 (Ctrl+Right): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R,T / S / V",
+        "stacksBefore": "Q,P / U,R,T / S / V",
+        "layout": "Q*|P|U|R|T|S|V|_",
+        "layoutBefore": "Q*|P|U|R|T|S|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-5",
+              4
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: tap 2 (Ctrl+Right): keyboard grab, target changes to S's stack at index 1",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-5",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-4",
+            "index": 1,
+            "marker": {
+              "x": 376,
+              "y": 260,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": {
+          "kind": "newColumn",
+          "gapIndex": 2,
+          "marker": {
+            "x": 360,
+            "y": 32,
+            "width": 0,
+            "height": 339
+          }
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: tap 2 (Ctrl+Right): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R,T / S / V",
+        "stacksBefore": "Q,P / U,R,T / S / V",
+        "layout": "Q*|P|U|R|T|S|V|_",
+        "layoutBefore": "Q*|P|U|R|T|S|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-5",
+              4
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: tap 3 (Ctrl+Right): keyboard grab, target changes to new stack at gap 3",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-5",
+          "target": {
+            "kind": "newColumn",
+            "gapIndex": 3,
+            "marker": {
+              "x": 532,
+              "y": 32,
+              "width": 0,
+              "height": 339
+            }
+          }
+        },
+        "previous": {
+          "kind": "workspace",
+          "columnId": "column-4",
+          "index": 1,
+          "marker": {
+            "x": 376,
+            "y": 260,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: tap 3 (Ctrl+Right): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R,T / S / V",
+        "stacksBefore": "Q,P / U,R,T / S / V",
+        "layout": "Q*|P|U|R|T|S|V|_",
+        "layoutBefore": "Q*|P|U|R|T|S|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-5",
+              4
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: tap 4 (Ctrl+Right): keyboard grab, target changes to V's stack at index 1",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-5",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-2",
+            "index": 1,
+            "marker": {
+              "x": 548,
+              "y": 260,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": {
+          "kind": "newColumn",
+          "gapIndex": 3,
+          "marker": {
+            "x": 532,
+            "y": 32,
+            "width": 0,
+            "height": 339
+          }
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: tap 4 (Ctrl+Right): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R,T / S / V",
+        "stacksBefore": "Q,P / U,R,T / S / V",
+        "layout": "Q*|P|U|R|T|S|V|_",
+        "layoutBefore": "Q*|P|U|R|T|S|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-5",
+              4
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: tap 5 (Ctrl+Right): keyboard grab, target changes to new stack at gap 4",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-5",
+          "target": {
+            "kind": "newColumn",
+            "gapIndex": 4,
+            "marker": {
+              "x": 704,
+              "y": 32,
+              "width": 0,
+              "height": 339
+            }
+          }
+        },
+        "previous": {
+          "kind": "workspace",
+          "columnId": "column-2",
+          "index": 1,
+          "marker": {
+            "x": 548,
+            "y": 260,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: tap 5 (Ctrl+Right): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R,T / S / V",
+        "stacksBefore": "Q,P / U,R,T / S / V",
+        "layout": "Q*|P|U|R|T|S|V|_",
+        "layoutBefore": "Q*|P|U|R|T|S|V|_",
+        "calls": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-5",
+              4
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: releasing Ctrl ends the grab",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: releasing Ctrl drops: exactly one binding call, moveWorkspaceToNewColumn with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-5",
+              4
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-5",
+              4
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: releasing Ctrl drops: stacks Q,P / U,R / S / V / T, native Q*|P|U|R|S|V|T|_",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / S / V / T",
+        "layout": "Q*|P|U|R|S|V|T|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard: T into the right outer gap: releasing Ctrl drops",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "name": "reorder keyboard: T into the right outer gap: T's workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "T"
+    },
+    {
+      "name": "map tiles: reorder keyboard: T into the right outer gap: tiles follow the snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / S / V / T",
+        "tiles": 7,
+        "focused": "T",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: T into the right outer gap: focus stays on T's tile",
+      "passed": true,
+      "detail": {
+        "expected": "T",
+        "focused": "T",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "overview: reorder keyboard: T into the right outer gap: map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: programmatic grab_key_focus on S's tile",
+      "passed": true,
+      "detail": {
+        "expected": "S",
+        "focused": "S",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: tap 1 (Ctrl+Right): keyboard grab, target changes to V's stack at index 0",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-6",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-2",
+            "index": 0,
+            "marker": {
+              "x": 548,
+              "y": 254,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: tap 1 (Ctrl+Right): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / S / V / T",
+        "stacksBefore": "Q,P / U,R / S / V / T",
+        "layout": "Q*|P|U|R|S|V|T|_",
+        "layoutBefore": "Q*|P|U|R|S|V|T|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-6",
+              "column-2",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: tap 2 (Ctrl+Up): keyboard grab, target changes to V's stack at index 1",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-6",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-2",
+            "index": 1,
+            "marker": {
+              "x": 548,
+              "y": 143,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": {
+          "kind": "workspace",
+          "columnId": "column-2",
+          "index": 0,
+          "marker": {
+            "x": 548,
+            "y": 254,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: tap 2 (Ctrl+Up): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / S / V / T",
+        "stacksBefore": "Q,P / U,R / S / V / T",
+        "layout": "Q*|P|U|R|S|V|T|_",
+        "layoutBefore": "Q*|P|U|R|S|V|T|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-6",
+              "column-2",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: releasing Ctrl ends the grab",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: releasing Ctrl drops: exactly one binding call, moveWorkspace with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-6",
+              "column-2",
+              1
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-6",
+              "column-2",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: releasing Ctrl drops: stacks Q,P / U,R / V,S / T, native Q*|P|U|R|V|S|T|_",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / V,S / T",
+        "layout": "Q*|P|U|R|V|S|T|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: releasing Ctrl drops",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "name": "reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: S's workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "S"
+    },
+    {
+      "name": "map tiles: reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: tiles follow the snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / V,S / T",
+        "tiles": 7,
+        "focused": "S",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: focus stays on S's tile",
+      "passed": true,
+      "detail": {
+        "expected": "S",
+        "focused": "S",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "overview: reorder keyboard: S, alone in its stack, onto V: the emptied stack disappears: map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: V up and back to its own place: programmatic grab_key_focus on V's tile",
+      "passed": true,
+      "detail": {
+        "expected": "V",
+        "focused": "V",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: V up and back to its own place: tap 1 (Ctrl+Up): keyboard grab, target changes to V's stack at index 1",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-2",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-2",
+            "index": 1,
+            "marker": {
+              "x": 376,
+              "y": 26,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: V up and back to its own place: tap 1 (Ctrl+Up): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / V,S / T",
+        "stacksBefore": "Q,P / U,R / V,S / T",
+        "layout": "Q*|P|U|R|V|S|T|_",
+        "layoutBefore": "Q*|P|U|R|V|S|T|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder keyboard: V up and back to its own place: tap 2 (Ctrl+Down): keyboard grab, target changes to own place (no mark)",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-2",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "previous": {
+          "kind": "workspace",
+          "columnId": "column-2",
+          "index": 1,
+          "marker": {
+            "x": 376,
+            "y": 26,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: V up and back to its own place: tap 2 (Ctrl+Down): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / V,S / T",
+        "stacksBefore": "Q,P / U,R / V,S / T",
+        "layout": "Q*|P|U|R|V|S|T|_",
+        "layoutBefore": "Q*|P|U|R|V|S|T|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder keyboard: V up and back to its own place: releasing Ctrl changes nothing (snapshot and native order unchanged)",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "before": "Q,P / U,R / V,S / T",
+        "after": "Q,P / U,R / V,S / T",
+        "layout": "Q*|P|U|R|V|S|T|_"
+      }
+    },
+    {
+      "name": "reorder keyboard: V up and back to its own place: releasing Ctrl: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "map tiles: reorder keyboard: V up and back to its own place: tiles follow the snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / V,S / T",
+        "tiles": 7,
+        "focused": "V",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: V up and back to its own place: focus stays on V's tile",
+      "passed": true,
+      "detail": {
+        "expected": "V",
+        "focused": "V",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "overview: reorder keyboard: V up and back to its own place: map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: Escape while Ctrl is held: programmatic grab_key_focus on U's tile",
+      "passed": true,
+      "detail": {
+        "expected": "U",
+        "focused": "U",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: Escape while Ctrl is held: tap 1 (Ctrl+Up): keyboard grab, target changes to U's stack at index 1",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-4",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-3",
+            "index": 1,
+            "marker": {
+              "x": 204,
+              "y": 26,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: Escape while Ctrl is held: tap 1 (Ctrl+Up): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / V,S / T",
+        "stacksBefore": "Q,P / U,R / V,S / T",
+        "layout": "Q*|P|U|R|V|S|T|_",
+        "layoutBefore": "Q*|P|U|R|V|S|T|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder keyboard: Escape while Ctrl is held: tap 2 (Ctrl+Escape): Escape with Ctrl held cancels the keyboard grab, no mark, map stays open (stage 2)",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder keyboard: Escape while Ctrl is held: tap 2 (Ctrl+Escape): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / V,S / T",
+        "stacksBefore": "Q,P / U,R / V,S / T",
+        "layout": "Q*|P|U|R|V|S|T|_",
+        "layoutBefore": "Q*|P|U|R|V|S|T|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder keyboard: Escape while Ctrl is held: releasing Ctrl changes nothing (snapshot and native order unchanged)",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "before": "Q,P / U,R / V,S / T",
+        "after": "Q,P / U,R / V,S / T",
+        "layout": "Q*|P|U|R|V|S|T|_"
+      }
+    },
+    {
+      "name": "reorder keyboard: Escape while Ctrl is held: releasing Ctrl: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "map tiles: reorder keyboard: Escape while Ctrl is held: tiles follow the snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / V,S / T",
+        "tiles": 7,
+        "focused": "U",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: Escape while Ctrl is held: focus stays on U's tile",
+      "passed": true,
+      "detail": {
+        "expected": "U",
+        "focused": "U",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "overview: reorder keyboard: Escape while Ctrl is held: map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: Ctrl+Return during the grab, then R below U: programmatic grab_key_focus on R's tile",
+      "passed": true,
+      "detail": {
+        "expected": "R",
+        "focused": "R",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: Ctrl+Return during the grab, then R below U: tap 1 (Ctrl+Down): keyboard grab, target changes to U's stack at index 0",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-7",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-3",
+            "index": 0,
+            "marker": {
+              "x": 204,
+              "y": 254,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: Ctrl+Return during the grab, then R below U: tap 1 (Ctrl+Down): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / V,S / T",
+        "stacksBefore": "Q,P / U,R / V,S / T",
+        "layout": "Q*|P|U|R|V|S|T|_",
+        "layoutBefore": "Q*|P|U|R|V|S|T|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-3",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: Ctrl+Return during the grab, then R below U: tap 2 (Ctrl+Return): Ctrl+Return during the grab activates nothing; overview, map and grab stay",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-7",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-3",
+            "index": 0,
+            "marker": {
+              "x": 204,
+              "y": 254,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "layout": "Q*|P|U|R|V|S|T|_",
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder keyboard: Ctrl+Return during the grab, then R below U: tap 2 (Ctrl+Return): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / V,S / T",
+        "stacksBefore": "Q,P / U,R / V,S / T",
+        "layout": "Q*|P|U|R|V|S|T|_",
+        "layoutBefore": "Q*|P|U|R|V|S|T|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-3",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: Ctrl+Return during the grab, then R below U: releasing Ctrl ends the grab",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reorder keyboard: Ctrl+Return during the grab, then R below U: releasing Ctrl drops: exactly one binding call, moveWorkspace with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-3",
+              0
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-3",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: Ctrl+Return during the grab, then R below U: releasing Ctrl drops: stacks Q,P / R,U / V,S / T, native Q*|P|R|U|V|S|T|_",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / R,U / V,S / T",
+        "layout": "Q*|P|R|U|V|S|T|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard: Ctrl+Return during the grab, then R below U: releasing Ctrl drops",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "name": "reorder keyboard: Ctrl+Return during the grab, then R below U: R's workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "R"
+    },
+    {
+      "name": "map tiles: reorder keyboard: Ctrl+Return during the grab, then R below U: tiles follow the snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / R,U / V,S / T",
+        "tiles": 7,
+        "focused": "R",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: Ctrl+Return during the grab, then R below U: focus stays on R's tile",
+      "passed": true,
+      "detail": {
+        "expected": "R",
+        "focused": "R",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "overview: reorder keyboard: Ctrl+Return during the grab, then R below U: map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: after the grabs, Right without Ctrl moves focus from R to V (as in P5a)",
+      "passed": true,
+      "detail": {
+        "expected": "V",
+        "focused": "V",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: after the grabs, Return without Ctrl activates V and closes the overview (as in P5a)",
+      "passed": true,
+      "detail": {
+        "visible": false,
+        "stage": 0,
+        "map": false,
+        "apps": false,
+        "checked": false,
+        "strip": false,
+        "tracker": false,
+        "modal": 0,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder keyboard: V active after Return: stacks Q,P / R,U / V,S / T, native Q|P|R|U|V*|S|T|_",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / R,U / V,S / T",
+        "layout": "Q|P|R|U|V*|S|T|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard: V active after Return",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "name": "reorder: external change during a keyboard grab: map drawn for the current snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / R,U / V,S / T",
+        "tiles": 7,
+        "focused": "V",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard external: focus enters on active V",
+      "passed": true,
+      "detail": {
+        "expected": "V",
+        "focused": "V",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard external: Ctrl+Up: keyboard grab, target changes to V's stack at index 1",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-2",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-2",
+            "index": 1,
+            "marker": {
+              "x": 376,
+              "y": 26,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard external: Ctrl+Up: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / R,U / V,S / T",
+        "stacksBefore": "Q,P / R,U / V,S / T",
+        "layout": "Q|P|R|U|V*|S|T|_",
+        "layoutBefore": "Q|P|R|U|V*|S|T|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder keyboard external: moving window T onto S's workspace during the grab (Ctrl held) cancels it; modal count as before",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "before": 1,
+        "layout": "Q|P|R|U|V*|ST|_"
+      }
+    },
+    {
+      "name": "reorder keyboard external: only the window move applies (GNOME removed T's emptied workspace): stacks Q,P / R,U / V,ST, native Q|P|R|U|V*|ST|_",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / R,U / V,ST",
+        "layout": "Q|P|R|U|V*|ST|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard external: only the window move applies (GNOME removed T's emptied workspace)",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder keyboard external: releasing Ctrl afterwards changes nothing",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "stacks": "Q,P / R,U / V,ST"
+      }
+    },
+    {
+      "name": "reorder keyboard external: external change and releasing Ctrl: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): dragBegin on the centre of U's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-4",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): dragMotion to slot 0 of Q's stack (programmatic): target Q's stack at index 0, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 102,
+          "y": 227.75
+        },
+        "viewport": {
+          "x": 228,
+          "y": 284.75
+        },
+        "inside": true,
+        "target": {
+          "kind": "workspace",
+          "columnId": "column-1",
+          "index": 0,
+          "marker": {
+            "x": 32,
+            "y": 254,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "resolved": {
+          "kind": "workspace",
+          "columnId": "column-1",
+          "index": 0,
+          "marker": {
+            "x": 32,
+            "y": 254,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): after dragMotion to slot 0 of Q's stack: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / R,U / V,ST",
+        "stacksBefore": "Q,P / R,U / V,ST",
+        "layout": "Q|P|R|U|V*|ST|_",
+        "layoutBefore": "Q|P|R|U|V*|ST|_",
+        "calls": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-4",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): dragMotion to the centre of gap 1 (programmatic): target new stack at gap 1, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 188,
+          "y": 201.5
+        },
+        "viewport": {
+          "x": 314,
+          "y": 258.5
+        },
+        "inside": true,
+        "target": {
+          "kind": "newColumn",
+          "gapIndex": 1,
+          "marker": {
+            "x": 188,
+            "y": 32,
+            "width": 0,
+            "height": 222
+          }
+        },
+        "resolved": {
+          "kind": "newColumn",
+          "gapIndex": 1,
+          "marker": {
+            "x": 188,
+            "y": 32,
+            "width": 0,
+            "height": 222
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): after dragMotion to the centre of gap 1: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / R,U / V,ST",
+        "stacksBefore": "Q,P / R,U / V,ST",
+        "layout": "Q|P|R|U|V*|ST|_",
+        "layoutBefore": "Q|P|R|U|V*|ST|_",
+        "calls": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-4",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): dragEnd at the centre of gap 1 (programmatic) returns moved",
+      "passed": true,
+      "detail": {
+        "got": "moved",
+        "point": {
+          "x": 188,
+          "y": 201.5
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): dragEnd at the centre of gap 1: exactly one binding call, moveWorkspaceToNewColumn with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-4",
+              1
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspaceToNewColumn",
+            "args": [
+              "workspace-4",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): drop: stacks Q,P / U / R / V,ST, native Q|P|U|R|V*|ST|_",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U / R / V,ST",
+        "layout": "Q|P|U|R|V*|ST|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): drop",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): the moved workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "U"
+    },
+    {
+      "name": "map tiles: reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): redrawn after the drop",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U / R / V,ST",
+        "tiles": 6,
+        "focused": "V",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "overview: reorder pointer: U into a new stack in the gap between stacks 1 and 2 (Q2): map stays open after the drop",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder pointer: S's workspace (S, T) below V within its stack: dragBegin on the centre of S's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-6",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: S's workspace (S, T) below V within its stack: dragMotion to the centre of gap 4 (programmatic): target new stack at gap 4, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 704,
+          "y": 201.5
+        },
+        "viewport": {
+          "x": 744,
+          "y": 258.5
+        },
+        "inside": true,
+        "target": {
+          "kind": "newColumn",
+          "gapIndex": 4,
+          "marker": {
+            "x": 704,
+            "y": 32,
+            "width": 0,
+            "height": 222
+          }
+        },
+        "resolved": {
+          "kind": "newColumn",
+          "gapIndex": 4,
+          "marker": {
+            "x": 704,
+            "y": 32,
+            "width": 0,
+            "height": 222
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -40,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: S's workspace (S, T) below V within its stack: after dragMotion to the centre of gap 4: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U / R / V,ST",
+        "stacksBefore": "Q,P / U / R / V,ST",
+        "layout": "Q|P|U|R|V*|ST|_",
+        "layoutBefore": "Q|P|U|R|V*|ST|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-6",
+              "column-2",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: S's workspace (S, T) below V within its stack: dragMotion to slot 0 of V's stack (programmatic): target V's stack at index 0, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 618,
+          "y": 227.75
+        },
+        "viewport": {
+          "x": 658,
+          "y": 284.75
+        },
+        "inside": true,
+        "target": {
+          "kind": "workspace",
+          "columnId": "column-2",
+          "index": 0,
+          "marker": {
+            "x": 548,
+            "y": 254,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "resolved": {
+          "kind": "workspace",
+          "columnId": "column-2",
+          "index": 0,
+          "marker": {
+            "x": 548,
+            "y": 254,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -40,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: S's workspace (S, T) below V within its stack: after dragMotion to slot 0 of V's stack: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U / R / V,ST",
+        "stacksBefore": "Q,P / U / R / V,ST",
+        "layout": "Q|P|U|R|V*|ST|_",
+        "layoutBefore": "Q|P|U|R|V*|ST|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-6",
+              "column-2",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: S's workspace (S, T) below V within its stack: dragEnd at slot 0 of V's stack (programmatic) returns moved",
+      "passed": true,
+      "detail": {
+        "got": "moved",
+        "point": {
+          "x": 618,
+          "y": 227.75
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: S's workspace (S, T) below V within its stack: dragEnd at slot 0 of V's stack: exactly one binding call, moveWorkspace with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-6",
+              "column-2",
+              0
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-6",
+              "column-2",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: S's workspace (S, T) below V within its stack: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer: S's workspace (S, T) below V within its stack: drop: stacks Q,P / U / R / ST,V, native Q|P|U|R|ST|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U / R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder pointer: S's workspace (S, T) below V within its stack: drop",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder pointer: S's workspace (S, T) below V within its stack: the moved workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "ST"
+    },
+    {
+      "name": "map tiles: reorder pointer: S's workspace (S, T) below V within its stack: redrawn after the drop",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U / R / ST,V",
+        "tiles": 6,
+        "focused": "V",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "overview: reorder pointer: S's workspace (S, T) below V within its stack: map stays open after the drop",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: dragBegin on the centre of R's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-7",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: dragMotion to the centre of gap 2 (programmatic): target own place (no mark), equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 360,
+          "y": 201.5
+        },
+        "viewport": {
+          "x": 400,
+          "y": 258.5
+        },
+        "inside": true,
+        "target": {
+          "kind": "unchanged"
+        },
+        "resolved": {
+          "kind": "unchanged"
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -40,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: after dragMotion to the centre of gap 2: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U / R / ST,V",
+        "stacksBefore": "Q,P / U / R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_",
+        "layoutBefore": "Q|P|U|R|ST|V*|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-6",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: dragMotion to slot 1 of U's stack (programmatic): target U's stack at index 1, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 274,
+          "y": 143
+        },
+        "viewport": {
+          "x": 314,
+          "y": 200
+        },
+        "inside": true,
+        "target": {
+          "kind": "workspace",
+          "columnId": "column-6",
+          "index": 1,
+          "marker": {
+            "x": 204,
+            "y": 143,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "resolved": {
+          "kind": "workspace",
+          "columnId": "column-6",
+          "index": 1,
+          "marker": {
+            "x": 204,
+            "y": 143,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -40,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: after dragMotion to slot 1 of U's stack: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U / R / ST,V",
+        "stacksBefore": "Q,P / U / R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_",
+        "layoutBefore": "Q|P|U|R|ST|V*|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-6",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: dragEnd at slot 1 of U's stack (programmatic) returns moved",
+      "passed": true,
+      "detail": {
+        "got": "moved",
+        "point": {
+          "x": 274,
+          "y": 143
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: dragEnd at slot 1 of U's stack: exactly one binding call, moveWorkspace with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-6",
+              1
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-6",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: drop: stacks Q,P / U,R / ST,V, native Q|P|U|R|ST|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: drop",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: the moved workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "R"
+    },
+    {
+      "name": "map tiles: reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: redrawn after the drop",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / ST,V",
+        "tiles": 6,
+        "focused": "V",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "overview: reorder pointer: R, alone in its stack, onto U: the emptied stack disappears: map stays open after the drop",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder pointer: Q released on its own place: dragBegin on the centre of Q's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-8",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: Q released on its own place: dragMotion to slot 2 of Q's stack (programmatic): target Q's stack at index 1, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 102,
+          "y": 26
+        },
+        "viewport": {
+          "x": 228,
+          "y": 83
+        },
+        "inside": true,
+        "target": {
+          "kind": "workspace",
+          "columnId": "column-1",
+          "index": 1,
+          "marker": {
+            "x": 32,
+            "y": 26,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "resolved": {
+          "kind": "workspace",
+          "columnId": "column-1",
+          "index": 1,
+          "marker": {
+            "x": 32,
+            "y": 26,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: Q released on its own place: after dragMotion to slot 2 of Q's stack: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / ST,V",
+        "stacksBefore": "Q,P / U,R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_",
+        "layoutBefore": "Q|P|U|R|ST|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder pointer: Q released on its own place: dragMotion to its own tile centre (programmatic): target own place (no mark), equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 102,
+          "y": 201.5
+        },
+        "viewport": {
+          "x": 228,
+          "y": 258.5
+        },
+        "inside": true,
+        "target": {
+          "kind": "unchanged"
+        },
+        "resolved": {
+          "kind": "unchanged"
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: Q released on its own place: after dragMotion to its own tile centre: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / ST,V",
+        "stacksBefore": "Q,P / U,R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_",
+        "layoutBefore": "Q|P|U|R|ST|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder pointer: Q released on its own place: dragEnd at its own tile centre (programmatic) returns unchanged",
+      "passed": true,
+      "detail": {
+        "got": "unchanged",
+        "point": {
+          "x": 102,
+          "y": 201.5
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: Q released on its own place: dragEnd at its own tile centre: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "reorder pointer: Q released on its own place: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer: Q released on its own place: no binding change (snapshot and native order unchanged)",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_"
+      }
+    },
+    {
+      "name": "reorder pointer: P released without a point: dragBegin on the centre of P's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-1",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: P released without a point: dragMotion to slot 0 of U's stack (programmatic): target U's stack at index 0, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 274,
+          "y": 227.75
+        },
+        "viewport": {
+          "x": 400,
+          "y": 284.75
+        },
+        "inside": true,
+        "target": {
+          "kind": "workspace",
+          "columnId": "column-6",
+          "index": 0,
+          "marker": {
+            "x": 204,
+            "y": 254,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "resolved": {
+          "kind": "workspace",
+          "columnId": "column-6",
+          "index": 0,
+          "marker": {
+            "x": 204,
+            "y": 254,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: P released without a point: after dragMotion to slot 0 of U's stack: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / ST,V",
+        "stacksBefore": "Q,P / U,R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_",
+        "layoutBefore": "Q|P|U|R|ST|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder pointer: P released without a point: dragEnd(null) (programmatic) returns cancelled",
+      "passed": true,
+      "detail": {
+        "got": "cancelled",
+        "point": null
+      }
+    },
+    {
+      "name": "reorder pointer: P released without a point: dragEnd(null): no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "reorder pointer: P released without a point: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer: P released without a point: no binding change (snapshot and native order unchanged)",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_"
+      }
+    },
+    {
+      "name": "reorder pointer: V released outside the map: dragBegin on the centre of V's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-2",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: V released outside the map: dragMotion to the centre of gap 0 (programmatic): target new stack at gap 0, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 16,
+          "y": 201.5
+        },
+        "viewport": {
+          "x": 142,
+          "y": 258.5
+        },
+        "inside": true,
+        "target": {
+          "kind": "newColumn",
+          "gapIndex": 0,
+          "marker": {
+            "x": 16,
+            "y": 32,
+            "width": 0,
+            "height": 222
+          }
+        },
+        "resolved": {
+          "kind": "newColumn",
+          "gapIndex": 0,
+          "marker": {
+            "x": 16,
+            "y": 32,
+            "width": 0,
+            "height": 222
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: V released outside the map: after dragMotion to the centre of gap 0: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / ST,V",
+        "stacksBefore": "Q,P / U,R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_",
+        "layoutBefore": "Q|P|U|R|ST|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder pointer: V released outside the map: dragMotion to a point two edge bands below the map (programmatic): target own place (no mark), equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 274,
+          "y": 439
+        },
+        "viewport": {
+          "x": 400,
+          "y": 496
+        },
+        "inside": false,
+        "target": {
+          "kind": "unchanged"
+        },
+        "resolved": {
+          "kind": "unchanged"
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: V released outside the map: after dragMotion to a point two edge bands below the map: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / ST,V",
+        "stacksBefore": "Q,P / U,R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_",
+        "layoutBefore": "Q|P|U|R|ST|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder pointer: V released outside the map: dragEnd at a point two edge bands below the map (programmatic) returns cancelled",
+      "passed": true,
+      "detail": {
+        "got": "cancelled",
+        "point": {
+          "x": 274,
+          "y": 439
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: V released outside the map: dragEnd at a point two edge bands below the map: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "reorder pointer: V released outside the map: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer: V released outside the map: no binding change (snapshot and native order unchanged)",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_"
+      }
+    },
+    {
+      "name": "reorder pointer: after the pointer cases: stacks Q,P / U,R / ST,V, native Q|P|U|R|ST|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder pointer: after the pointer cases",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder pointer external: dragBegin on the centre of P's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-1",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer external: dragMotion to slot 1 of U's stack (programmatic): target U's stack at index 1, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 274,
+          "y": 143
+        },
+        "viewport": {
+          "x": 400,
+          "y": 200
+        },
+        "inside": true,
+        "target": {
+          "kind": "workspace",
+          "columnId": "column-6",
+          "index": 1,
+          "marker": {
+            "x": 204,
+            "y": 143,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "resolved": {
+          "kind": "workspace",
+          "columnId": "column-6",
+          "index": 1,
+          "marker": {
+            "x": 204,
+            "y": 143,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer external: after dragMotion to slot 1 of U's stack: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "Q,P / U,R / ST,V",
+        "stacksBefore": "Q,P / U,R / ST,V",
+        "layout": "Q|P|U|R|ST|V*|_",
+        "layoutBefore": "Q|P|U|R|ST|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder pointer external: the drag has ended when change_workspace() returns (no await)",
+      "passed": true,
+      "detail": {
+        "reorder": null
+      }
+    },
+    {
+      "name": "reorder pointer external: moving window S to Q's workspace during the drag cancels it",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "layout": "QS|P|U|R|T|V*|_"
+      }
+    },
+    {
+      "name": "reorder pointer external: only the binding's window notification fired (subscribeWindows), no snapshot notification (subscribe)",
+      "passed": true,
+      "detail": {
+        "subscribe": 0,
+        "subscribeWindows": 2
+      }
+    },
+    {
+      "name": "reorder pointer external: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer external: snapshot unchanged (window-only change), no reorder applied",
+      "passed": true,
+      "detail": "QS,P / U,R / T,V"
+    },
+    {
+      "name": "reorder pointer external: only the window move applies: stacks QS,P / U,R / T,V, native QS|P|U|R|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / U,R / T,V",
+        "layout": "QS|P|U|R|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder pointer external: only the window move applies",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder pointer external: a later dragEnd returns cancelled and changes nothing",
+      "passed": true,
+      "detail": "QS|P|U|R|T|V*|_"
+    },
+    {
+      "name": "reorder pointer external: external change and the later dragEnd: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 1: P below QS: dragBegin on the centre of P's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-1",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 1: P below QS: dragMotion to slot 0 of Q's stack (programmatic): target Q's stack at index 0, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 102,
+          "y": 227.75
+        },
+        "viewport": {
+          "x": 228,
+          "y": 284.75
+        },
+        "inside": true,
+        "target": {
+          "kind": "workspace",
+          "columnId": "column-1",
+          "index": 0,
+          "marker": {
+            "x": 32,
+            "y": 254,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "resolved": {
+          "kind": "workspace",
+          "columnId": "column-1",
+          "index": 0,
+          "marker": {
+            "x": 32,
+            "y": 254,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 1: P below QS: after dragMotion to slot 0 of Q's stack: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / U,R / T,V",
+        "stacksBefore": "QS,P / U,R / T,V",
+        "layout": "QS|P|U|R|T|V*|_",
+        "layoutBefore": "QS|P|U|R|T|V*|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-1",
+              "column-1",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 1: P below QS: dragEnd at slot 0 of Q's stack (programmatic) returns moved",
+      "passed": true,
+      "detail": {
+        "got": "moved",
+        "point": {
+          "x": 102,
+          "y": 227.75
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 1: P below QS: dragEnd at slot 0 of Q's stack: exactly one binding call, moveWorkspace with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-1",
+              "column-1",
+              0
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-1",
+              "column-1",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 1: P below QS: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 1: P below QS: drop: stacks P,QS / U,R / T,V, native P|QS|U|R|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS / U,R / T,V",
+        "layout": "P|QS|U|R|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder pointer: repeat 1: P below QS: drop",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder pointer: repeat 1: P below QS: the moved workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "P"
+    },
+    {
+      "name": "map tiles: reorder pointer: repeat 1: P below QS: redrawn after the drop",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS / U,R / T,V",
+        "tiles": 6,
+        "focused": "V",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "overview: reorder pointer: repeat 1: P below QS: map stays open after the drop",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 2: U released without a point: dragBegin on the centre of U's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-4",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 2: U released without a point: dragMotion to slot 1 of T's stack (programmatic): target T's stack at index 1, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 446,
+          "y": 143
+        },
+        "viewport": {
+          "x": 572,
+          "y": 200
+        },
+        "inside": true,
+        "target": {
+          "kind": "workspace",
+          "columnId": "column-2",
+          "index": 1,
+          "marker": {
+            "x": 376,
+            "y": 143,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "resolved": {
+          "kind": "workspace",
+          "columnId": "column-2",
+          "index": 1,
+          "marker": {
+            "x": 376,
+            "y": 143,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 2: U released without a point: after dragMotion to slot 1 of T's stack: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS / U,R / T,V",
+        "stacksBefore": "P,QS / U,R / T,V",
+        "layout": "P|QS|U|R|T|V*|_",
+        "layoutBefore": "P|QS|U|R|T|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 2: U released without a point: dragEnd(null) (programmatic) returns cancelled",
+      "passed": true,
+      "detail": {
+        "got": "cancelled",
+        "point": null
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 2: U released without a point: dragEnd(null): no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 2: U released without a point: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 2: U released without a point: no binding change (snapshot and native order unchanged)",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS / U,R / T,V",
+        "layout": "P|QS|U|R|T|V*|_"
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: repeat 3: R below U: programmatic grab_key_focus on R's tile",
+      "passed": true,
+      "detail": {
+        "expected": "R",
+        "focused": "R",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: repeat 3: R below U: tap 1 (Ctrl+Down): keyboard grab, target changes to U's stack at index 0",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-7",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-6",
+            "index": 0,
+            "marker": {
+              "x": 204,
+              "y": 254,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: repeat 3: R below U: tap 1 (Ctrl+Down): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS / U,R / T,V",
+        "stacksBefore": "P,QS / U,R / T,V",
+        "layout": "P|QS|U|R|T|V*|_",
+        "layoutBefore": "P|QS|U|R|T|V*|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-6",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: repeat 3: R below U: releasing Ctrl ends the grab",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reorder keyboard: repeat 3: R below U: releasing Ctrl drops: exactly one binding call, moveWorkspace with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-6",
+              0
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-7",
+              "column-6",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder keyboard: repeat 3: R below U: releasing Ctrl drops: stacks P,QS / R,U / T,V, native P|QS|R|U|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS / R,U / T,V",
+        "layout": "P|QS|R|U|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard: repeat 3: R below U: releasing Ctrl drops",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder keyboard: repeat 3: R below U: R's workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "R"
+    },
+    {
+      "name": "map tiles: reorder keyboard: repeat 3: R below U: tiles follow the snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS / R,U / T,V",
+        "tiles": 6,
+        "focused": "R",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: repeat 3: R below U: focus stays on R's tile",
+      "passed": true,
+      "detail": {
+        "expected": "R",
+        "focused": "R",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "overview: reorder keyboard: repeat 3: R below U: map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: repeat 4: T cancelled with Escape: programmatic grab_key_focus on T's tile",
+      "passed": true,
+      "detail": {
+        "expected": "T",
+        "focused": "T",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard: repeat 4: T cancelled with Escape: tap 1 (Ctrl+Up): keyboard grab, target changes to T's stack at index 1",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-6",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-2",
+            "index": 1,
+            "marker": {
+              "x": 376,
+              "y": 26,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard: repeat 4: T cancelled with Escape: tap 1 (Ctrl+Up): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS / R,U / T,V",
+        "stacksBefore": "P,QS / R,U / T,V",
+        "layout": "P|QS|R|U|T|V*|_",
+        "layoutBefore": "P|QS|R|U|T|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder keyboard: repeat 4: T cancelled with Escape: tap 2 (Ctrl+Escape): Escape with Ctrl held cancels the keyboard grab, no mark, map stays open (stage 2)",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder keyboard: repeat 4: T cancelled with Escape: tap 2 (Ctrl+Escape): snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS / R,U / T,V",
+        "stacksBefore": "P,QS / R,U / T,V",
+        "layout": "P|QS|R|U|T|V*|_",
+        "layoutBefore": "P|QS|R|U|T|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder keyboard: repeat 4: T cancelled with Escape: releasing Ctrl changes nothing (snapshot and native order unchanged)",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "before": "P,QS / R,U / T,V",
+        "after": "P,QS / R,U / T,V",
+        "layout": "P|QS|R|U|T|V*|_"
+      }
+    },
+    {
+      "name": "reorder keyboard: repeat 4: T cancelled with Escape: releasing Ctrl: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "map tiles: reorder keyboard: repeat 4: T cancelled with Escape: tiles follow the snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS / R,U / T,V",
+        "tiles": 6,
+        "focused": "T",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard: repeat 4: T cancelled with Escape: focus stays on T's tile",
+      "passed": true,
+      "detail": {
+        "expected": "T",
+        "focused": "T",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "overview: reorder keyboard: repeat 4: T cancelled with Escape: map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 5: P back on top of QS: dragBegin on the centre of P's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-1",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 5: P back on top of QS: dragMotion to slot 2 of P's stack (programmatic): target P's stack at index 1, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 102,
+          "y": 26
+        },
+        "viewport": {
+          "x": 228,
+          "y": 83
+        },
+        "inside": true,
+        "target": {
+          "kind": "workspace",
+          "columnId": "column-1",
+          "index": 1,
+          "marker": {
+            "x": 32,
+            "y": 26,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "resolved": {
+          "kind": "workspace",
+          "columnId": "column-1",
+          "index": 1,
+          "marker": {
+            "x": 32,
+            "y": 26,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 5: P back on top of QS: after dragMotion to slot 2 of P's stack: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS / R,U / T,V",
+        "stacksBefore": "P,QS / R,U / T,V",
+        "layout": "P|QS|R|U|T|V*|_",
+        "layoutBefore": "P|QS|R|U|T|V*|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-1",
+              "column-1",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 5: P back on top of QS: dragEnd at slot 2 of P's stack (programmatic) returns moved",
+      "passed": true,
+      "detail": {
+        "got": "moved",
+        "point": {
+          "x": 102,
+          "y": 26
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 5: P back on top of QS: dragEnd at slot 2 of P's stack: exactly one binding call, moveWorkspace with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-1",
+              "column-1",
+              1
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-1",
+              "column-1",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 5: P back on top of QS: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 5: P back on top of QS: drop: stacks QS,P / R,U / T,V, native QS|P|R|U|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder pointer: repeat 5: P back on top of QS: drop",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder pointer: repeat 5: P back on top of QS: the moved workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "P"
+    },
+    {
+      "name": "map tiles: reorder pointer: repeat 5: P back on top of QS: redrawn after the drop",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "tiles": 6,
+        "focused": "T",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "overview: reorder pointer: repeat 5: P back on top of QS: map stays open after the drop",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 6: R cancelled by a real Escape key: dragBegin on the centre of R's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-7",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 6: R cancelled by a real Escape key: dragMotion to the centre of gap 0 (programmatic): target new stack at gap 0, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 16,
+          "y": 201.5
+        },
+        "viewport": {
+          "x": 142,
+          "y": 258.5
+        },
+        "inside": true,
+        "target": {
+          "kind": "newColumn",
+          "gapIndex": 0,
+          "marker": {
+            "x": 16,
+            "y": 32,
+            "width": 0,
+            "height": 222
+          }
+        },
+        "resolved": {
+          "kind": "newColumn",
+          "gapIndex": 0,
+          "marker": {
+            "x": 16,
+            "y": 32,
+            "width": 0,
+            "height": 222
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 6: R cancelled by a real Escape key: after dragMotion to the centre of gap 0: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "stacksBefore": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_",
+        "layoutBefore": "QS|P|R|U|T|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 6: R cancelled by a real Escape key: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer: repeat 6: R cancelled by a real Escape key: nothing moved",
+      "passed": true,
+      "detail": "QS,P / R,U / T,V"
+    },
+    {
+      "name": "reorder pointer: repeat 6: R cancelled by a real Escape key: Escape: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "overview: reorder pointer: repeat 6: R cancelled by a real Escape key: Escape ends only the drag; the map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder pointer: overview hidden during the drag: dragBegin on the centre of R's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-7",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: overview hidden during the drag: dragMotion to the centre of gap 0 (programmatic): target new stack at gap 0, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 16,
+          "y": 201.5
+        },
+        "viewport": {
+          "x": 142,
+          "y": 258.5
+        },
+        "inside": true,
+        "target": {
+          "kind": "newColumn",
+          "gapIndex": 0,
+          "marker": {
+            "x": 16,
+            "y": 32,
+            "width": 0,
+            "height": 222
+          }
+        },
+        "resolved": {
+          "kind": "newColumn",
+          "gapIndex": 0,
+          "marker": {
+            "x": 16,
+            "y": 32,
+            "width": 0,
+            "height": 222
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: overview hidden during the drag: after dragMotion to the centre of gap 0: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "stacksBefore": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_",
+        "layoutBefore": "QS|P|R|U|T|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder pointer: overview hidden during the drag: drag cancelled; overview closed with modalCount 0, action mode NORMAL, no event actor left in uiGroup",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "modal": 0,
+        "actionMode": 1,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer: overview hidden during the drag: overview hidden: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "reorder pointer: overview hidden during the drag: nothing moved: stacks QS,P / R,U / T,V, native QS|P|R|U|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder pointer: overview hidden during the drag: nothing moved",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder: overview hidden during a keyboard grab: map drawn for the current snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "tiles": 6,
+        "focused": "V",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard hide: focus enters on active V",
+      "passed": true,
+      "detail": {
+        "expected": "V",
+        "focused": "V",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard hide: Ctrl+Down: keyboard grab, target changes to T's stack at index 0",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-2",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-2",
+            "index": 0,
+            "marker": {
+              "x": 376,
+              "y": 254,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard hide: Ctrl+Down: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "stacksBefore": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_",
+        "layoutBefore": "QS|P|R|U|T|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder keyboard hide: overview hidden during the grab (Ctrl held) cancels it; modalCount 0",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "modal": 0,
+        "visible": false
+      }
+    },
+    {
+      "name": "reorder keyboard hide: overview hidden and releasing Ctrl: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "reorder keyboard hide: nothing moved, also after releasing Ctrl: stacks QS,P / R,U / T,V, native QS|P|R|U|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard hide: nothing moved, also after releasing Ctrl",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder: focus loss during a keyboard grab: map drawn for the current snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "tiles": 6,
+        "focused": "V",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard focus loss: focus enters on active V",
+      "passed": true,
+      "detail": {
+        "expected": "V",
+        "focused": "V",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard focus loss: Ctrl+Down: keyboard grab, target changes to T's stack at index 0",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-2",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-2",
+            "index": 0,
+            "marker": {
+              "x": 376,
+              "y": 254,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard focus loss: Ctrl+Down: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "stacksBefore": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_",
+        "layoutBefore": "QS|P|R|U|T|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder keyboard focus loss: key focus moved to R's tile during the grab (programmatic grab_key_focus, Ctrl held) cancels it; no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "focused": "R"
+      }
+    },
+    {
+      "name": "reorder keyboard focus loss: focus loss and releasing Ctrl: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "reorder keyboard focus loss: nothing moved, also after releasing Ctrl: stacks QS,P / R,U / T,V, native QS|P|R|U|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard focus loss: nothing moved, also after releasing Ctrl",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "map focus: reorder keyboard focus loss: focus stays on R's tile",
+      "passed": true,
+      "detail": {
+        "expected": "R",
+        "focused": "R",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "overview: reorder keyboard focus loss: map stays open",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder app grid: precondition: an installed app to select",
+      "passed": true,
+      "detail": "org.gnome.Contacts.desktop"
+    },
+    {
+      "name": "reorder pointer: app grid during the drag: dragBegin on the centre of R's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-7",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: app grid during the drag: dragMotion to the centre of gap 0 (programmatic): target new stack at gap 0, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 16,
+          "y": 201.5
+        },
+        "viewport": {
+          "x": 142,
+          "y": 258.5
+        },
+        "inside": true,
+        "target": {
+          "kind": "newColumn",
+          "gapIndex": 0,
+          "marker": {
+            "x": 16,
+            "y": 32,
+            "width": 0,
+            "height": 222
+          }
+        },
+        "resolved": {
+          "kind": "newColumn",
+          "gapIndex": 0,
+          "marker": {
+            "x": 16,
+            "y": 32,
+            "width": 0,
+            "height": 222
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: app grid during the drag: after dragMotion to the centre of gap 0: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "stacksBefore": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_",
+        "layoutBefore": "QS|P|R|U|T|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder pointer: app grid during the drag: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "overview: reorder pointer: app grid during the drag: Main.overview.selectApp() (programmatic) shows the app grid instead of the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder pointer: app grid during the drag: app grid shown: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "reorder pointer: app grid during the drag: nothing moved: stacks QS,P / R,U / T,V, native QS|P|R|U|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder pointer: app grid during the drag: nothing moved",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder pointer: app grid during the drag: a later dragEnd returns cancelled and calls nothing",
+      "passed": true,
+      "detail": {
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder: app grid during a keyboard grab: map drawn for the current snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "tiles": 6,
+        "focused": "V",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "map focus: reorder keyboard app grid: focus enters on active V",
+      "passed": true,
+      "detail": {
+        "expected": "V",
+        "focused": "V",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "reorder keyboard app grid: Ctrl+Down: keyboard grab, target changes to T's stack at index 0",
+      "passed": true,
+      "detail": {
+        "reorder": {
+          "kind": "keyboard",
+          "workspaceId": "workspace-2",
+          "target": {
+            "kind": "workspace",
+            "columnId": "column-2",
+            "index": 0,
+            "marker": {
+              "x": 376,
+              "y": 254,
+              "width": 140,
+              "height": 0
+            }
+          }
+        },
+        "previous": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "reorder keyboard app grid: Ctrl+Down: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "stacksBefore": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_",
+        "layoutBefore": "QS|P|R|U|T|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder keyboard app grid: Main.overview.selectApp() (programmatic) during the grab (Ctrl held) cancels it; no mark, modal count as before",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1
+      }
+    },
+    {
+      "name": "overview: reorder keyboard app grid: the app grid replaces the map",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": false,
+        "apps": true,
+        "checked": true,
+        "strip": true,
+        "tracker": true,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder keyboard app grid: app grid shown and releasing Ctrl: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "reorder keyboard app grid: nothing moved, also after releasing Ctrl: stacks QS,P / R,U / T,V, native QS|P|R|U|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder keyboard app grid: nothing moved, also after releasing Ctrl",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder: disable during a pointer drag: map drawn for the current snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "tiles": 6,
+        "focused": "V",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: disable during the drag: dragBegin on the centre of Q's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-8",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: disable during the drag: dragMotion to slot 2 of R's stack (programmatic): target R's stack at index 2, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 274,
+          "y": 26
+        },
+        "viewport": {
+          "x": 400,
+          "y": 83
+        },
+        "inside": true,
+        "target": {
+          "kind": "workspace",
+          "columnId": "column-6",
+          "index": 2,
+          "marker": {
+            "x": 204,
+            "y": 26,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "resolved": {
+          "kind": "workspace",
+          "columnId": "column-6",
+          "index": 2,
+          "marker": {
+            "x": 204,
+            "y": 26,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: disable during the drag: after dragMotion to slot 2 of R's stack: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "stacksBefore": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_",
+        "layoutBefore": "QS|P|R|U|T|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "native overview restored: disabled during a pointer drag",
+      "passed": true,
+      "detail": {
+        "display": "AppDisplay",
+        "own": []
+      }
+    },
+    {
+      "name": "reorder pointer: disable during the drag: drag grab released (modal count and action mode as before the drag, no event actor left in uiGroup)",
+      "passed": true,
+      "detail": {
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer: disable during the drag: no reorder applied",
+      "passed": true,
+      "detail": "QS|P|R|U|T|V*|_"
+    },
+    {
+      "name": "reorder pointer: disable during the drag: disable: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "reorder: after re-enable: map drawn for the current snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "tiles": 6,
+        "focused": "V",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "reorder: re-enable restores the stacks: stacks QS,P / R,U / T,V, native QS|P|R|U|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder: re-enable restores the stacks",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder pointer: after re-enable: QS on top of P: dragBegin on the centre of Q's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-8",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder pointer: after re-enable: QS on top of P: dragMotion to slot 2 of P's stack (programmatic): target Q's stack at index 1, equal to resolveDrop, mark at its marker rectangle",
+      "passed": true,
+      "detail": {
+        "point": {
+          "x": 102,
+          "y": 26
+        },
+        "viewport": {
+          "x": 228,
+          "y": 83
+        },
+        "inside": true,
+        "target": {
+          "kind": "workspace",
+          "columnId": "column-1",
+          "index": 1,
+          "marker": {
+            "x": 32,
+            "y": 26,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "resolved": {
+          "kind": "workspace",
+          "columnId": "column-1",
+          "index": 1,
+          "marker": {
+            "x": 32,
+            "y": 26,
+            "width": 140,
+            "height": 0
+          }
+        },
+        "problems": [],
+        "actorSize": [
+          800,
+          400
+        ],
+        "allocation": [
+          800,
+          400
+        ],
+        "canvasOffset": {
+          "x": -126,
+          "y": -57
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: after re-enable: QS on top of P: after dragMotion to slot 2 of P's stack: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "QS,P / R,U / T,V",
+        "stacksBefore": "QS,P / R,U / T,V",
+        "layout": "QS|P|R|U|T|V*|_",
+        "layoutBefore": "QS|P|R|U|T|V*|_",
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-8",
+              "column-1",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: after re-enable: QS on top of P: dragEnd at slot 2 of P's stack (programmatic) returns moved",
+      "passed": true,
+      "detail": {
+        "got": "moved",
+        "point": {
+          "x": 102,
+          "y": 26
+        }
+      }
+    },
+    {
+      "name": "reorder pointer: after re-enable: QS on top of P: dragEnd at slot 2 of P's stack: exactly one binding call, moveWorkspace with the shown target",
+      "passed": true,
+      "detail": {
+        "calls": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-8",
+              "column-1",
+              1
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "name": "moveWorkspace",
+            "args": [
+              "workspace-8",
+              "column-1",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reorder pointer: after re-enable: QS on top of P: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder pointer: after re-enable: QS on top of P: drop: stacks P,QS / R,U / T,V, native P|QS|R|U|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS / R,U / T,V",
+        "layout": "P|QS|R|U|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder pointer: after re-enable: QS on top of P: drop",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder pointer: after re-enable: QS on top of P: the moved workspace keeps its Meta.Workspace object and its windows",
+      "passed": true,
+      "detail": "QS"
+    },
+    {
+      "name": "map tiles: reorder pointer: after re-enable: QS on top of P: redrawn after the drop",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS / R,U / T,V",
+        "tiles": 6,
+        "focused": "V",
+        "scroll": {
+          "value": 0,
+          "pageSize": 400,
+          "upper": 400,
+          "layoutHeight": 286
+        }
+      }
+    },
+    {
+      "name": "overview: reorder pointer: after re-enable: QS on top of P: map stays open after the drop",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "stage": 2,
+        "map": true,
+        "apps": false,
+        "checked": true,
+        "strip": false,
+        "tracker": false,
+        "modal": 1,
+        "search": false
+      }
+    },
+    {
+      "name": "reorder edge: R onto the top of stack 1 (binding)",
+      "passed": true,
+      "detail": {
+        "kind": "moved",
+        "columnId": "column-1",
+        "sourceColumnRemoved": false
+      }
+    },
+    {
+      "name": "reorder edge: U onto the top of stack 1 (binding)",
+      "passed": true,
+      "detail": {
+        "kind": "moved",
+        "columnId": "column-1",
+        "sourceColumnRemoved": true
+      }
+    },
+    {
+      "name": "reorder edge: T onto the top of stack 1 (binding)",
+      "passed": true,
+      "detail": {
+        "kind": "moved",
+        "columnId": "column-1",
+        "sourceColumnRemoved": false
+      }
+    },
+    {
+      "name": "reorder edge: V onto the top of stack 1 (binding)",
+      "passed": true,
+      "detail": {
+        "kind": "moved",
+        "columnId": "column-1",
+        "sourceColumnRemoved": true
+      }
+    },
+    {
+      "name": "reorder edge: one stack of six: stacks P,QS,R,U,T,V, native P|QS|R|U|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS,R,U,T,V",
+        "layout": "P|QS|R|U|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder edge: one stack of six",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder: edge scrolling: map drawn for the current snapshot",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS,R,U,T,V",
+        "tiles": 6,
+        "focused": "V",
+        "scroll": {
+          "value": 32,
+          "pageSize": 400,
+          "upper": 754,
+          "layoutHeight": 754
+        }
+      }
+    },
+    {
+      "name": "reorder edge: precondition: the stack of six overflows the map",
+      "passed": true,
+      "detail": {
+        "upper": 754,
+        "pageSize": 400
+      }
+    },
+    {
+      "name": "reorder edge: precondition: stage offset of the canvas equals the vertical adjustment",
+      "passed": true,
+      "detail": {
+        "stageOffset": [
+          -298,
+          177
+        ],
+        "value": 177
+      }
+    },
+    {
+      "name": "reorder edge: precondition: the dragged tile's centre lies outside the edge bands",
+      "passed": true,
+      "detail": {
+        "centreY": 258.5,
+        "band": 48,
+        "height": 400,
+        "dragged": "R"
+      }
+    },
+    {
+      "name": "reorder edge: dragBegin on the centre of R's tile (programmatic) starts a pointer drag: action mode NONE (OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark",
+      "passed": true,
+      "detail": {
+        "began": true,
+        "settled": true,
+        "reorder": {
+          "kind": "pointer",
+          "workspaceId": "workspace-7",
+          "target": {
+            "kind": "unchanged"
+          }
+        },
+        "actionMode": 0,
+        "actionBefore": 2,
+        "modal": 2,
+        "modalBefore": 1,
+        "extraUiChildren": 1,
+        "eventActorSize": [
+          0,
+          0
+        ],
+        "focusOnEventActor": true,
+        "dragging": true,
+        "marker": []
+      }
+    },
+    {
+      "name": "reorder edge: after dragMotion 4 px below the top edge: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS,R,U,T,V",
+        "stacksBefore": "P,QS,R,U,T,V",
+        "layout": "P|QS|R|U|T|V*|_",
+        "layoutBefore": "P|QS|R|U|T|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder edge: pointer 4 px below the top edge scrolls up (programmatic)",
+      "passed": true,
+      "detail": {
+        "from": 144,
+        "to": 0
+      }
+    },
+    {
+      "name": "reorder edge: after dragMotion 4 px above the bottom edge: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS,R,U,T,V",
+        "stacksBefore": "P,QS,R,U,T,V",
+        "layout": "P|QS|R|U|T|V*|_",
+        "layoutBefore": "P|QS|R|U|T|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder edge: pointer 4 px above the bottom edge scrolls down (programmatic)",
+      "passed": true,
+      "detail": {
+        "from": 33,
+        "to": 231
+      }
+    },
+    {
+      "name": "reorder edge: after dragMotion three bands below the map: snapshot and native order as before the grab, no binding reorder call yet",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS,R,U,T,V",
+        "stacksBefore": "P,QS,R,U,T,V",
+        "layout": "P|QS|R|U|T|V*|_",
+        "layoutBefore": "P|QS|R|U|T|V*|_",
+        "calls": []
+      }
+    },
+    {
+      "name": "reorder edge: pointer three bands below the map stops scrolling; no mark",
+      "passed": true,
+      "detail": {
+        "from": 231,
+        "to": 231,
+        "target": {
+          "kind": "unchanged"
+        }
+      }
+    },
+    {
+      "name": "reorder edge: dragEnd(null) (programmatic) returns cancelled",
+      "passed": true
+    },
+    {
+      "name": "reorder edge: dragEnd(null): no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)",
+      "passed": true,
+      "detail": {
+        "calls": [],
+        "expected": []
+      }
+    },
+    {
+      "name": "reorder edge: scrolling stops after the drag (timer gone)",
+      "passed": true,
+      "detail": {
+        "afterEnd": 231,
+        "later": 231
+      }
+    },
+    {
+      "name": "reorder edge: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark",
+      "passed": true,
+      "detail": {
+        "reorder": null,
+        "marker": false,
+        "modal": 1,
+        "modalBefore": 1,
+        "actionMode": 2,
+        "actionBefore": 2,
+        "extraUiChildren": 0
+      }
+    },
+    {
+      "name": "reorder edge: nothing moved: stacks P,QS,R,U,T,V, native P|QS|R|U|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS,R,U,T,V",
+        "layout": "P|QS|R|U|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder edge: nothing moved",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "reorder: no input grab remains after closing",
+      "passed": true,
+      "detail": {
+        "modal": 0,
+        "visible": false
+      }
+    },
+    {
+      "name": "reorder: all probe windows still exist",
+      "passed": true
+    },
+    {
+      "name": "reorder: every window keeps its workspace object since the last intended window move (S to Q)",
+      "passed": true,
+      "detail": {
+        "moved": []
+      }
+    },
+    {
+      "name": "reorder: final: stacks P,QS,R,U,T,V, native P|QS|R|U|T|V*|_",
+      "passed": true,
+      "detail": {
+        "stacks": "P,QS,R,U,T,V",
+        "layout": "P|QS|R|U|T|V*|_"
+      }
+    },
+    {
+      "name": "native order equals the model: reorder: final",
+      "passed": true,
+      "detail": 7
+    }
+  ],
+  "mode": "reorder",
+  "start": "PQRSTUV*|_",
+  "reorderSections": [
+    {
+      "section": "build 4/2/1",
+      "seconds": 18.2
+    },
+    {
+      "section": "keyboard",
+      "seconds": 7.2
+    },
+    {
+      "section": "keyboard external change",
+      "seconds": 1.7
+    },
+    {
+      "section": "pointer",
+      "seconds": 0.7
+    },
+    {
+      "section": "pointer external change",
+      "seconds": 0.2
+    },
+    {
+      "section": "repetition",
+      "seconds": 1.4
+    },
+    {
+      "section": "overview hidden",
+      "seconds": 1.5
+    },
+    {
+      "section": "focus loss and app grid",
+      "seconds": 4.3
+    },
+    {
+      "section": "disable and re-enable",
+      "seconds": 3.1
+    },
+    {
+      "section": "edge scrolling",
+      "seconds": 3.6
+    },
+    {
+      "section": "final",
+      "seconds": 0.3
+    }
+  ],
+  "passed": true,
+  "productState": 1,
+  "clientAliveAtCompletion": true,
+  "productLog": [],
+  "runtime": {
+    "completedUtc": "2026-12-06T11:00:40.718698+00:00",
+    "shell": "GNOME Shell 51.0",
+    "gjs": "gjs 1.90.0",
+    "packages": [
+      "mutter-51.0-1.fc45.x86_64",
+      "gjs-1.90.0-1.fc45.x86_64"
+    ],
+    "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
+    "sessionExitCode": 0,
+    "mode": "reorder",
+    "instrumentedEntrySha256": null
+  },
+  "sourceSha256": {
+    "experiments/m2-integration/run.py": "7ae0dcbcffd743d24f2a7f3998fb816d9004a90e0b6252d8d91f26b6c502a284",
+    "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
+    "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
+    "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "07b916a0ccb8bbf553acf5c6b66f6b189e6a9e0a00ed2246b36e3ae9aa089ff3",
+    "experiments/m2-integration/extension/extension.js": "70dba61f2d1d823e4b178dc859462b43b9e7f83047ee76a64bfdb3232e69d30f",
+    "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
+  }
+}

@@ -17,9 +17,12 @@ const INDICATOR = 'workspace-extender-indicator';
 const KEY = {ESC: 1, TAB: 15, ENTER: 28, A: 30, Z: 44, SPACE: 57, LEFTCTRL: 29, LEFTSHIFT: 42, LEFTALT: 56, UP: 103,
     LEFT: 105, RIGHT: 106, DOWN: 108, LEFTMETA: 125};
 // Probe modes that use the seven windows P..V; must match SEVEN_WINDOW_MODES in run.py.
-const SEVEN_WINDOW_MODES = ['shape', 'stacks', 'map'];
+const SEVEN_WINDOW_MODES = ['shape', 'stacks', 'map', 'reorder'];
 // Mirrors the product's MAX_ICONS (stackMapView.ts): more apps show MAX - 1 icons and "+N".
 const MAP_MAX_ICONS = 4;
+// Mirror the product's MARKER_THICKNESS and EDGE_BAND (stackMapView.ts), in design pixels.
+const MAP_MARKER_THICKNESS = 4;
+const MAP_EDGE_BAND = 48;
 const COMBOS = {
     right: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.RIGHT],
     left: [KEY.LEFTCTRL, KEY.LEFTALT, KEY.LEFT],
@@ -45,6 +48,8 @@ const COMBOS = {
     arrowRight: [KEY.RIGHT],
     arrowUp: [KEY.UP],
     arrowDown: [KEY.DOWN],
+    // Ctrl+Shift+arrow must not start a keyboard reorder (Q6).
+    ctrlShiftDown: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.DOWN],
 };
 
 export default class IntegrationProbe extends Extension {
@@ -208,9 +213,30 @@ export default class IntegrationProbe extends Extension {
         await this._step(combo, expected);
     }
 
+    // The seven windows map one after another and GNOME focuses each new one. Wait
+    // until focus has not changed for a second before the first activation; a fixed
+    // pause was not enough (VM 2026-12-06: P or T took focus 300 ms after V's
+    // activation in five runs in a row). The focus checks themselves stay as they are.
+    async _focusSettled(timeoutMs = 10000) {
+        const deadline = GLib.get_monotonic_time() + timeoutMs * 1000;
+        let last = global.display.focus_window;
+        let since = GLib.get_monotonic_time();
+        while (GLib.get_monotonic_time() - since < 1000000) {
+            if (GLib.get_monotonic_time() > deadline)
+                throw new Error('Timed out: window focus settled');
+            await this._wait(50);
+            const now = global.display.focus_window;
+            if (now !== last) {
+                last = now;
+                since = GLib.get_monotonic_time();
+            }
+        }
+    }
+
     // Build stacks of four, two and one workspaces: P|S|R|Q* (base P), U|T, V.
     async _buildShape(windows) {
         await this._wait(1500);
+        await this._focusSettled();
         await this._focusAndStep(windows, 'V', 'newColumnRight', 'PQRSTU|V*|_');
         await this._step('left', 'PQRSTU*|V|_');
         await this._focusAndStep(windows, 'U', 'newColumnRight', 'PQRST|U*|V|_');
@@ -1305,6 +1331,902 @@ export default class IntegrationProbe extends Extension {
         'map: final grouping P, R, QS, U, T, V, one empty end workspace', this._layout());
     }
 
+    // ---- M3 P5b: reordering whole workspaces in the stack map (D03-A, Q1, Q2, Q6) ----
+
+    _id(name) {
+        return this._idOf(this._windows, name);
+    }
+
+    _probeNames(workspace) {
+        return workspace.list_windows().filter(w => this._names.has(w)).map(w => this._names.get(w)).sort().join('');
+    }
+
+    // Stacks as the model holds them, base first; each workspace shown by the probe
+    // windows on the native workspace at its model position ("Q,P / R,U").
+    _stacks() {
+        const model = this._binding().model;
+        const order = model.nativeOrder;
+        const manager = global.workspace_manager;
+        return model.snapshot.columns.filter(column => column.workspaceIds.length > 0).map(column =>
+            column.workspaceIds.map(id => {
+                const index = order.indexOf(id);
+                return index >= 0 && index < manager.n_workspaces
+                    ? this._probeNames(manager.get_workspace_by_index(index)) || '_' : '?';
+            }).join(',')).join(' / ');
+    }
+
+    // Native order equals the model: one model ID per native workspace, and the
+    // binding's windows for the ID at native index i are the windows GNOME lists there.
+    _checkNativeOrder(name) {
+        const binding = this._binding();
+        const order = binding.model.nativeOrder;
+        const manager = global.workspace_manager;
+        const problems = [];
+        if (order.length !== manager.n_workspaces || new Set(order).size !== order.length)
+            problems.push({modelLength: order.length, distinct: new Set(order).size, native: manager.n_workspaces});
+        order.forEach((id, index) => {
+            if (index >= manager.n_workspaces)
+                return;
+            const native = this._probeNames(manager.get_workspace_by_index(index));
+            const listed = binding.windowsOf(id).filter(w => this._names.has(w)).map(w => this._names.get(w)).sort().join('');
+            if (native !== listed)
+                problems.push({index, native, listed});
+        });
+        this._check(problems.length === 0, `native order equals the model: ${name}`, problems.length > 0 ? problems : order.length);
+    }
+
+    _checkModel(name, stacks, layout) {
+        const actual = {stacks: this._stacks(), layout: this._layout()};
+        this._check(actual.stacks === stacks && actual.layout === layout, `${name}: stacks ${stacks}, native ${layout}`, actual);
+        this._checkNativeOrder(name);
+    }
+
+    _modelState() {
+        return {snapshot: JSON.stringify(this._binding().model.snapshot), layout: this._layout(), stacks: this._stacks()};
+    }
+
+    _canvas() {
+        return this._view()?.tiles.values().next().value?.get_parent() ?? null;
+    }
+
+    // Drawn, allocated at the layout's rectangles and mapped: stage positions and
+    // the canvas offset can be used, and a drag starts on the current drawing.
+    _mapSettled() {
+        const view = this._view();
+        const canvas = this._canvas();
+        if (!view?.layout || !view.actor.mapped || !canvas?.has_allocation() || view.tiles.size !== view.layout.tiles.length)
+            return false;
+        const box = canvas.get_allocation_box();
+        if (Math.abs(box.x2 - box.x1 - view.layout.width) > 1 || Math.abs(box.y2 - box.y1 - view.layout.height) > 1)
+            return false;
+        return view.layout.tiles.every(tile => {
+            const button = view.tiles.get(tile.workspaceId);
+            const tileBox = button?.get_allocation_box();
+            return button?.has_allocation() && Math.abs(tileBox.x1 - tile.x) <= 1 && Math.abs(tileBox.y1 - tile.y) <= 1;
+        });
+    }
+
+    async _openReorderMap(name) {
+        await this._openMap(name);
+        this._check(await this._waitFor(() => this._mapSettled() &&
+            Object.values(this._mapProblems()).every(list => list.length === 0)),
+        `${name}: map drawn for the current snapshot`, this._mapRecord());
+    }
+
+    // Canvas minus viewport (map actor) coordinates per axis: the adjustment value
+    // where the content overflows (St.Viewport scrolls the canvas), otherwise the
+    // centring offset of the canvas measured on stage.
+    _canvasOffset() {
+        const view = this._view();
+        const [cx, cy] = this._canvas().get_transformed_position();
+        const [ax, ay] = view.actor.get_transformed_position();
+        const axis = (adjustment, stage) => adjustment.upper - adjustment.page_size > 0.5 ? adjustment.value : stage;
+        return {x: axis(view.actor.hadjustment, ax - cx), y: axis(view.actor.vadjustment, ay - cy)};
+    }
+
+    _viewportToCanvas(point) {
+        const offset = this._canvasOffset();
+        return {x: point.x + offset.x, y: point.y + offset.y};
+    }
+
+    _canvasToViewport(point) {
+        const offset = this._canvasOffset();
+        return {x: point.x - offset.x, y: point.y - offset.y};
+    }
+
+    _band() {
+        return MAP_EDGE_BAND * St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    }
+
+    // Canvas point for a drop place, computed from the drawn layout:
+    // {slot: [name, place]}: insertion slot `place` (0 = below the base, height = on
+    //   top) in the stack holding `name`'s workspace, halfway between the tile
+    //   centres around it, in the lower quarter of the base tile, or in the row gap
+    //   above the top tile;
+    // {gap: g}: middle of gap g (0 = left of the first stack), at base-row height;
+    // {own: true}: centre of the dragged tile; {outside: true}: two edge bands below the map.
+    _point(to, start) {
+        const view = this._view();
+        const layout = view.layout;
+        if (to.own)
+            return start.centre;
+        if (to.outside) {
+            const [width, height] = view.actor.get_allocation_box().get_size();
+            return this._viewportToCanvas({x: width / 2, y: height + 2 * this._band()});
+        }
+        if (to.gap !== undefined) {
+            const bases = layout.tiles.filter(tile => tile.rowIndex === 0).sort((a, b) => a.columnIndex - b.columnIndex);
+            const left = to.gap === 0 ? 0 : bases[to.gap - 1].x + bases[to.gap - 1].width;
+            const right = to.gap === bases.length ? layout.width : bases[to.gap].x;
+            return {x: (left + right) / 2, y: bases[0].y + bases[0].height / 2};
+        }
+        const [name, place] = to.slot;
+        const column = this._columnOf(this._id(name));
+        const tiles = layout.tiles.filter(tile => tile.columnId === column).sort((a, b) => a.rowIndex - b.rowIndex);
+        const centre = tile => tile.y + tile.height / 2;
+        let y;
+        if (place === 0)
+            y = tiles[0].y + tiles[0].height * 3 / 4;
+        else if (place === tiles.length)
+            y = tiles.at(-1).y - layout.metrics.rowGap / 2;
+        else
+            y = (centre(tiles[place - 1]) + centre(tiles[place])) / 2;
+        return {x: tiles[0].x + tiles[0].width / 2, y};
+    }
+
+    _describePoint(to) {
+        if (to === null)
+            return 'no point';
+        if (to.own)
+            return 'its own tile centre';
+        if (to.outside)
+            return 'a point two edge bands below the map';
+        if (to.gap !== undefined)
+            return `the centre of gap ${to.gap}`;
+        return `slot ${to.slot[1]} of ${to.slot[0]}'s stack`;
+    }
+
+    _describeTarget(expect) {
+        if (expect.kind === 'workspace')
+            return `${expect.column}'s stack at index ${expect.index}`;
+        if (expect.kind === 'newColumn')
+            return `new stack at gap ${expect.gapIndex}`;
+        return 'own place (no mark)';
+    }
+
+    // Differences between a reported DropTarget and the hard-coded expectation;
+    // columns are named by a probe window on a workspace of that stack.
+    _targetProblems(target, expect) {
+        if (!target)
+            return [{target: null}];
+        if (target.kind !== expect.kind)
+            return [{kind: target.kind, expected: expect.kind}];
+        if (expect.kind === 'workspace') {
+            const column = this._columnOf(this._id(expect.column));
+            if (target.columnId !== column || target.index !== expect.index)
+                return [{columnId: target.columnId, expectedColumnId: column, index: target.index, expectedIndex: expect.index}];
+        }
+        if (expect.kind === 'newColumn' && target.gapIndex !== expect.gapIndex)
+            return [{gapIndex: target.gapIndex, expected: expect.gapIndex}];
+        return [];
+    }
+
+    // The insertion mark: hidden (or absent) for `unchanged`; otherwise visible, at
+    // markerRect(target.marker) of the product geometry (1 px) and inside the canvas.
+    _markerProblems(target) {
+        const view = this._view();
+        const marker = view.marker;
+        if (!target || target.kind === 'unchanged')
+            return marker !== null && marker.visible ? [{markerVisibleWithoutTarget: true}] : [];
+        if (!marker || !marker.visible || !marker.mapped)
+            return [{markerVisible: false}];
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const expected = this._geometry.markerRect(target.marker, Math.max(1, Math.round(MAP_MARKER_THICKNESS * scale)));
+        const actual = {x: marker.x, y: marker.y, width: marker.width, height: marker.height};
+        const problems = [];
+        if (['x', 'y', 'width', 'height'].some(key => Math.abs(actual[key] - expected[key]) > 1))
+            problems.push({markerGeometry: actual, expected});
+        const {width, height} = view.layout;
+        if (actual.x < -1 || actual.y < -1 || actual.x + actual.width > width + 1 || actual.y + actual.height > height + 1)
+            problems.push({markerOutsideCanvas: actual, canvas: [width, height]});
+        return problems;
+    }
+
+    _extraUi(before) {
+        return Main.layoutManager.uiGroup.get_children().filter(child => !before.ui.includes(child));
+    }
+
+    // D03-A: records the binding's reorder calls while `body(calls)` runs. The
+    // recorders are own properties of the current binding instance (a new object
+    // after every re-enable) that shadow the prototype methods and still call them,
+    // so the product's drop takes its normal path. They are removed in every case,
+    // also when a check inside `body` throws.
+    async _countingMoves(body) {
+        const binding = this._binding();
+        const names = ['moveWorkspace', 'moveWorkspaceToNewColumn'];
+        if (!binding || names.some(name => Object.hasOwn(binding, name) || typeof binding[name] !== 'function'))
+            throw new Error('Binding reorder methods cannot be counted (no binding, or an own property is left)');
+        const calls = [];
+        try {
+            for (const name of names) {
+                const original = binding[name];
+                binding[name] = (...args) => {
+                    calls.push({name, args});
+                    return original.apply(binding, args);
+                };
+            }
+            return await body(calls);
+        } finally {
+            for (const name of names)
+                delete binding[name];
+        }
+    }
+
+    // The one binding call a drop on `target` makes for `workspaceId`, or null when
+    // it makes none (`unchanged`, no target).
+    _expectedCall(workspaceId, target) {
+        if (target?.kind === 'workspace')
+            return {name: 'moveWorkspace', args: [workspaceId, target.columnId, target.index]};
+        if (target?.kind === 'newColumn')
+            return {name: 'moveWorkspaceToNewColumn', args: [workspaceId, target.gapIndex]};
+        return null;
+    }
+
+    _checkCalls(name, calls, expected) {
+        const want = expected === null ? [] : [expected];
+        this._check(JSON.stringify(calls) === JSON.stringify(want),
+            expected === null
+                ? `${name}: no binding reorder call (moveWorkspace, moveWorkspaceToNewColumn)`
+                : `${name}: exactly one binding call, ${expected.name} with the shown target`,
+            {calls, expected: want});
+    }
+
+    // Q6/D03-A: while a grab is held nothing changes; snapshot and native order are
+    // as right before the grab began, and the binding has not been called yet.
+    _checkGrabChangesNothing(label, before, calls) {
+        const now = this._modelState();
+        this._check(now.snapshot === before.snapshot && now.layout === before.layout && calls.length === 0,
+            `${label}: snapshot and native order as before the grab, no binding reorder call yet`,
+            {stacks: now.stacks, stacksBefore: before.stacks, layout: now.layout, layoutBefore: before.layout, calls});
+    }
+
+    async _focusTile(name, focus) {
+        const view = this._view();
+        const id = this._id(focus);
+        await this._waitFor(() => this._mapSettled(), 2000);
+        view.tiles.get(id)?.grab_key_focus();
+        await this._waitFor(() => view.focusedWorkspaceId === id, 1000);
+        this._checkFocus(`${name}: programmatic grab_key_focus on ${focus}'s tile`, id);
+    }
+
+    // Q6 with real keys: hold Left Ctrl, tap each key (evdev code) and await
+    // `afterTap(index)` while Ctrl is still down, then `whileHeld()`, then release
+    // Ctrl. Ctrl is released even if a check fails, so no modifier stays down.
+    async _withCtrl(keys, afterTap = null, whileHeld = null) {
+        const notify = (key, state) => this._keyboard?.notify_key(GLib.get_monotonic_time(), key, state);
+        notify(KEY.LEFTCTRL, Clutter.KeyState.PRESSED);
+        try {
+            await this._wait(60);
+            for (const [index, key] of keys.entries()) {
+                notify(key, Clutter.KeyState.PRESSED);
+                await this._wait(40);
+                notify(key, Clutter.KeyState.RELEASED);
+                if (afterTap)
+                    await afterTap(index);
+                else
+                    await this._wait(150);
+            }
+            if (whileHeld)
+                await whileHeld();
+        } finally {
+            notify(KEY.LEFTCTRL, Clutter.KeyState.RELEASED);
+        }
+        await this._wait(100);
+    }
+
+    // One tap while Ctrl is held. Arrows: still a keyboard grab of `id`, and the
+    // target changed to `tap.expect` with a matching mark. Escape: grab cancelled,
+    // map open. Return: swallowed, nothing activated, grab and target unchanged.
+    // After every tap: model and native order as `before` (captured right before
+    // Ctrl went down) and no binding call recorded in `calls` (_countingMoves).
+    async _checkTap(label, id, tap, previous, before, calls) {
+        const view = this._view();
+        if (tap.key === KEY.ESC) {
+            const cancelled = await this._waitFor(() => view.reorder === null, 1000);
+            const state = this._ov();
+            this._check(cancelled && view.marker === null && state.map && state.stage === 2,
+                `${label}: Escape with Ctrl held cancels the keyboard grab, no mark, map stays open (stage 2)`,
+                {reorder: view.reorder, marker: view.marker !== null, ...state});
+        } else if (tap.key === KEY.ENTER) {
+            await this._wait(250);
+            const state = this._ov();
+            this._check(view.reorder?.kind === 'keyboard' && JSON.stringify(view.reorder.target) === previous &&
+                state.visible && state.map && state.stage === 2 && this._layout() === before.layout,
+            `${label}: Ctrl+Return during the grab activates nothing; overview, map and grab stay`,
+            {reorder: view.reorder, layout: this._layout(), ...state});
+        } else {
+            await this._waitFor(() => JSON.stringify(view.reorder?.target ?? null) !== previous, 1000);
+            await this._wait(30);
+            const reorder = view.reorder;
+            const target = reorder?.target ?? null;
+            const problems = [...this._targetProblems(target, tap.expect), ...this._markerProblems(target)];
+            this._check(reorder?.kind === 'keyboard' && reorder.workspaceId === id && JSON.stringify(target) !== previous &&
+                problems.length === 0,
+            `${label}: keyboard grab, target changes to ${this._describeTarget(tap.expect)}`,
+            {reorder, previous: JSON.parse(previous), problems});
+        }
+        this._checkGrabChangesNothing(label, before, calls);
+    }
+
+    // A keyboard reorder: focus a tile, hold Ctrl, tap, release. `result` null means
+    // nothing may change; otherwise the hard-coded stacks and native layout.
+    async _keyboardReorder(c) {
+        const name = `reorder keyboard: ${c.name}`;
+        const view = this._view();
+        const id = this._id(c.focus);
+        await this._focusTile(name, c.focus);
+        const workspace = this._windows.get(c.focus).get_workspace();
+        const residents = this._probeNames(workspace);
+        await this._countingMoves(async calls => {
+            const before = this._modelState();
+            let previous = 'null';
+            await this._withCtrl(c.taps.map(tap => tap.key), async index => {
+                const tap = c.taps[index];
+                await this._checkTap(`${name}: tap ${index + 1} (Ctrl+${tap.label})`, id, tap, previous, before, calls);
+                previous = JSON.stringify(view.reorder?.target ?? null);
+            });
+            if (c.result === null) {
+                await this._wait(300);
+                const after = this._modelState();
+                this._check(view.reorder === null && after.snapshot === before.snapshot && after.layout === before.layout,
+                    `${name}: releasing Ctrl changes nothing (snapshot and native order unchanged)`,
+                    {reorder: view.reorder, before: before.stacks, after: after.stacks, layout: after.layout});
+                this._checkCalls(`${name}: releasing Ctrl`, calls, null);
+            } else {
+                await this._waitFor(() => this._stacks() === c.result.stacks && this._layout() === c.result.layout, 2000);
+                this._check(view.reorder === null, `${name}: releasing Ctrl ends the grab`, view.reorder);
+                // `previous` is the target shown when Ctrl went up.
+                this._checkCalls(`${name}: releasing Ctrl drops`, calls, this._expectedCall(id, JSON.parse(previous)));
+                this._checkModel(`${name}: releasing Ctrl drops`, c.result.stacks, c.result.layout);
+                this._check(this._windows.get(c.focus).get_workspace() === workspace && this._probeNames(workspace) === residents,
+                    `${name}: ${c.focus}'s workspace keeps its Meta.Workspace object and its windows`, this._probeNames(workspace));
+            }
+        });
+        await this._waitFor(() => this._mapSettled() && view.focusedWorkspaceId === id &&
+            Object.values(this._mapProblems()).every(list => list.length === 0), 2000);
+        this._checkMapMatches(`${name}: tiles follow the snapshot`);
+        this._checkFocus(`${name}: focus stays on ${c.focus}'s tile`, id);
+        this._checkOv(`${name}: map stays open`, {map: true, stage: 2});
+    }
+
+    // Programmatic pointer drag through the view's probe entry points (the same
+    // path as real pointer events): dragBegin on the centre of `dragged`'s tile.
+    // `calls` records binding calls (_countingMoves) for _dragMove and _dragFinish.
+    async _dragStart(name, dragged, calls) {
+        const view = this._view();
+        const id = this._id(dragged);
+        const settled = await this._waitFor(() => this._mapSettled(), 2000);
+        const before = {modal: Main.modalCount, action: Main.actionMode, ui: Main.layoutManager.uiGroup.get_children(),
+            ...this._modelState()};
+        const tile = view.layout.tiles.find(candidate => candidate.workspaceId === id);
+        const centre = {x: tile.x + tile.width / 2, y: tile.y + tile.height / 2};
+        const began = settled && view.dragBegin(id, centre);
+        const extra = this._extraUi(before);
+        const actor = extra[0] ?? null;
+        const button = view.tiles.get(id);
+        const state = {began, settled, reorder: view.reorder, actionMode: Main.actionMode, actionBefore: before.action,
+            modal: Main.modalCount, modalBefore: before.modal, extraUiChildren: extra.length,
+            eventActorSize: actor ? [actor.width, actor.height] : null,
+            focusOnEventActor: actor !== null && global.stage.get_key_focus() === actor,
+            dragging: button?.has_style_class_name('dragging') ?? null, marker: this._markerProblems(view.reorder?.target)};
+        this._check(began && view.reorder?.kind === 'pointer' && view.reorder.workspaceId === id &&
+            view.reorder.target.kind === 'unchanged' && state.marker.length === 0 &&
+            before.action === Shell.ActionMode.OVERVIEW && Main.actionMode === Shell.ActionMode.NONE &&
+            Main.modalCount === before.modal + 1 && extra.length === 1 && actor.width === 0 && actor.height === 0 &&
+            state.focusOnEventActor && state.dragging,
+        `${name}: dragBegin on the centre of ${dragged}'s tile (programmatic) starts a pointer drag: action mode NONE ` +
+            '(OVERVIEW before), one more modal, key focus on a new 0x0 event actor in uiGroup, tile dimmed, no mark',
+        state);
+        return {id, dragged, centre, before, calls, workspace: this._windows.get(dragged).get_workspace(),
+            residents: this._probeNames(this._windows.get(dragged).get_workspace())};
+    }
+
+    _dragMove(name, start, to, expect) {
+        const view = this._view();
+        const point = this._point(to, start);
+        const viewport = this._canvasToViewport(point);
+        const moved = view.dragMotion(point);
+        const target = view.reorder?.target ?? null;
+        const [allocWidth, allocHeight] = view.actor.get_allocation_box().get_size();
+        const inside = viewport.x >= 0 && viewport.y >= 0 && viewport.x < allocWidth && viewport.y < allocHeight;
+        const resolved = inside ? this._geometry.resolveDrop(view.layout, start.id, point) : {kind: 'unchanged'};
+        const problems = [...this._targetProblems(target, expect), ...this._markerProblems(target)];
+        this._check(moved && view.reorder?.kind === 'pointer' && problems.length === 0 &&
+            JSON.stringify(target) === JSON.stringify(resolved),
+        `${name}: dragMotion to ${this._describePoint(to)} (programmatic): target ${this._describeTarget(expect)}, ` +
+            'equal to resolveDrop, mark at its marker rectangle',
+        {point, viewport, inside, target, resolved, problems,
+            actorSize: [view.actor.width, view.actor.height], allocation: view.actor.get_allocation_box().get_size(),
+            canvasOffset: this._canvasOffset()});
+        this._checkGrabChangesNothing(`${name}: after dragMotion to ${this._describePoint(to)}`, start.before, start.calls);
+    }
+
+    _checkReleased(name, start) {
+        const view = this._view();
+        const extra = this._extraUi(start.before);
+        const state = {reorder: view?.reorder ?? null, marker: Boolean(view?.marker), modal: Main.modalCount,
+            modalBefore: start.before.modal, actionMode: Main.actionMode, actionBefore: start.before.action,
+            extraUiChildren: extra.length};
+        this._check(state.reorder === null && !state.marker && state.modal === state.modalBefore &&
+            state.actionMode === state.actionBefore && extra.length === 0,
+        `${name}: grab released: modal count and action mode as before the drag, no event actor left in uiGroup, no mark`,
+        state);
+    }
+
+    async _dragFinish(name, start, end, outcome, result) {
+        const view = this._view();
+        const layoutBefore = view.layout;
+        const point = end === null ? null : this._point(end, start);
+        // A drop acts on the target of the release point (every point here lies in
+        // the map's visible area); anything but `moved` makes no binding call.
+        const expectedCall = outcome === 'moved' && point !== null
+            ? this._expectedCall(start.id, this._geometry.resolveDrop(view.layout, start.id, point)) : null;
+        const got = view.dragEnd(point);
+        const call = end === null ? 'dragEnd(null)' : `dragEnd at ${this._describePoint(end)}`;
+        this._check(got === outcome, `${name}: ${call} (programmatic) returns ${outcome}`,
+            {got, point});
+        this._checkCalls(`${name}: ${call}`, start.calls, expectedCall);
+        this._checkReleased(name, start);
+        if (result === null) {
+            await this._wait(200);
+            const after = this._modelState();
+            this._check(after.snapshot === start.before.snapshot && after.layout === start.before.layout,
+                `${name}: no binding change (snapshot and native order unchanged)`, {stacks: after.stacks, layout: after.layout});
+            return;
+        }
+        await this._waitFor(() => this._stacks() === result.stacks && this._layout() === result.layout, 2000);
+        this._checkModel(`${name}: drop`, result.stacks, result.layout);
+        this._check(this._windows.get(start.dragged).get_workspace() === start.workspace &&
+            this._probeNames(start.workspace) === start.residents,
+        `${name}: the moved workspace keeps its Meta.Workspace object and its windows`, this._probeNames(start.workspace));
+        await this._waitFor(() => view.layout !== layoutBefore && this._mapSettled() &&
+            Object.values(this._mapProblems()).every(list => list.length === 0), 2000);
+        this._checkMapMatches(`${name}: redrawn after the drop`);
+        this._checkOv(`${name}: map stays open after the drop`, {map: true, stage: 2});
+    }
+
+    async _pointerReorder(c) {
+        const name = `reorder pointer: ${c.name}`;
+        await this._countingMoves(async calls => {
+            const start = await this._dragStart(name, c.drag, calls);
+            for (const [to, expect] of c.moves)
+                this._dragMove(name, start, to, expect);
+            await this._dragFinish(name, start, c.end, c.outcome, c.result);
+        });
+    }
+
+    // M3 P5b: whole workspaces reordered in the stack map, by keyboard with real
+    // keys (Q6) and by pointer through the view's probe entry points. Every expected
+    // structure is hard-coded; the product geometry module (resolveDrop,
+    // markerRect) is used only to compare the shown target and mark.
+    async _reorderScenario(windows) {
+        this._windows = windows;
+        this._report.reorderSections = [];
+        let sectionStart = GLib.get_monotonic_time();
+        const section = label => {
+            const now = GLib.get_monotonic_time();
+            this._report.reorderSections.push({section: label, seconds: Math.round((now - sectionStart) / 1e5) / 10});
+            sectionStart = now;
+        };
+        await this._buildShape(windows);
+        section('build 4/2/1');
+        const path = Main.extensionManager.lookup(PRODUCT).path;
+        this._geometry = await import(GLib.filename_to_uri(`${path}/map/stackMapLayout.js`, null));
+        this._check(typeof this._geometry.resolveDrop === 'function' && typeof this._geometry.markerRect === 'function',
+            'reorder: product geometry module loaded (resolveDrop, markerRect)');
+        const id = name => this._id(name);
+        const ws = (column, index) => ({kind: 'workspace', column, index});
+        const gap = gapIndex => ({kind: 'newColumn', gapIndex});
+        const UNCHANGED = {kind: 'unchanged'};
+        const up = expect => ({key: KEY.UP, label: 'Up', expect});
+        const down = expect => ({key: KEY.DOWN, label: 'Down', expect});
+        const right = expect => ({key: KEY.RIGHT, label: 'Right', expect});
+        const escape = () => ({key: KEY.ESC, label: 'Escape', expect: null});
+        const enter = () => ({key: KEY.ENTER, label: 'Return', expect: null});
+        this._checkModel('reorder: 4/2/1 start', 'P,S,R,Q / U,T / V', 'P|S|R|Q*|U|T|V|_');
+
+        // (a) Keyboard (Q6), real keys on 4/2/1. Spot checks first: without Ctrl and
+        // with Ctrl+Shift, arrows move focus as in P5a and start no grab.
+        await this._openReorderMap('reorder: first entry');
+        const view = this._view();
+        await this._focusMap();
+        this._checkFocus('reorder: keyboard focus enters on active Q', id('Q'));
+        await this._press('arrowDown', 250);
+        this._checkFocus('reorder keyboard: without Ctrl, Down moves focus from Q to R (as in P5a)', id('R'));
+        this._check(view.reorder === null, 'reorder keyboard: without Ctrl, Down starts no grab', view.reorder);
+        await this._press('ctrlShiftDown', 250, async () => {
+            // Bounded well below the 500 ms key repeat delay, so Down is not repeated.
+            await this._waitFor(() => view.focusedWorkspaceId === id('S'), 300);
+            this._check(view.reorder === null && view.marker === null,
+                'reorder keyboard: Ctrl+Shift+Down starts no grab (checked while the keys are held)',
+                {reorder: view.reorder, marker: view.marker !== null});
+        });
+        this._checkFocus('reorder keyboard: Ctrl+Shift+Down moves focus like a modified arrow (R to S)', id('S'));
+        this._checkModel('reorder keyboard: spot checks change nothing', 'P,S,R,Q / U,T / V', 'P|S|R|Q*|U|T|V|_');
+
+        for (const c of [
+            {name: 'P up two places within its stack', focus: 'P', taps: [up(ws('P', 1)), up(ws('P', 2))],
+                result: {stacks: 'S,R,P,Q / U,T / V', layout: 'S|R|P|Q*|U|T|V|_'}},
+            {name: 'active Q from the top below the base becomes the new base (Q1)', focus: 'Q',
+                taps: [down(ws('Q', 2)), down(ws('Q', 1)), down(ws('Q', 0))],
+                result: {stacks: 'Q,S,R,P / U,T / V', layout: 'Q*|S|R|P|U|T|V|_'}},
+            {name: 'R into stack 2 between U and T', focus: 'R', taps: [right(gap(1)), right(ws('U', 2)), down(ws('U', 1))],
+                result: {stacks: 'Q,S,P / U,R,T / V', layout: 'Q*|S|P|U|R|T|V|_'}},
+            {name: 'S into the gap between stacks 2 and 3 becomes a new stack (Q2)', focus: 'S',
+                taps: [right(gap(1)), right(ws('U', 1)), right(gap(2))],
+                result: {stacks: 'Q,P / U,R,T / S / V', layout: 'Q*|P|U|R|T|S|V|_'}},
+            {name: 'T into the right outer gap', focus: 'T',
+                taps: [right(gap(2)), right(ws('S', 1)), right(gap(3)), right(ws('V', 1)), right(gap(4))],
+                result: {stacks: 'Q,P / U,R / S / V / T', layout: 'Q*|P|U|R|S|V|T|_'}},
+            {name: 'S, alone in its stack, onto V: the emptied stack disappears', focus: 'S',
+                taps: [right(ws('V', 0)), up(ws('V', 1))],
+                result: {stacks: 'Q,P / U,R / V,S / T', layout: 'Q*|P|U|R|V|S|T|_'}},
+            {name: 'V up and back to its own place', focus: 'V', taps: [up(ws('V', 1)), down(UNCHANGED)], result: null},
+            {name: 'Escape while Ctrl is held', focus: 'U', taps: [up(ws('U', 1)), escape()], result: null},
+            {name: 'Ctrl+Return during the grab, then R below U', focus: 'R', taps: [down(ws('U', 0)), enter()],
+                result: {stacks: 'Q,P / R,U / V,S / T', layout: 'Q*|P|R|U|V|S|T|_'}},
+        ])
+            await this._keyboardReorder(c);
+
+        // Without Ctrl the keys behave as in P5a again.
+        await this._press('arrowRight', 250);
+        this._checkFocus('reorder keyboard: after the grabs, Right without Ctrl moves focus from R to V (as in P5a)', id('V'));
+        await this._press('enter', 300);
+        this._check(await this._waitFor(() => !Main.overview.visible && Main.modalCount === 0),
+            'reorder keyboard: after the grabs, Return without Ctrl activates V and closes the overview (as in P5a)', this._ov());
+        await this._wait(300);
+        this._checkModel('reorder keyboard: V active after Return', 'Q,P / R,U / V,S / T', 'Q|P|R|U|V*|S|T|_');
+        section('keyboard');
+
+        // (b) External change during a keyboard grab: window T joins S's workspace;
+        // GNOME removes T's emptied workspace. The grab ends; only that change applies.
+        await this._openReorderMap('reorder: external change during a keyboard grab');
+        await this._focusMap();
+        this._checkFocus('reorder keyboard external: focus enters on active V', id('V'));
+        const modalBeforeKeyboard = Main.modalCount;
+        await this._countingMoves(async calls => {
+            const before = this._modelState();
+            await this._withCtrl([KEY.UP], async () => {
+                await this._checkTap('reorder keyboard external: Ctrl+Up', id('V'), up(ws('V', 1)), 'null', before, calls);
+            }, async () => {
+                windows.get('T').change_workspace(windows.get('S').get_workspace());
+                const cancelled = await this._waitFor(() => view.reorder === null && this._layout() === 'Q|P|R|U|V*|ST|_', 3000);
+                this._check(cancelled && view.marker === null && Main.modalCount === modalBeforeKeyboard,
+                    'reorder keyboard external: moving window T onto S\'s workspace during the grab (Ctrl held) cancels it; ' +
+                    'modal count as before',
+                    {reorder: view.reorder, marker: view.marker !== null, modal: Main.modalCount, before: modalBeforeKeyboard,
+                        layout: this._layout()});
+                this._checkModel('reorder keyboard external: only the window move applies (GNOME removed T\'s emptied workspace)',
+                    'Q,P / R,U / V,ST', 'Q|P|R|U|V*|ST|_');
+            });
+            await this._wait(200);
+            this._check(view.reorder === null && this._stacks() === 'Q,P / R,U / V,ST' && this._layout() === 'Q|P|R|U|V*|ST|_',
+                'reorder keyboard external: releasing Ctrl afterwards changes nothing', {reorder: view.reorder, stacks: this._stacks()});
+            this._checkCalls('reorder keyboard external: external change and releasing Ctrl', calls, null);
+        });
+        section('keyboard external change');
+
+        // (c) Pointer drags (programmatic). Stacks of at most two fit into the map, so
+        // no point lies in an edge band of an overflowing map.
+        for (const c of [
+            {name: 'U into a new stack in the gap between stacks 1 and 2 (Q2)', drag: 'U',
+                moves: [[{slot: ['Q', 0]}, ws('Q', 0)], [{gap: 1}, gap(1)]], end: {gap: 1}, outcome: 'moved',
+                result: {stacks: 'Q,P / U / R / V,ST', layout: 'Q|P|U|R|V*|ST|_'}},
+            {name: 'S\'s workspace (S, T) below V within its stack', drag: 'S',
+                moves: [[{gap: 4}, gap(4)], [{slot: ['V', 0]}, ws('V', 0)]], end: {slot: ['V', 0]}, outcome: 'moved',
+                result: {stacks: 'Q,P / U / R / ST,V', layout: 'Q|P|U|R|ST|V*|_'}},
+            {name: 'R, alone in its stack, onto U: the emptied stack disappears', drag: 'R',
+                moves: [[{gap: 2}, UNCHANGED], [{slot: ['U', 1]}, ws('U', 1)]], end: {slot: ['U', 1]}, outcome: 'moved',
+                result: {stacks: 'Q,P / U,R / ST,V', layout: 'Q|P|U|R|ST|V*|_'}},
+            {name: 'Q released on its own place', drag: 'Q', moves: [[{slot: ['Q', 2]}, ws('Q', 1)], [{own: true}, UNCHANGED]],
+                end: {own: true}, outcome: 'unchanged', result: null},
+            {name: 'P released without a point', drag: 'P', moves: [[{slot: ['U', 0]}, ws('U', 0)]],
+                end: null, outcome: 'cancelled', result: null},
+            {name: 'V released outside the map', drag: 'V', moves: [[{gap: 0}, gap(0)], [{outside: true}, UNCHANGED]],
+                end: {outside: true}, outcome: 'cancelled', result: null},
+        ])
+            await this._pointerReorder(c);
+        this._checkModel('reorder pointer: after the pointer cases', 'Q,P / U,R / ST,V', 'Q|P|U|R|ST|V*|_');
+        section('pointer');
+
+        // (d) External change during a pointer drag: window S moves from its
+        // workspace (S, T) to Q's; both stay occupied, so the snapshot does not change
+        // and only the binding's window notification can cancel the drag.
+        await this._countingMoves(async calls => {
+            const name = 'reorder pointer external';
+            const binding = this._binding();
+            const start = await this._dragStart(name, 'P', calls);
+            this._dragMove(name, start, {slot: ['U', 1]}, ws('U', 1));
+            // Counted from the move until the layout settled (plus a pause for late ones).
+            const notified = {subscribe: 0, subscribeWindows: 0};
+            const unsubscribe = binding.subscribe(() => notified.subscribe++);
+            const unsubscribeWindows = binding.subscribeWindows(() => notified.subscribeWindows++);
+            let endedAtOnce;
+            let cancelled;
+            try {
+                windows.get('S').change_workspace(windows.get('Q').get_workspace());
+                // Read before any await: Mutter emits window-removed/added within
+                // change_workspace(), and the binding notifies synchronously.
+                endedAtOnce = view.reorder === null;
+                cancelled = await this._waitFor(() => view.reorder === null && this._layout() === 'QS|P|U|R|T|V*|_', 3000);
+                await this._wait(200);
+            } finally {
+                unsubscribe();
+                unsubscribeWindows();
+            }
+            this._check(endedAtOnce, `${name}: the drag has ended when change_workspace() returns (no await)`,
+                {reorder: view.reorder});
+            this._check(cancelled, `${name}: moving window S to Q's workspace during the drag cancels it`,
+                {reorder: view.reorder, layout: this._layout()});
+            this._check(notified.subscribeWindows > 0 && notified.subscribe === 0,
+                `${name}: only the binding's window notification fired (subscribeWindows), no snapshot notification (subscribe)`,
+                notified);
+            this._checkReleased(name, start);
+            this._check(JSON.stringify(this._binding().model.snapshot) === start.before.snapshot,
+                `${name}: snapshot unchanged (window-only change), no reorder applied`, this._stacks());
+            this._checkModel(`${name}: only the window move applies`, 'QS,P / U,R / T,V', 'QS|P|U|R|T|V*|_');
+            this._check(view.dragEnd(this._point({slot: ['U', 1]}, start)) === 'cancelled' &&
+                this._layout() === 'QS|P|U|R|T|V*|_',
+            `${name}: a later dragEnd returns cancelled and changes nothing`, this._layout());
+            this._checkCalls(`${name}: external change and the later dragEnd`, calls, null);
+        });
+        // The last intended window move: from here on every window keeps its workspace.
+        const homes = new Map([...windows].map(([name, window]) => [name, window.get_workspace()]));
+        section('pointer external change');
+
+        // (e) Repetition: drops and cancels by pointer and keyboard in turn.
+        await this._pointerReorder({name: 'repeat 1: P below QS', drag: 'P', moves: [[{slot: ['Q', 0]}, ws('Q', 0)]],
+            end: {slot: ['Q', 0]}, outcome: 'moved', result: {stacks: 'P,QS / U,R / T,V', layout: 'P|QS|U|R|T|V*|_'}});
+        await this._pointerReorder({name: 'repeat 2: U released without a point', drag: 'U',
+            moves: [[{slot: ['T', 1]}, ws('T', 1)]], end: null, outcome: 'cancelled', result: null});
+        await this._keyboardReorder({name: 'repeat 3: R below U', focus: 'R', taps: [down(ws('U', 0))],
+            result: {stacks: 'P,QS / R,U / T,V', layout: 'P|QS|R|U|T|V*|_'}});
+        await this._keyboardReorder({name: 'repeat 4: T cancelled with Escape', focus: 'T', taps: [up(ws('T', 1)), escape()],
+            result: null});
+        await this._pointerReorder({name: 'repeat 5: P back on top of QS', drag: 'P', moves: [[{slot: ['P', 2]}, ws('P', 1)]],
+            end: {slot: ['P', 2]}, outcome: 'moved', result: {stacks: 'QS,P / R,U / T,V', layout: 'QS|P|R|U|T|V*|_'}});
+        await this._countingMoves(async calls => {
+            // A real Escape key during a pointer drag reaches the drag's event actor.
+            const name = 'reorder pointer: repeat 6: R cancelled by a real Escape key';
+            const start = await this._dragStart(name, 'R', calls);
+            this._dragMove(name, start, {gap: 0}, gap(0));
+            await this._press('escape', 200);
+            this._checkReleased(name, start);
+            this._check(this._modelState().snapshot === start.before.snapshot && this._layout() === start.before.layout,
+                `${name}: nothing moved`, this._stacks());
+            this._checkCalls(`${name}: Escape`, calls, null);
+            this._checkOv(`${name}: Escape ends only the drag; the map stays open`, {map: true, stage: 2});
+        });
+        section('repetition');
+
+        // (f) The map leaves the screen during a grab: Main.overview.hide().
+        await this._countingMoves(async calls => {
+            const name = 'reorder pointer: overview hidden during the drag';
+            const start = await this._dragStart(name, 'R', calls);
+            this._dragMove(name, start, {gap: 0}, gap(0));
+            Main.overview.hide();
+            const closed = await this._waitFor(() => !Main.overview.visible && Main.modalCount === 0, 5000);
+            const extra = this._extraUi(start.before);
+            this._check(closed && view.reorder === null && view.marker === null && extra.length === 0 &&
+                Main.actionMode === Shell.ActionMode.NORMAL,
+            `${name}: drag cancelled; overview closed with modalCount 0, action mode NORMAL, no event actor left in uiGroup`,
+            {reorder: view.reorder, modal: Main.modalCount, actionMode: Main.actionMode, extraUiChildren: extra.length});
+            this._checkCalls(`${name}: overview hidden`, calls, null);
+            this._checkModel(`${name}: nothing moved`, 'QS,P / R,U / T,V', 'QS|P|R|U|T|V*|_');
+        });
+        await this._openReorderMap('reorder: overview hidden during a keyboard grab');
+        await this._focusMap();
+        this._checkFocus('reorder keyboard hide: focus enters on active V', id('V'));
+        await this._countingMoves(async calls => {
+            const before = this._modelState();
+            await this._withCtrl([KEY.DOWN], async () => {
+                await this._checkTap('reorder keyboard hide: Ctrl+Down', id('V'), down(ws('T', 0)), 'null', before, calls);
+            }, async () => {
+                Main.overview.hide();
+                const closed = await this._waitFor(() => !Main.overview.visible && Main.modalCount === 0, 5000);
+                this._check(closed && view.reorder === null && view.marker === null,
+                    'reorder keyboard hide: overview hidden during the grab (Ctrl held) cancels it; modalCount 0',
+                    {reorder: view.reorder, modal: Main.modalCount, visible: Main.overview.visible});
+            });
+            this._checkCalls('reorder keyboard hide: overview hidden and releasing Ctrl', calls, null);
+        });
+        this._checkModel('reorder keyboard hide: nothing moved, also after releasing Ctrl', 'QS,P / R,U / T,V', 'QS|P|R|U|T|V*|_');
+        section('overview hidden');
+
+        // (f2) The grab loses its tile or the map without the overview closing: key
+        // focus moves to another tile (programmatic grab_key_focus) during a keyboard
+        // grab; the app grid replaces the map during a pointer drag and during a
+        // keyboard grab. Main.overview.selectApp() is the programmatic way from the map
+        // into the app grid that --overview verifies; showApps() is verified there
+        // only from the desktop.
+        await this._openReorderMap('reorder: focus loss during a keyboard grab');
+        await this._focusMap();
+        this._checkFocus('reorder keyboard focus loss: focus enters on active V', id('V'));
+        await this._countingMoves(async calls => {
+            const name = 'reorder keyboard focus loss';
+            const before = this._modelState();
+            await this._withCtrl([KEY.DOWN], async () => {
+                await this._checkTap(`${name}: Ctrl+Down`, id('V'), down(ws('T', 0)), 'null', before, calls);
+            }, async () => {
+                view.tiles.get(id('R'))?.grab_key_focus();
+                const cancelled = await this._waitFor(() => view.reorder === null, 1000);
+                this._check(cancelled && view.marker === null && view.focusedWorkspaceId === id('R'),
+                    `${name}: key focus moved to R's tile during the grab (programmatic grab_key_focus, Ctrl held) ` +
+                    'cancels it; no mark',
+                    {reorder: view.reorder, marker: view.marker !== null, focused: this._wsName(view.focusedWorkspaceId)});
+            });
+            await this._wait(200);
+            this._checkCalls(`${name}: focus loss and releasing Ctrl`, calls, null);
+            this._checkModel(`${name}: nothing moved, also after releasing Ctrl`, 'QS,P / R,U / T,V', 'QS|P|R|U|T|V*|_');
+            this._checkFocus(`${name}: focus stays on R's tile`, id('R'));
+            this._checkOv(`${name}: map stays open`, {map: true, stage: 2});
+        });
+        const appId = Shell.AppSystem.get_default().get_installed().find(info => info.should_show())?.get_id() ?? null;
+        this._check(appId !== null, 'reorder app grid: precondition: an installed app to select', appId);
+        await this._countingMoves(async calls => {
+            const name = 'reorder pointer: app grid during the drag';
+            const start = await this._dragStart(name, 'R', calls);
+            this._dragMove(name, start, {gap: 0}, gap(0));
+            Main.overview.selectApp(appId);
+            await this._waitFor(() => view.reorder === null, 1000);
+            this._checkReleased(name, start);
+            await this._settle(2, `${name}: app grid`);
+            this._checkOv(`${name}: Main.overview.selectApp() (programmatic) shows the app grid instead of the map`,
+                {map: false, apps: true, stage: 2});
+            this._checkCalls(`${name}: app grid shown`, calls, null);
+            this._checkModel(`${name}: nothing moved`, 'QS,P / R,U / T,V', 'QS|P|R|U|T|V*|_');
+            this._check(view.dragEnd(this._point({gap: 0}, start)) === 'cancelled' && calls.length === 0,
+                `${name}: a later dragEnd returns cancelled and calls nothing`, {calls});
+        });
+        await this._closeOverview();
+        await this._openReorderMap('reorder: app grid during a keyboard grab');
+        await this._focusMap();
+        this._checkFocus('reorder keyboard app grid: focus enters on active V', id('V'));
+        await this._countingMoves(async calls => {
+            const name = 'reorder keyboard app grid';
+            const before = this._modelState();
+            const modalBefore = Main.modalCount;
+            await this._withCtrl([KEY.DOWN], async () => {
+                await this._checkTap(`${name}: Ctrl+Down`, id('V'), down(ws('T', 0)), 'null', before, calls);
+            }, async () => {
+                Main.overview.selectApp(appId);
+                const cancelled = await this._waitFor(() => view.reorder === null, 1000);
+                this._check(cancelled && view.marker === null && Main.modalCount === modalBefore,
+                    `${name}: Main.overview.selectApp() (programmatic) during the grab (Ctrl held) cancels it; ` +
+                    'no mark, modal count as before',
+                    {reorder: view.reorder, marker: view.marker !== null, modal: Main.modalCount, modalBefore});
+            });
+            await this._settle(2, `${name}: app grid`);
+            this._checkOv(`${name}: the app grid replaces the map`, {map: false, apps: true, stage: 2});
+            this._checkCalls(`${name}: app grid shown and releasing Ctrl`, calls, null);
+            this._checkModel(`${name}: nothing moved, also after releasing Ctrl`, 'QS,P / R,U / T,V', 'QS|P|R|U|T|V*|_');
+        });
+        await this._closeOverview();
+        section('focus loss and app grid');
+
+        // (g) Disable during a pointer drag: native overview back, no grab left.
+        await this._openReorderMap('reorder: disable during a pointer drag');
+        // Counted on the binding of this enable; the re-enable below creates a new one.
+        await this._countingMoves(async calls => {
+            const name = 'reorder pointer: disable during the drag';
+            const start = await this._dragStart(name, 'Q', calls);
+            this._dragMove(name, start, {slot: ['R', 2]}, ws('R', 2));
+            Main.extensionManager.disableExtension(PRODUCT);
+            await this._until(() => this._productState() === ExtensionState.INACTIVE, 'disabled during a pointer drag');
+            await this._wait(400);
+            this._checkNativeOverview('disabled during a pointer drag');
+            const extra = this._extraUi(start.before);
+            this._check(Main.overview.visible && Main.modalCount === start.before.modal &&
+                Main.actionMode === start.before.action && extra.length === 0,
+            `${name}: drag grab released (modal count and action mode as before the drag, no event actor left in uiGroup)`,
+            {modal: Main.modalCount, modalBefore: start.before.modal, actionMode: Main.actionMode, extraUiChildren: extra.length});
+            this._check(this._layout() === 'QS|P|R|U|T|V*|_', `${name}: no reorder applied`, this._layout());
+            this._checkCalls(`${name}: disable`, calls, null);
+        });
+        await this._closeOverview();
+        await this._reenable();
+        await this._openReorderMap('reorder: after re-enable');
+        this._checkModel('reorder: re-enable restores the stacks', 'QS,P / R,U / T,V', 'QS|P|R|U|T|V*|_');
+        await this._pointerReorder({name: 'after re-enable: QS on top of P', drag: 'Q', moves: [[{slot: ['P', 2]}, ws('Q', 1)]],
+            end: {slot: ['P', 2]}, outcome: 'moved', result: {stacks: 'P,QS / R,U / T,V', layout: 'P|QS|R|U|T|V*|_'}});
+        section('disable and re-enable');
+
+        // (h) Edge scrolling (programmatic pointer): one stack of six overflows the map.
+        await this._closeOverview();
+        const binding = this._binding();
+        while (binding.model.snapshot.columns.length > 1) {
+            const [first, second] = binding.model.snapshot.columns;
+            const moving = second.workspaceIds[0];
+            const result = binding.moveWorkspace(moving, first.id, first.workspaceIds.length);
+            this._check(result?.kind === 'moved', `reorder edge: ${this._wsName(moving)} onto the top of stack 1 (binding)`, result);
+            await this._wait(200);
+        }
+        this._checkModel('reorder edge: one stack of six', 'P,QS,R,U,T,V', 'P|QS|R|U|T|V*|_');
+        await this._openReorderMap('reorder: edge scrolling');
+        {
+            const name = 'reorder edge';
+            // A new view since the re-enable; the one from (a) is destroyed.
+            const map = this._view();
+            const actor = map.actor;
+            const v = actor.vadjustment;
+            this._check(v.upper > v.page_size + 1, `${name}: precondition: the stack of six overflows the map`,
+                {upper: v.upper, pageSize: v.page_size});
+            // Programmatic scroll to the middle, so both directions have room.
+            v.set_value((v.upper - v.page_size) / 2);
+            await this._wait(150);
+            const [cx, cy] = this._canvas().get_transformed_position();
+            const [ax, ay] = actor.get_transformed_position();
+            this._check(Math.abs(ay - cy - v.value) <= 1,
+                `${name}: precondition: stage offset of the canvas equals the vertical adjustment`,
+                {stageOffset: [ax - cx, ay - cy], value: v.value});
+            const band = this._band();
+            const mapHeight = actor.get_allocation_box().get_height();
+            const offset = this._canvasOffset();
+            const candidates = map.layout.tiles.map(tile => ({tile, y: tile.y + tile.height / 2 - offset.y}))
+                .sort((a, b) => Math.abs(a.y - mapHeight / 2) - Math.abs(b.y - mapHeight / 2));
+            const chosen = candidates[0];
+            const dragged = [...windows.keys()].find(key => this._id(key) === chosen.tile.workspaceId);
+            this._check(chosen.y > band && chosen.y < mapHeight - band && dragged !== undefined,
+                `${name}: precondition: the dragged tile's centre lies outside the edge bands`,
+                {centreY: chosen.y, band, height: mapHeight, dragged});
+            await this._countingMoves(async calls => {
+                const start = await this._dragStart(name, dragged, calls);
+                const x = start.centre.x - this._canvasOffset().x;
+                const scrollWhile = async (label, viewportY, ms) => {
+                    map.dragMotion(this._viewportToCanvas({x, y: viewportY}));
+                    await this._wait(50);
+                    const from = v.value;
+                    await this._wait(ms);
+                    const result = {from, to: v.value};
+                    this._checkGrabChangesNothing(`${name}: after dragMotion ${label}`, start.before, calls);
+                    return result;
+                };
+                const top = await scrollWhile('4 px below the top edge', 4, 300);
+                this._check(top.to < top.from - 1, `${name}: pointer 4 px below the top edge scrolls up (programmatic)`, top);
+                const bottom = await scrollWhile('4 px above the bottom edge', mapHeight - 4, 300);
+                this._check(bottom.to > bottom.from + 1,
+                    `${name}: pointer 4 px above the bottom edge scrolls down (programmatic)`, bottom);
+                const outside = await scrollWhile('three bands below the map', mapHeight + 3 * band, 300);
+                this._check(Math.abs(outside.to - outside.from) < 0.5 && map.reorder?.target.kind === 'unchanged' &&
+                    this._markerProblems(map.reorder.target).length === 0,
+                `${name}: pointer three bands below the map stops scrolling; no mark`, {...outside, target: map.reorder?.target});
+                this._check(map.dragEnd(null) === 'cancelled', `${name}: dragEnd(null) (programmatic) returns cancelled`);
+                this._checkCalls(`${name}: dragEnd(null)`, calls, null);
+                const afterEnd = v.value;
+                await this._wait(300);
+                this._check(Math.abs(v.value - afterEnd) < 0.5, `${name}: scrolling stops after the drag (timer gone)`,
+                    {afterEnd, later: v.value});
+                this._checkReleased(name, start);
+                this._checkModel(`${name}: nothing moved`, 'P,QS,R,U,T,V', 'P|QS|R|U|T|V*|_');
+            });
+        }
+        section('edge scrolling');
+
+        // (i) Nothing lost.
+        await this._closeOverview();
+        this._check(Main.modalCount === 0 && !Main.overview.visible, 'reorder: no input grab remains after closing',
+            {modal: Main.modalCount, visible: Main.overview.visible});
+        this._check([...windows.values()].every(window => global.get_window_actors().some(a => a.meta_window === window)),
+            'reorder: all probe windows still exist');
+        const movedWindows = [...windows].filter(([name, window]) => window.get_workspace() !== homes.get(name))
+            .map(([name]) => name);
+        this._check(movedWindows.length === 0,
+            'reorder: every window keeps its workspace object since the last intended window move (S to Q)',
+            {moved: movedWindows});
+        this._checkModel('reorder: final', 'P,QS,R,U,T,V', 'P|QS|R|U|T|V*|_');
+        section('final');
+    }
+
     async _reenable() {
         Main.extensionManager.enableExtension(PRODUCT);
         await this._until(() => this._productState() === ExtensionState.ACTIVE, 'product re-enabled');
@@ -1353,6 +2275,10 @@ export default class IntegrationProbe extends Extension {
         }
         if (mode === 'map') {
             await this._mapScenario(windows);
+            return;
+        }
+        if (mode === 'reorder') {
+            await this._reorderScenario(windows);
             return;
         }
         if (failureMode) {

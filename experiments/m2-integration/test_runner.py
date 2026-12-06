@@ -78,6 +78,14 @@ class LauncherTests(unittest.TestCase):
                 # Refused before any prerequisite check or session.
                 tools.assert_not_called()
 
+    def test_reorder_mode_is_exclusive_with_the_other_modes(self):
+        for other in ({'shape': True}, {'fail_first_enable': True}, {'overview': True}, {'stacks': True},
+                      {'stack_map': True}):
+            with patch.object(run.shutil, 'which') as tools:
+                with self.assertRaisesRegex(RuntimeError, 'either'):
+                    run.run_probe(None, reorder=True, **other)
+                tools.assert_not_called()
+
     def test_each_flag_selects_its_session_mode(self):
         self.assertEqual(run.probe_mode(), 'normal')
         self.assertEqual(run.probe_mode(fail_first_enable=True), 'failure')
@@ -85,22 +93,25 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(run.probe_mode(stacks=True), 'stacks')
         self.assertEqual(run.probe_mode(overview=True), 'overview')
         self.assertEqual(run.probe_mode(stack_map=True), 'map')
+        self.assertEqual(run.probe_mode(reorder=True), 'reorder')
 
     def test_map_mode_uses_seven_windows_and_no_forced_animations(self):
-        for mode in ('shape', 'stacks', 'map'):
+        for mode in ('shape', 'stacks', 'map', 'reorder'):
             self.assertEqual(run.window_client(mode), run.SHAPE_WINDOW_CLIENT)
         for mode in ('normal', 'failure', 'overview', None):
             self.assertEqual(run.window_client(mode), run.WINDOW_CLIENT)
         self.assertEqual(run.animations_setting('map'), 'false')
+        self.assertEqual(run.animations_setting('reorder'), 'false')
         self.assertEqual(run.animations_setting('normal'), 'false')
         self.assertEqual(run.animations_setting('overview'), 'true')
 
     def test_probe_selects_the_seven_windows_for_the_same_modes(self):
         # The probe's window names must match the runner's choice of window client.
         source = (run.HERE / 'extension' / 'extension.js').read_text()
-        self.assertIn("SEVEN_WINDOW_MODES = ['shape', 'stacks', 'map']", source)
-        self.assertEqual(run.SEVEN_WINDOW_MODES, ('shape', 'stacks', 'map'))
+        self.assertIn("SEVEN_WINDOW_MODES = ['shape', 'stacks', 'map', 'reorder']", source)
+        self.assertEqual(run.SEVEN_WINDOW_MODES, ('shape', 'stacks', 'map', 'reorder'))
         self.assertIn("mode === 'map'", source)
+        self.assertIn("mode === 'reorder'", source)
 
     def test_probe_javascript_syntax_with_gjs_without_loading_imports(self):
         sources = [run.HERE / 'extension' / 'extension.js', run.SHAPE_WINDOW_CLIENT]

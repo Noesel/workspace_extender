@@ -35,3 +35,15 @@
 .workspace-extender-tile-icons {
   spacing: 6px;
 }
+
+/* Reordering (P5b): the dragged tile stays in place. Its paint opacity is
+ * lowered in code (St 51's ThemeNode offers no opacity); the class drops the fill. */
+.workspace-extender-tile.dragging {
+  background-color: transparent;
+}
+
+/* Insertion mark; the view sets its size from the drop target. */
+.workspace-extender-drop-marker {
+  background-color: -st-accent-color;
+  border-radius: 999px;
+}

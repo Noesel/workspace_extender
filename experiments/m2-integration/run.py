@@ -38,7 +38,7 @@ FAILURE_INJECTION = (FAILURE_ANCHOR + "\n            if (!globalThis.__workspace
                      f"\n                throw new Error('{FAILURE_MARKER}');\n            }}")
 DISPLAY = 'wayland-m2i'
 # Modes that drive the seven windows P..V of SHAPE_WINDOW_CLIENT; all others use A..D.
-SEVEN_WINDOW_MODES = ('shape', 'stacks', 'map')
+SEVEN_WINDOW_MODES = ('shape', 'stacks', 'map', 'reorder')
 SESSION_TIMEOUT = 90
 GROUP_TIMEOUT = 110
 
@@ -53,12 +53,13 @@ def load_m0():
 m0 = load_m0()
 
 
-def probe_mode(fail_first_enable=False, shape=False, stacks=False, overview=False, stack_map=False):
+def probe_mode(fail_first_enable=False, shape=False, stacks=False, overview=False, stack_map=False,
+               reorder=False):
     """Name of the probe scenario passed to the session; the variants are mutually exclusive."""
-    if fail_first_enable + shape + stacks + overview + stack_map > 1:
-        raise RuntimeError('Choose either --fail-first-enable, --shape, --stacks, --overview or --map')
+    if fail_first_enable + shape + stacks + overview + stack_map + reorder > 1:
+        raise RuntimeError('Choose either --fail-first-enable, --shape, --stacks, --overview, --map or --reorder')
     return ('failure' if fail_first_enable else 'shape' if shape else 'stacks' if stacks
-            else 'overview' if overview else 'map' if stack_map else 'normal')
+            else 'overview' if overview else 'map' if stack_map else 'reorder' if reorder else 'normal')
 
 
 def window_client(mode):
@@ -150,8 +151,9 @@ def run_session(root):
             m0.stop(shell)
 
 
-def run_probe(output, fail_first_enable=False, shape=False, stacks=False, overview=False, stack_map=False):
-    mode = probe_mode(fail_first_enable, shape, stacks, overview, stack_map)
+def run_probe(output, fail_first_enable=False, shape=False, stacks=False, overview=False, stack_map=False,
+              reorder=False):
+    mode = probe_mode(fail_first_enable, shape, stacks, overview, stack_map, reorder)
     for tool in ('gnome-shell', 'gjs', 'gsettings', 'dbus-run-session', 'rpm'):
         if not shutil.which(tool):
             raise RuntimeError(f'Missing prerequisite: {tool}')
@@ -255,11 +257,13 @@ def main():
                         help='M3 P4: entry paths into the stack map and the app grid, and their lifecycle')
     parser.add_argument('--map', action='store_true',
                         help='M3 P5: stack map tiles, keyboard selection, scrolling and live updates')
+    parser.add_argument('--reorder', action='store_true',
+                        help='M3 P5b: reorder whole workspaces in the stack map by keyboard and (programmatic) pointer')
     parser.add_argument('--session', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     try:
         return run_session(args.session) if args.session else run_probe(
-            args.output, args.fail_first_enable, args.shape, args.stacks, args.overview, args.map)
+            args.output, args.fail_first_enable, args.shape, args.stacks, args.overview, args.map, args.reorder)
     except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
         print(f'M2 integration probe failed: {error}', file=sys.stderr)
         return 1
