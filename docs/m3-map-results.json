@@ -714,15 +714,15 @@
       ]
     },
     {
-      "name": "map tiles: number is the position in the stack; accessible name \"Stack c of n, workspace r of m\"",
+      "name": "map tiles: number is the position in the stack; accessible name \"Stack c of n, workspace r of m\" (\", current\" only on the active tile)",
       "passed": true,
       "detail": []
     },
     {
-      "name": "map tiles: Q reads \"Stack 1 of 3, workspace 4 of 4\" with number 4",
+      "name": "map tiles: active Q reads \"Stack 1 of 3, workspace 4 of 4, current\" with number 4",
       "passed": true,
       "detail": {
-        "accessible": "Stack 1 of 3, workspace 4 of 4",
+        "accessible": "Stack 1 of 3, workspace 4 of 4, current",
         "number": "4"
       }
     },
@@ -731,6 +731,315 @@
       "passed": true,
       "detail": [
         "Q"
+      ]
+    },
+    {
+      "name": "map tiles: exactly the tile of active Q has one active bar (Q7)",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "map active cue (Q7): first entry, Q active: exactly the active tile has one active bar",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "S",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "Q",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
+      "name": "map active cue (Q7): first entry, Q active: icon row at the same height in active and inactive tiles of equal size",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "S",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "Q",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
+      "name": "map active cue (Q7): first entry, Q active: icons centred vertically on every tile (±1 px), independent of number and bar",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "S",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "Q",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
+      "name": "map active cue (Q7): first entry, Q active: the number sits in the tile's top-left corner on every tile",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "S",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "Q",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
       ]
     },
     {
@@ -899,6 +1208,61 @@
       }
     },
     {
+      "name": "map focus ring (Q7): active Q focused: focused content box has an inset ring over a non-transparent background, other tiles have none",
+      "passed": true,
+      "detail": {
+        "focused": {
+          "name": "Q",
+          "content": true,
+          "backgroundAlpha": 2,
+          "shadow": {
+            "inset": true,
+            "spread": 3,
+            "blur": 0,
+            "alpha": 229
+          }
+        },
+        "others": [
+          {
+            "name": "P",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "S",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "R",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "U",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "T",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "V",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          }
+        ]
+      }
+    },
+    {
       "name": "map focus: arrowRight from Q focuses T (height limited to the top of stack 2)",
       "passed": true,
       "detail": {
@@ -940,6 +1304,76 @@
           800,
           400
         ]
+      }
+    },
+    {
+      "name": "map focus ring (Q7): T focused while Q is active: focused content box has an inset ring over a non-transparent background, other tiles have none",
+      "passed": true,
+      "detail": {
+        "focused": {
+          "name": "T",
+          "content": true,
+          "backgroundAlpha": 2,
+          "shadow": {
+            "inset": true,
+            "spread": 3,
+            "blur": 0,
+            "alpha": 229
+          }
+        },
+        "others": [
+          {
+            "name": "P",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "S",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "R",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "Q",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "U",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "V",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "map tiles: focus on T leaves label, class and bar on active Q",
+      "passed": true,
+      "detail": {
+        "stacks": "P,S,R,Q / U,T / V",
+        "tiles": 7,
+        "focused": "T",
+        "scroll": {
+          "value": 32,
+          "pageSize": 400,
+          "upper": 520,
+          "layoutHeight": 520
+        }
       }
     },
     {
@@ -1508,6 +1942,310 @@
       }
     },
     {
+      "name": "map active cue (Q7): re-entry after activating P: exactly the active tile has one active bar",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "S",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "Q",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
+      "name": "map active cue (Q7): re-entry after activating P: icon row at the same height in active and inactive tiles of equal size",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "S",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "Q",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
+      "name": "map active cue (Q7): re-entry after activating P: icons centred vertically on every tile (±1 px), independent of number and bar",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "S",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "Q",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
+      "name": "map active cue (Q7): re-entry after activating P: the number sits in the tile's top-left corner on every tile",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "S",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "Q",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
       "name": "map scroll: re-entry starts at the floor",
       "passed": true,
       "detail": {
@@ -1848,12 +2586,371 @@
       ]
     },
     {
+      "name": "map active cue (Q7): live redraw after moving V: exactly the active tile has one active bar",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "S",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "Q",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
+      "name": "map active cue (Q7): live redraw after moving V: icon row at the same height in active and inactive tiles of equal size",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "S",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "Q",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
+      "name": "map active cue (Q7): live redraw after moving V: icons centred vertically on every tile (±1 px), independent of number and bar",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "S",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "Q",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
+      "name": "map active cue (Q7): live redraw after moving V: the number sits in the tile's top-left corner on every tile",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "S",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "Q",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
       "name": "map focus: focus stays on the same workspace (P) across the redraw",
       "passed": true,
       "detail": {
         "expected": "P",
         "focused": "P",
         "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map focus ring (Q7): P focused after the live redraw: focused content box has an inset ring over a non-transparent background, other tiles have none",
+      "passed": true,
+      "detail": {
+        "focused": {
+          "name": "P",
+          "content": true,
+          "backgroundAlpha": 2,
+          "shadow": {
+            "inset": true,
+            "spread": 3,
+            "blur": 0,
+            "alpha": 229
+          }
+        },
+        "others": [
+          {
+            "name": "S",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "R",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "Q",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "U",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "T",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          },
+          {
+            "name": "V",
+            "content": true,
+            "backgroundAlpha": 0,
+            "shadow": null
+          }
+        ]
       }
     },
     {
@@ -2894,6 +3991,33 @@
       }
     },
     {
+      "name": "map focus: map search: Escape restores the previously focused tile",
+      "passed": true,
+      "detail": {
+        "expected": "V",
+        "focused": "V",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map focus: map search: arrows work immediately without Tab",
+      "passed": true,
+      "detail": {
+        "expected": "T",
+        "focused": "T",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
+      "name": "map focus: map search: arrows return to the previous tile",
+      "passed": true,
+      "detail": {
+        "expected": "V",
+        "focused": "V",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
       "name": "map scroll: returning from search keeps the scroll position",
       "passed": true,
       "detail": {
@@ -2942,11 +4066,11 @@
       "detail": {
         "stacks": "P,R,QS,U,T / V",
         "tiles": 6,
-        "focused": null,
+        "focused": "V",
         "scroll": {
           "value": 177,
           "pageSize": 400,
-          "upper": 754,
+          "upper": 637,
           "layoutHeight": 637
         }
       }
@@ -2982,7 +4106,7 @@
       "detail": {
         "stacks": "P,R,QS,U,T / V",
         "tiles": 6,
-        "focused": null,
+        "focused": "V",
         "scroll": {
           "value": 177,
           "pageSize": 400,
@@ -3294,6 +4418,270 @@
       }
     },
     {
+      "name": "map active cue (Q7): after re-enable: exactly the active tile has one active bar",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "QS",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
+      "name": "map active cue (Q7): after re-enable: icon row at the same height in active and inactive tiles of equal size",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "QS",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
+      "name": "map active cue (Q7): after re-enable: icons centred vertically on every tile (±1 px), independent of number and bar",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "QS",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
+      "name": "map active cue (Q7): after re-enable: the number sits in the tile's top-left corner on every tile",
+      "passed": true,
+      "detail": [
+        {
+          "name": "P",
+          "active": true,
+          "size": "140x105",
+          "bars": 1,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "R",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "QS",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "U",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "T",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        },
+        {
+          "name": "V",
+          "active": false,
+          "size": "140x105",
+          "bars": 0,
+          "iconsY": 35,
+          "iconsCentreOffset": 0,
+          "numberX": 10,
+          "numberY": 10
+        }
+      ]
+    },
+    {
       "name": "map focus: after re-enable: keyboard focus enters on active P",
       "passed": true,
       "detail": {
@@ -3457,10 +4845,11 @@
   },
   "passed": true,
   "productState": 1,
+  "elapsedSeconds": 40.583169,
   "clientAliveAtCompletion": true,
   "productLog": [],
   "runtime": {
-    "completedUtc": "2026-12-06T11:01:32.951228+00:00",
+    "completedUtc": "2026-12-07T00:13:38.533742+00:00",
     "shell": "GNOME Shell 51.0",
     "gjs": "gjs 1.90.0",
     "packages": [
@@ -3477,8 +4866,12 @@
     "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
     "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
     "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
-    "build/workspace-extender@local.invalid.shell-extension.zip": "07b916a0ccb8bbf553acf5c6b66f6b189e6a9e0a00ed2246b36e3ae9aa089ff3",
-    "experiments/m2-integration/extension/extension.js": "70dba61f2d1d823e4b178dc859462b43b9e7f83047ee76a64bfdb3232e69d30f",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "0129bbf550df59e1f7b98fd84fa6b4fcdbbe350bf99e7021195492225529ab52",
+    "experiments/m2-integration/extension/extension.js": "ad463a5cfe9d51e8651139b3b3c14e6f4ef14044a7c476329d4cf9e2291bf16d",
     "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
+  },
+  "screenshotFiles": {
+    "mapActiveFocused": "images/m3-map-q7-active-focused.png",
+    "mapActiveAndFocusDiffer": "images/m3-map-q7-active-and-focus.png"
   }
 }

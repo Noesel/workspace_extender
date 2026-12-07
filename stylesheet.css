@@ -1,13 +1,37 @@
 /* Workspace Extender: stack map on the overview's second stage (M3 P5).
  * GNOME Shell loads this file for the extension. Only St CSS features that
- * GNOME 51's own theme uses; the focus ring matches GNOME's .overview-tile. */
+ * GNOME 51's own theme uses; the focus ring colour matches GNOME's .overview-tile.
+ *
+ * Active desktop vs keyboard focus (decision Q7): both can show at once and
+ * differ by position, thickness and shape, not only by colour.
+ * - Active: 4px accent border outside, plus a small bar under the number.
+ * - Focus: 3px light ring inside, separated from the border by a 2px gap of
+ *   the tile background, plus a slightly lighter background.
+ * St 51 parses only one box-shadow per rule (extra values are ignored with a
+ * warning), so the gap cannot come from a second inset shadow; instead the
+ * ring sits on the inner content box (like GNOME's
+ * `.overview-tile:focus .overview-icon`), and the tile's padding is the gap.
+ * St paints an inset shadow only on a widget that has a border or a
+ * background that is not fully transparent, so the focused inner box gets a
+ * barely visible background; without it the ring is not drawn at all.
+ * Border, gap, ring and clearance add up to the previous 10px inset, so the
+ * content area keeps its size. */
 
 .workspace-extender-tile {
   border-radius: 16px;
-  border: 2px solid transparent;
-  padding: 8px;
+  /* Every tile keeps the border width; only the active one colours it, so
+   * content never shifts when the active desktop changes. */
+  border: 4px solid transparent;
+  padding: 2px;
   background-color: rgba(255, 255, 255, 0.08);
   transition-duration: 100ms;
+}
+
+.workspace-extender-tile-content {
+  /* Tile radius minus border and gap, so the ring follows the outer curve. */
+  border-radius: 10px;
+  /* Ring (3px) plus 1px clearance to the number and icons. */
+  padding: 4px;
 }
 
 .workspace-extender-tile:hover {
@@ -15,16 +39,40 @@
 }
 
 .workspace-extender-tile:active {
-  background-color: rgba(255, 255, 255, 0.18);
+  background-color: rgba(255, 255, 255, 0.2);
 }
 
 .workspace-extender-tile:focus {
-  box-shadow: inset 0 0 0 2px st-transparentize(st-mix(-st-accent-color, #ffffff, 60%), 0.2);
+  background-color: st-mix(st-mix(-st-accent-color, #ffffff, 60%), rgba(255, 255, 255, 0.1), 5%);
+}
+
+.workspace-extender-tile:focus:hover {
+  background-color: st-mix(st-mix(-st-accent-color, #ffffff, 60%), rgba(255, 255, 255, 0.16), 5%);
+}
+
+.workspace-extender-tile:focus:active {
+  background-color: st-mix(st-mix(-st-accent-color, #ffffff, 60%), rgba(255, 255, 255, 0.22), 5%);
+}
+
+.workspace-extender-tile:focus .workspace-extender-tile-content {
+  box-shadow: inset 0 0 0 3px st-transparentize(st-mix(-st-accent-color, #ffffff, 60%), 0.1);
+  /* Needed for the inset shadow to be painted (see above); the .dragging
+   * rules leave it alone, so the ring stays while dragging. */
+  background-color: rgba(255, 255, 255, 0.01);
 }
 
 /* The active workspace; a style class, not the :active (pressed) pseudo class. */
 .workspace-extender-tile.active {
   border-color: -st-accent-color;
+}
+
+/* Only the active tile has this child (stackMapView.ts). */
+.workspace-extender-tile-active-bar {
+  width: 24px;
+  height: 4px;
+  margin-top: 2px;
+  border-radius: 2px;
+  background-color: -st-accent-color;
 }
 
 .workspace-extender-tile-number,
@@ -37,8 +85,15 @@
 }
 
 /* Reordering (P5b): the dragged tile stays in place. Its paint opacity is
- * lowered in code (St 51's ThemeNode offers no opacity); the class drops the fill. */
-.workspace-extender-tile.dragging {
+ * lowered in code (St 51's ThemeNode offers no opacity); the class drops the
+ * fill, also over the hover, pressed and focus backgrounds, which are at least
+ * as specific. Focus ring, active border and bar stay, dimmed with the tile. */
+.workspace-extender-tile.dragging,
+.workspace-extender-tile.dragging:hover,
+.workspace-extender-tile.dragging:active,
+.workspace-extender-tile.dragging:focus,
+.workspace-extender-tile.dragging:focus:hover,
+.workspace-extender-tile.dragging:focus:active {
   background-color: transparent;
 }
 

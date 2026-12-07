@@ -15,6 +15,7 @@ Solange die Extension aktiv ist, bekommen GNOMEs eigene Workspace-Kürzel die zw
 | dieselben Kürzel mit Shift | Fenster mitnehmen und folgen; „Fenster nach rechts“ aus der letzten Spalte erzeugt eine neue Spalte |
 | Super+Ctrl+Alt+Links/Rechts (eigene Kürzel, änderbar) | den aktuellen Stapel samt Workspaces und Fenstern eine Position nach links/rechts verschieben; er bleibt aktiv (M2.3) |
 | Super+Ctrl+Shift+Rechts (eigenes Kürzel, änderbar) | Fenster in einen neuen Stapel direkt rechts des eigenen Stapels; die übrigen rücken nach rechts, die Ansicht folgt (E1) |
+| Super+Ctrl+Shift+Links (eigenes Kürzel, änderbar; M3, Q8) | Fenster in einen neuen Stapel direkt links des eigenen Stapels, auch links vom ersten Stapel (native Position 0); die übrigen rücken nach rechts, die Ansicht folgt. Erzeugen, Verschieben und Aktivieren in einem synchronen Schritt ([Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)) |
 | Super+Ctrl+Shift+Hoch (eigenes Kürzel, änderbar; M3, D07) | Fenster auf einen neuen Desktop ganz oben im eigenen Stapel, die Ansicht folgt. Ist der oberste Desktop leer, wird er benutzt; liegt das Fenster schon allein oben, bleibt es |
 
 - Leere Workspaces entfernt GNOME selbst, sobald man sie verlässt ([Entscheidung 0002](decisions/0002-m2-native-dynamic-workspaces.md)). Die Extension ändert keine Desktop-Einstellungen und löscht keine Workspaces.
@@ -28,7 +29,7 @@ gsettings --schemadir ~/.local/share/gnome-shell/extensions/workspace-extender@l
   set org.gnome.shell.extensions.workspace-extender edge-mode cycle
 ```
 
-`horizontal-mode`: `lastPosition` (Standard), `sameRowClamped`, `sameRowStrict`. `edge-mode`: `stop` (Standard), `cycle`. `move-to-new-column-right`, `move-to-new-workspace-top`, `move-column-left`, `move-column-right`: Listen von Tastenkombinationen, Standard `['<Super><Control><Shift>Right']`, `['<Super><Control><Shift>Up']`, `['<Super><Control><Alt>Left']`, `['<Super><Control><Alt>Right']`. Alle sind unter den GNOME-51-Standardkürzeln frei (im Gast über alle Schema-Standardwerte geprüft: am 2026-11-28/29, `move-to-new-workspace-top` am 2026-12-03 auf 51.0 und lokal auf 51.1).
+`horizontal-mode`: `lastPosition` (Standard), `sameRowClamped`, `sameRowStrict`. `edge-mode`: `stop` (Standard), `cycle`. `move-to-new-column-right`, `move-to-new-column-left`, `move-to-new-workspace-top`, `move-column-left`, `move-column-right`: Listen von Tastenkombinationen, Standard `['<Super><Control><Shift>Right']`, `['<Super><Control><Shift>Left']`, `['<Super><Control><Shift>Up']`, `['<Super><Control><Alt>Left']`, `['<Super><Control><Alt>Right']`. Diese sind unter den GNOME-51-Standardkürzeln frei (im Gast über alle Schema-Standardwerte geprüft: am 2026-11-28/29, `move-to-new-workspace-top` am 2026-12-03 auf 51.0 und lokal auf 51.1, `move-to-new-column-left` am 2026-12-07 im `--stacks`-Lauf auf 51.0 über 170 Schemas ohne Treffer).
 
 ## Aufbau
 

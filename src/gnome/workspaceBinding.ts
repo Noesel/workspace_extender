@@ -302,12 +302,8 @@ export class WorkspaceBinding {
      * (E1, decision 0003). From the last column this is the new-column slot.
      */
     moveToNewColumnRight(window: Meta.Window | null, time: number): void {
-        if (!window || window.is_on_all_workspaces())
-            return;
-        this.#reconcile();
-        const source = window.get_workspace();
-        const sourceId = source ? this.#ids.get(source) : undefined;
-        if (sourceId === undefined || sourceId === this.#model.snapshot.newColumnSlotId)
+        const sourceId = this.#newColumnSource(window);
+        if (!window || sourceId === null)
             return;
         const {columnIndex} = this.#model.positionOf(sourceId);
         const columns = this.#model.snapshot.columns;
@@ -325,6 +321,39 @@ export class WorkspaceBinding {
             this.#applyOrder();
             this.#switchTo(workspace, window, time);
         });
+    }
+
+    /**
+     * Move a window into a new column directly left of its own column and follow it
+     * (M3 Q8). Left of the first column the new column takes native position 0.
+     * There is no reusable slot on the left, so a workspace is always created.
+     */
+    moveToNewColumnLeft(window: Meta.Window | null, time: number): void {
+        const sourceId = this.#newColumnSource(window);
+        if (!window || sourceId === null)
+            return;
+        const {columnIndex} = this.#model.positionOf(sourceId);
+        // Create, place and activate in one synchronous step: GNOME removes
+        // inactive empty workspaces immediately (decision 0002).
+        this.#asOwner(() => {
+            const workspace = this.#manager.append_new_workspace(false, time);
+            this.#register(workspace);
+            this.#model.insertColumn(this.#freshColumnId(), this.#id(workspace), columnIndex, false);
+            this.#applyOrder();
+            this.#switchTo(workspace, window, time);
+        });
+    }
+
+    // Reconciled model ID of the window's workspace if it may start a new column, else null.
+    #newColumnSource(window: Meta.Window | null): string | null {
+        if (!window || window.is_on_all_workspaces())
+            return null;
+        this.#reconcile();
+        const source = window.get_workspace();
+        const sourceId = source ? this.#ids.get(source) : undefined;
+        if (sourceId === undefined || sourceId === this.#model.snapshot.newColumnSlotId)
+            return null;
+        return sourceId;
     }
 
     /** Move the active stack one place left or right; it stays active (M2.3). */

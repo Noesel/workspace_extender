@@ -1027,7 +1027,7 @@
       "name": "animated: programmatic _shiftState(DOWN) from the map is still easing when _shiftState(UP) follows",
       "passed": true,
       "detail": {
-        "value": 1.868624,
+        "value": 1.876096,
         "downStillRunning": true,
         "checked": true
       }
@@ -1077,7 +1077,7 @@
         "search": false,
         "mapShown": false,
         "interruptedAt": {
-          "value": 1.868624,
+          "value": 1.876096,
           "downStillRunning": true,
           "checked": true
         }
@@ -1397,6 +1397,15 @@
       }
     },
     {
+      "name": "map focus: animated search: tile focus survives the search controller unmapping",
+      "passed": true,
+      "detail": {
+        "expected": "ABCD",
+        "focused": "ABCD",
+        "stageFocus": "expected tile"
+      }
+    },
+    {
       "name": "overview: selectApp from the map shows the app grid",
       "passed": true,
       "detail": {
@@ -1585,10 +1594,11 @@
   "start": "ABCD*|_",
   "passed": true,
   "productState": 1,
+  "elapsedSeconds": 54.262205,
   "clientAliveAtCompletion": true,
   "productLog": [],
   "runtime": {
-    "completedUtc": "2026-12-06T11:02:36.714932+00:00",
+    "completedUtc": "2026-12-07T00:16:40.490807+00:00",
     "shell": "GNOME Shell 51.0",
     "gjs": "gjs 1.90.0",
     "packages": [
@@ -1605,8 +1615,8 @@
     "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
     "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
     "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
-    "build/workspace-extender@local.invalid.shell-extension.zip": "07b916a0ccb8bbf553acf5c6b66f6b189e6a9e0a00ed2246b36e3ae9aa089ff3",
-    "experiments/m2-integration/extension/extension.js": "70dba61f2d1d823e4b178dc859462b43b9e7f83047ee76a64bfdb3232e69d30f",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "0129bbf550df59e1f7b98fd84fa6b4fcdbbe350bf99e7021195492225529ab52",
+    "experiments/m2-integration/extension/extension.js": "ad463a5cfe9d51e8651139b3b3c14e6f4ef14044a7c476329d4cf9e2291bf16d",
     "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
   }
 }

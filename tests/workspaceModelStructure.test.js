@@ -56,6 +56,21 @@ test('T05: moving whole columns keeps IDs, reservation, active and memories', ()
     assert.equal(model.snapshot.activeWorkspaceId, 'b1');
 });
 
+test('Q8: a new column at index 0 comes first natively; slot and memories stay', () => {
+    const model = fixture({active: 'a2'});
+    model.insertColumn('L', 'l0', 0, false);
+    assert.equal(ids(model), 'L=[l0] A=[a0,a1,a2,a3] B=[b0,b1] C=[c0]');
+    assert.deepEqual(model.nativeOrder, ['l0', 'a0', 'a1', 'a2', 'a3', 'b0', 'b1', 'c0', 'n']);
+    assert.equal(model.snapshot.newColumnSlotId, 'n');
+    const remembered = () => Object.fromEntries(model.snapshot.columns.map(column => [column.id, column.lastActiveWorkspaceId]));
+    // The new column has no memory until its workspace is confirmed active.
+    assert.deepEqual(remembered(), {L: null, A: 'a2', B: 'b1', C: 'c0'});
+    assert.equal(model.snapshot.activeWorkspaceId, 'a2');
+    model.confirmActiveWorkspace('l0');
+    assert.deepEqual(remembered(), {L: 'l0', A: 'a2', B: 'b1', C: 'c0'});
+    assert.deepEqual(model.activePosition, {columnId: 'L', columnIndex: 0, rowIndex: 0});
+});
+
 test('T02: invalid structure changes are rejected without partial mutation', () => {
     const model = fixture();
     const before = model.snapshot;

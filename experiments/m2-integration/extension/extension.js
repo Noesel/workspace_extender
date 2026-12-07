@@ -31,6 +31,8 @@ const COMBOS = {
     moveRight: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.LEFTALT, KEY.RIGHT],
     moveLeft: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.LEFTALT, KEY.LEFT],
     newColumnRight: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.RIGHT],
+    // Product default of move-to-new-column-left (M3 Q8).
+    newColumnLeft: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.LEFT],
     moveUp: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.LEFTALT, KEY.UP],
     moveColumnLeft: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTALT, KEY.LEFT],
     moveColumnRight: [KEY.LEFTMETA, KEY.LEFTCTRL, KEY.LEFTALT, KEY.RIGHT],
@@ -51,6 +53,31 @@ const COMBOS = {
     // Ctrl+Shift+arrow must not start a keyboard reorder (Q6).
     ctrlShiftDown: [KEY.LEFTCTRL, KEY.LEFTSHIFT, KEY.DOWN],
 };
+// Q8: product schema and default accelerator of the new-stack-left action.
+const PRODUCT_SCHEMA = 'org.gnome.shell.extensions.workspace-extender';
+const NEW_COLUMN_LEFT_KEY = 'move-to-new-column-left';
+const NEW_COLUMN_LEFT_DEFAULT = '<Super><Control><Shift>Left';
+// GNOME 51 schemas that hold keyboard shortcuts; scanned by name, plus every other
+// installed schema (some may be missing in a minimal session, which is reported).
+const KEYBINDING_SCHEMAS = ['org.gnome.desktop.wm.keybindings', 'org.gnome.mutter.keybindings',
+    'org.gnome.mutter.wayland.keybindings', 'org.gnome.shell.keybindings', 'org.gnome.settings-daemon.plugins.media-keys'];
+const MODIFIER_ALIASES = {primary: 'control', control: 'control', ctrl: 'control', ctl: 'control', shift: 'shift',
+    alt: 'alt', mod1: 'alt', super: 'super', mod4: 'super', meta: 'meta', hyper: 'hyper'};
+
+// Accelerator in a canonical form, so that different spellings of the same shortcut
+// compare equal: modifier aliases folded (<Primary> = <Control> = <Ctrl>, <Mod4> =
+// <Super>), modifiers in any order and case, key name case-insensitive (which can
+// only over-report a clash, never hide one). Gtk's parser is not available in the Shell.
+function canonicalAccelerator(accelerator) {
+    const modifiers = new Set();
+    let rest = accelerator.trim();
+    for (let match = /^<([^>]+)>/.exec(rest); match; match = /^<([^>]+)>/.exec(rest)) {
+        const name = match[1].trim().toLowerCase();
+        modifiers.add(MODIFIER_ALIASES[name] ?? name);
+        rest = rest.slice(match[0].length);
+    }
+    return `${[...modifiers].sort().map(name => `<${name}>`).join('')}${rest.trim().toLowerCase()}`;
+}
 
 export default class IntegrationProbe extends Extension {
     enable() {
@@ -64,6 +91,7 @@ export default class IntegrationProbe extends Extension {
         this._pending = new Map();
         this._cancelled = false;
         this._report = {shell: Config.PACKAGE_VERSION, steps: [], checks: []};
+        this._startedAt = GLib.get_monotonic_time();
         this._run(token).then(() => this._finish(runtime, true), error => {
             this._report.error = `${error}\n${error?.stack ?? ''}`;
             this._finish(runtime, false);
@@ -349,11 +377,19 @@ export default class IntegrationProbe extends Extension {
 
     // Visual evidence only (not a check): PNG of the top-left panel corner as base64.
     async _panelScreenshot(name) {
+        const [x, y] = Main.panel.statusArea.activities.get_transformed_position();
+        await this._screenshot(name, Math.floor(x) - 4, Math.floor(y), 160, Main.panel.height);
+    }
+
+    // Visual evidence only (not a check): PNG of a stage area as base64 in the report.
+    async _screenshot(name, x, y, width, height) {
         try {
-            const [x, y] = Main.panel.statusArea.activities.get_transformed_position();
+            const left = Math.max(0, Math.floor(x));
+            const top = Math.max(0, Math.floor(y));
             const stream = Gio.MemoryOutputStream.new_resizable();
-            await new Shell.Screenshot().screenshot_area(Math.max(0, Math.floor(x) - 4), Math.max(0, Math.floor(y)),
-                160, Main.panel.height, stream);
+            await new Shell.Screenshot().screenshot_area(left, top,
+                Math.max(1, Math.min(Math.ceil(width), global.stage.width - left)),
+                Math.max(1, Math.min(Math.ceil(height), global.stage.height - top)), stream);
             stream.close(null);
             this._report.screenshots ??= {};
             this._report.screenshots[name] = GLib.base64_encode(stream.steal_as_bytes().toArray());
@@ -837,8 +873,153 @@ export default class IntegrationProbe extends Extension {
                 delete liveBinding[method];
             }
         }
+        await this._newColumnLeftScenario(windows);
         this._check([...windows.values()].every(window => global.get_window_actors().some(a => a.meta_window === window)),
             'all probe windows still exist');
+    }
+
+    // Q8 (a): no installed schema default, GNOME 51's keybinding schemas included,
+    // uses the product's default accelerator for move-to-new-column-left.
+    _checkNewColumnLeftFree() {
+        const wanted = canonicalAccelerator(NEW_COLUMN_LEFT_DEFAULT);
+        this._check(canonicalAccelerator('<shift><Primary><super>left') === wanted &&
+            canonicalAccelerator('<Mod4><Ctrl><Shift>Left') === wanted &&
+            canonicalAccelerator('<Super><Shift>Left') !== wanted && canonicalAccelerator('<Super><Control><Shift>Right') !== wanted,
+        'Q8 shortcut: the accelerator normaliser folds aliases, order and case', wanted);
+        const users = schema => schema.list_keys().filter(key => {
+            const type = schema.get_key(key).get_value_type().dup_string();
+            if (type !== 'as' && type !== 's')
+                return false;
+            const value = schema.get_key(key).get_default_value().deepUnpack();
+            return (Array.isArray(value) ? value : [value]).some(accelerator => canonicalAccelerator(accelerator) === wanted);
+        }).map(key => `${schema.get_id()}::${key}`);
+        const source = Gio.SettingsSchemaSource.get_default();
+        const present = KEYBINDING_SCHEMAS.filter(id => source.lookup(id, true) !== null);
+        const missing = KEYBINDING_SCHEMAS.filter(id => !present.includes(id));
+        const [installed] = source.list_schemas(true);
+        const clashes = installed.filter(id => id !== PRODUCT_SCHEMA).flatMap(id => users(source.lookup(id, true)));
+        this._report.q8Shortcut = {wanted, present, missing, scannedSchemas: installed.length, clashes};
+        // Mutter's and the Shell's own schemas belong to every GNOME 51 session; the
+        // media keys of gnome-settings-daemon may be missing and are only reported.
+        this._check(KEYBINDING_SCHEMAS.slice(0, 4).every(id => present.includes(id) && installed.includes(id)),
+            'Q8 shortcut: the keybinding schemas of Mutter and the Shell are installed and scanned', {present, missing});
+        this._check(clashes.length === 0, `Q8 shortcut: no installed schema default uses ${NEW_COLUMN_LEFT_DEFAULT}`,
+            this._report.q8Shortcut);
+        // Positive control: the same scan finds the product's own default exactly once.
+        const product = Gio.SettingsSchemaSource.new_from_directory(`${Main.extensionManager.lookup(PRODUCT).path}/schemas`,
+            source, false).lookup(PRODUCT_SCHEMA, false);
+        const own = users(product);
+        this._check(own.length === 1 && own[0] === `${PRODUCT_SCHEMA}::${NEW_COLUMN_LEFT_KEY}`,
+            'Q8 shortcut: the scan finds the product default in exactly move-to-new-column-left (positive control)', own);
+    }
+
+    // M3 Q8: Super+Ctrl+Shift+Left puts the focused window into a new stack directly
+    // left of its own stack, before the first stack at native index 0, and follows it.
+    // Starts where the repeated presses above end: R | P | U,Q | S,T,V with P active.
+    async _newColumnLeftScenario(windows) {
+        const started = GLib.get_monotonic_time();
+        const binding = this._binding();
+        const manager = global.workspace_manager;
+        const focused = name => global.display.focus_window === windows.get(name);
+        this._checkNewColumnLeftFree();
+        this._checkModel('Q8 start', 'R / P / U,Q / S,T,V', 'R|P*|U|Q|S|T|V|_');
+
+        // Setup: two windows on one workspace in a middle stack (Q, T) and in the first
+        // stack (R, V). GNOME removes the workspaces T and V leave (both inactive).
+        const nativeQ = windows.get('Q').get_workspace();
+        windows.get('T').change_workspace(nativeQ);
+        this._check(await this._waitFor(() => this._layout() === 'R|P*|U|QT|S|V|_'),
+            'Q8 setup: T joins Q, GNOME removes T\'s emptied workspace', this._layout());
+        const nativeR = windows.get('R').get_workspace();
+        windows.get('V').change_workspace(nativeR);
+        this._check(await this._waitFor(() => this._layout() === 'RV|P*|U|QT|S|_'),
+            'Q8 setup: V joins R, GNOME removes V\'s emptied workspace', this._layout());
+        await this._wait(500);
+        this._checkModel('Q8 setup', 'RV / P / U,QT / S', 'RV|P*|U|QT|S|_');
+
+        // (b) From the top of the middle stack U,QT: Q goes into a new stack directly
+        // left of it; T stays on the source workspace.
+        // Q's workspace is not active: go there by keys first. Activating a window on
+        // another workspace with global.get_current_time() timed out in the VM
+        // (2026-12-07; Mutter's focus protection). Right lands on the stack's
+        // remembered place (lastPosition), which may be its base U; then up.
+        await this._press('right');
+        if (this._layout() === 'RV|P|U*|QT|S|_')
+            await this._step('up', 'RV|P|U|QT*|S|_');
+        this._check(this._layout() === 'RV|P|U|QT*|S|_', 'Q8 setup: keys reach Q\'s workspace (top of U,QT)', this._layout());
+        await this._focusAndStep(windows, 'Q', 'newColumnLeft', 'RV|P|Q*|U|T|S|_');
+        this._check(focused('Q') && windows.get('Q').get_workspace() !== nativeQ && windows.get('Q').get_workspace().active,
+            'Q8 middle stack: window and focus follow Q onto the new, active workspace',
+            {focus: this._names.get(global.display.focus_window) ?? null});
+        this._check(windows.get('T').get_workspace() === nativeQ, 'Q8 middle stack: the source workspace keeps T (same object)');
+        this._checkModel('Q8 middle stack', 'RV / P / Q / U,T / S', 'RV|P|Q*|U|T|S|_');
+
+        // (g) Default horizontal mode (last position) from and back to the new stack.
+        await this._step('left', 'RV|P*|Q|U|T|S|_');
+        await this._step('right', 'RV|P|Q*|U|T|S|_');
+        // U,T remembers the workspace that was active there (Q's old one, now T's).
+        await this._step('right', 'RV|P|Q|U|T*|S|_');
+        await this._step('left', 'RV|P|Q*|U|T|S|_');
+
+        // (c) From the first stack, which keeps R: the new workspace takes native index 0.
+        await this._step('left', 'RV|P*|Q|U|T|S|_');
+        await this._step('left', 'RV*|P|Q|U|T|S|_');
+        await this._focusAndStep(windows, 'V', 'newColumnLeft', 'V*|R|P|Q|U|T|S|_');
+        const model = binding.model;
+        const first = {activeIndex: manager.get_active_workspace_index(), order: model.nativeOrder,
+            active: model.snapshot.activeWorkspaceId, slot: model.snapshot.newColumnSlotId};
+        this._check(first.activeIndex === 0 && first.order[0] === first.active && first.slot !== null &&
+            first.order.at(-1) === first.slot && first.order.length === manager.n_workspaces,
+        'Q8 first stack: the new workspace is at native index 0, the new-stack slot stays last', first);
+        this._check(focused('V') && windows.get('R').get_workspace() === nativeR,
+            'Q8 first stack: focus follows V, R keeps its workspace (same object)',
+            {focus: this._names.get(global.display.focus_window) ?? null});
+        this._checkModel('Q8 first stack', 'V / R / P / Q / U,T / S', 'V*|R|P|Q|U|T|S|_');
+
+        // (d) V alone on a single-workspace stack: the new workspace is created at index 0,
+        // GNOME then removes the emptied one (expected, as for the right variant). The
+        // native layout reads the same, so the new Meta.Workspace object is the evidence.
+        const aloneV = windows.get('V').get_workspace();
+        const count = manager.n_workspaces;
+        await this._step('newColumnLeft', 'V*|R|P|Q|U|T|S|_');
+        // (e) after GNOME's cleanup and the binding's idle reconcile.
+        await this._wait(500);
+        this._check(windows.get('V').get_workspace() !== aloneV && manager.get_active_workspace_index() === 0 &&
+            manager.n_workspaces === count && focused('V'),
+        'Q8 single-workspace stack: V moves onto a new workspace at index 0, GNOME removes the emptied one, ' +
+            'no extra workspace', {count, now: manager.n_workspaces, active: manager.get_active_workspace_index()});
+        this._checkModel('Q8 single-workspace stack, stack count unchanged', 'V / R / P / Q / U,T / S', 'V*|R|P|Q|U|T|S|_');
+
+        // (f) A window on all workspaces: the shortcut reaches the binding and changes
+        // nothing. V is alone on the active workspace, which GNOME keeps while active.
+        const homeV = windows.get('V').get_workspace();
+        const before = {snapshot: JSON.stringify(binding.model.snapshot), count: manager.n_workspaces};
+        const original = binding.moveToNewColumnLeft;
+        const received = [];
+        binding.moveToNewColumnLeft = function (window, time) {
+            received.push(window);
+            return original.call(this, window, time);
+        };
+        try {
+            windows.get('V').stick();
+            await this._wait(500);
+            this._check(windows.get('V').is_on_all_workspaces() && focused('V'),
+                'Q8 all workspaces: V is on all workspaces (Meta.Window.stick) and focused');
+            await this._press('newColumnLeft');
+            this._check(received.length === 1 && received[0] === windows.get('V') && manager.n_workspaces === before.count &&
+                manager.get_active_workspace() === homeV && JSON.stringify(binding.model.snapshot) === before.snapshot,
+            'Q8 all workspaces: the shortcut reaches the binding with V and changes nothing',
+            {calls: received.length, count: manager.n_workspaces, active: manager.get_active_workspace_index()});
+        } finally {
+            delete binding.moveToNewColumnLeft;
+            windows.get('V').unstick();
+        }
+        await this._wait(500);
+        this._check(this._layout() === 'V*|R|P|Q|U|T|S|_' && windows.get('V').get_workspace() === homeV,
+            'Q8 all workspaces: after unstick V is back on its own workspace', this._layout());
+        this._checkModel('Q8 end', 'V / R / P / Q / U,T / S', 'V*|R|P|Q|U|T|S|_');
+        // Measured, for the session limit (SESSION_TIMEOUT in run.py).
+        this._report.q8Seconds = (GLib.get_monotonic_time() - started) / 1000000;
     }
 
     // ---- M3 P5a: stack map tiles ----
@@ -889,9 +1070,17 @@ export default class IntegrationProbe extends Extension {
         return apps;
     }
 
-    // Number label text and icon row children of a tile button.
+    // Number label and icon row anywhere in the tile (the number sits in a corner
+    // box overlaid on the centred icons since 2026-12-07).
     _tileParts(button) {
-        const children = button.get_child()?.get_children() ?? [];
+        const children = [];
+        const walk = actor => {
+            for (const child of actor.get_children()) {
+                children.push(child);
+                walk(child);
+            }
+        };
+        walk(button);
         const withClass = name => children.find(child => child instanceof St.Widget && child.has_style_class_name(name));
         return {
             number: withClass('workspace-extender-tile-number')?.text ?? null,
@@ -899,11 +1088,121 @@ export default class IntegrationProbe extends Extension {
         };
     }
 
+    // Q7: active-desktop bars anywhere in a tile button's child tree.
+    _activeBars(button) {
+        const found = [];
+        const walk = actor => {
+            for (const child of actor.get_children()) {
+                if (child instanceof St.Widget && child.has_style_class_name('workspace-extender-tile-active-bar'))
+                    found.push(child);
+                walk(child);
+            }
+        };
+        walk(button);
+        return found;
+    }
+
+    // Direct child of a tile's content box with a style class, or null.
+    // First descendant of a tile button with the style class (depth first).
+    _tileChild(button, styleClass) {
+        for (const child of button.get_children()) {
+            if (child instanceof St.Widget && child.has_style_class_name(styleClass))
+                return child;
+            const found = this._tileChild(child, styleClass);
+            if (found)
+                return found;
+        }
+        return null;
+    }
+
+    // Offset of a descendant within a tile button, summed from the allocation boxes.
+    _offsetIn(button, actor) {
+        let x = 0;
+        let y = 0;
+        for (let current = actor; current && current !== button; current = current.get_parent()) {
+            const box = current.get_allocation_box();
+            x += box.x1;
+            y += box.y1;
+        }
+        return [x, y];
+    }
+
+    // Q7: exactly the active tile (snapshot) has one bar, and the bar does not move the
+    // icon row: same y offset within the tile for active and inactive tiles of equal size.
+    async _checkActiveCues(name) {
+        const view = this._view();
+        const activeId = this._binding().model.snapshot.activeWorkspaceId;
+        await this._waitFor(() => view.layout.tiles.every(tile => {
+            const button = view.tiles.get(tile.workspaceId);
+            return button?.has_allocation() && this._tileChild(button, 'workspace-extender-tile-icons')?.has_allocation();
+        }), 2000);
+        const rows = view.layout.tiles.map(tile => {
+            const button = view.tiles.get(tile.workspaceId);
+            const icons = this._tileChild(button, 'workspace-extender-tile-icons');
+            const number = this._tileChild(button, 'workspace-extender-tile-number');
+            return {name: this._wsName(tile.workspaceId), active: tile.workspaceId === activeId,
+                size: `${tile.width}x${tile.height}`, bars: this._activeBars(button).length,
+                iconsY: icons?.has_allocation() ? this._offsetIn(button, icons)[1] : null,
+                // Vertical distance between the icon row's centre and the tile's centre.
+                iconsCentreOffset: icons?.has_allocation()
+                    ? this._offsetIn(button, icons)[1] + icons.height / 2 - tile.height / 2 : null,
+                numberX: number?.has_allocation() ? this._offsetIn(button, number)[0] : null,
+                numberY: number?.has_allocation() ? this._offsetIn(button, number)[1] : null};
+        });
+        const active = rows.filter(row => row.active);
+        const withBars = rows.filter(row => row.bars > 0);
+        this._check(active.length === 1 && withBars.length === 1 && withBars[0].active && withBars[0].bars === 1,
+            `map active cue (Q7): ${name}: exactly the active tile has one active bar`, rows);
+        const peers = rows.filter(row => !row.active && active.length === 1 && row.size === active[0].size);
+        this._check(active.length === 1 && active[0].iconsY !== null && peers.length > 0 &&
+            peers.every(row => row.iconsY !== null && Math.abs(row.iconsY - active[0].iconsY) <= 1),
+        `map active cue (Q7): ${name}: icon row at the same height in active and inactive tiles of equal size`, rows);
+        this._check(rows.every(row => row.iconsCentreOffset !== null && Math.abs(row.iconsCentreOffset) <= 1),
+            `map active cue (Q7): ${name}: icons centred vertically on every tile (±1 px), independent of number and bar`, rows);
+        // Border 4 + tile padding 2 + inner padding 4 = 10 px inset (stylesheet.css).
+        this._check(rows.every(row => row.numberX !== null && row.numberY !== null && row.numberX <= 12 && row.numberY <= 12),
+            `map active cue (Q7): ${name}: the number sits in the tile's top-left corner on every tile`, rows);
+    }
+
+    // Q7: focus ring of a tile, read from the resolved theme node of its content box.
+    _focusRing(id) {
+        const button = this._view()?.tiles.get(id);
+        const content = button?.get_child();
+        if (!(content instanceof St.Widget) || !content.has_style_class_name('workspace-extender-tile-content'))
+            return {content: false};
+        const node = content.get_theme_node();
+        const background = node.get_background_color();
+        const shadow = node.get_box_shadow();
+        return {content: true, backgroundAlpha: background.alpha,
+            shadow: shadow ? {inset: shadow.inset, spread: shadow.spread, blur: shadow.blur, alpha: shadow.color.alpha} : null};
+    }
+
+    // St paints an inset box-shadow only over a background that is not fully
+    // transparent (review finding); so the focused content box needs both.
+    _checkFocusRing(name, id) {
+        const focused = this._focusRing(id);
+        const others = [...this._view().tiles.keys()].filter(key => key !== id)
+            .map(key => ({name: this._wsName(key), ...this._focusRing(key)}));
+        this._check(focused.content && focused.backgroundAlpha > 0 && focused.shadow?.inset === true &&
+            focused.shadow.spread > 0 && focused.shadow.alpha > 0 &&
+            others.every(other => other.content && other.shadow === null),
+        `map focus ring (Q7): ${name}: focused content box has an inset ring over a non-transparent background, ` +
+            'other tiles have none', {focused: {name: this._wsName(id), ...focused}, others});
+    }
+
+    // Illustration only (not a check): the visible part of the map as PNG.
+    async _mapScreenshot(name) {
+        const actor = this._view().actor;
+        const [x, y] = actor.get_transformed_position();
+        const [width, height] = actor.get_transformed_size();
+        await this._screenshot(name, x, y, width, height);
+    }
+
     // Differences between the drawn tiles and the binding's current snapshot, by
     // aspect; all lists empty means the map shows exactly the snapshot.
     _mapProblems() {
         const view = this._view();
-        const problems = {placement: [], labels: [], active: [], icons: []};
+        const problems = {placement: [], labels: [], active: [], activeBar: [], icons: []};
         if (!view?.layout) {
             problems.placement.push('no drawing');
             return problems;
@@ -925,11 +1224,16 @@ export default class IntegrationProbe extends Extension {
                 return;
             }
             const parts = this._tileParts(button);
-            const accessible = `Stack ${c + 1} of ${columns.length}, workspace ${r + 1} of ${column.workspaceIds.length}`;
+            // Q7: only the active tile (from the snapshot) carries ", current".
+            const accessible = `Stack ${c + 1} of ${columns.length}, workspace ${r + 1} of ${column.workspaceIds.length}` +
+                (id === activeId ? ', current' : '');
             if (button.accessible_name !== accessible || parts.number !== String(r + 1))
                 problems.labels.push({name, accessible: button.accessible_name, expected: accessible, number: parts.number});
             if (button.has_style_class_name('active') !== (id === activeId))
                 problems.active.push({name, active: button.has_style_class_name('active')});
+            const bars = this._activeBars(button).length;
+            if (bars !== (id === activeId ? 1 : 0))
+                problems.activeBar.push({name, bars, active: id === activeId});
             const apps = this._appsOf(id).length;
             const expected = apps > MAP_MAX_ICONS ? MAP_MAX_ICONS : apps;
             if (parts.icons?.length !== expected)
@@ -1078,16 +1382,20 @@ export default class IntegrationProbe extends Extension {
             problems.placement.length > 0 ? problems.placement : this._mapRecord());
         this._checkFloor('4/2/1');
         this._check(problems.labels.length === 0,
-            'map tiles: number is the position in the stack; accessible name "Stack c of n, workspace r of m"', problems.labels);
+            'map tiles: number is the position in the stack; accessible name "Stack c of n, workspace r of m" ' +
+            '(", current" only on the active tile)', problems.labels);
         const tileQ = this._view().tiles.get(id('Q'));
         const partsQ = this._tileParts(tileQ);
-        this._check(tileQ.accessible_name === 'Stack 1 of 3, workspace 4 of 4' && partsQ.number === '4',
-            'map tiles: Q reads "Stack 1 of 3, workspace 4 of 4" with number 4',
+        this._check(tileQ.accessible_name === 'Stack 1 of 3, workspace 4 of 4, current' && partsQ.number === '4',
+            'map tiles: active Q reads "Stack 1 of 3, workspace 4 of 4, current" with number 4',
             {accessible: tileQ.accessible_name, number: partsQ.number});
         const activeTiles = [...this._view().tiles].filter(([, button]) => button.has_style_class_name('active'))
             .map(([key]) => this._wsName(key));
         this._check(problems.active.length === 0 && activeTiles.length === 1 && activeTiles[0] === 'Q',
             'map tiles: exactly the tile of active Q has class active', activeTiles);
+        this._check(problems.activeBar.length === 0 && this._activeBars(tileQ).length === 1,
+            'map tiles: exactly the tile of active Q has one active bar (Q7)', problems.activeBar);
+        await this._checkActiveCues('first entry, Q active');
         const iconRows = [...this._view().tiles].map(([key, button]) => {
             const icons = this._tileParts(button).icons;
             return {name: this._wsName(key), icons: icons?.length ?? null, kinds: icons?.map(icon => icon.constructor.name) ?? null,
@@ -1111,6 +1419,8 @@ export default class IntegrationProbe extends Extension {
         await this._focusMap();
         this._checkFocus('keyboard focus enters the map on active Q', id('Q'));
         this._checkVisible('Q fully visible after focus entry', id('Q'));
+        this._checkFocusRing('active Q focused', id('Q'));
+        await this._mapScreenshot('mapActiveFocused');
         for (const [combo, from, to, note] of [
             ['arrowRight', 'Q', 'T', 'height limited to the top of stack 2'],
             ['arrowRight', 'T', 'V', 'height limited to the top of stack 3'],
@@ -1130,6 +1440,12 @@ export default class IntegrationProbe extends Extension {
             this._checkVisible(`${name}: tile fully visible`, id(to));
             if (from === to)
                 this._checkOv(`${name}: map stays open`, {map: true, stage: 2});
+            if (from === 'Q' && to === 'T') {
+                // Q7: active (Q) and focused (T) tiles differ; each keeps its own cue.
+                this._checkFocusRing('T focused while Q is active', id('T'));
+                this._checkMapMatches('focus on T leaves label, class and bar on active Q');
+                await this._mapScreenshot('mapActiveAndFocusDiffer');
+            }
         }
 
         // (c) Return on the focused tile activates its workspace and closes the overview.
@@ -1146,6 +1462,7 @@ export default class IntegrationProbe extends Extension {
         this._checkOv('map: Super+Alt+Up shows the map again', {map: true, stage: 2});
         await this._waitFor(() => Object.values(this._mapProblems()).every(list => list.length === 0));
         this._checkMapMatches('re-entry shows the current snapshot with P active');
+        await this._checkActiveCues('re-entry after activating P');
         const reentry = this._view().actor.vadjustment;
         const reentryFloor = reentry.upper > reentry.page_size ? reentry.upper - reentry.page_size : 0;
         this._check(Math.abs(reentry.value - reentryFloor) <= 1, 'map scroll: re-entry starts at the floor',
@@ -1168,7 +1485,9 @@ export default class IntegrationProbe extends Extension {
         this._check(this._view().tiles.size === 7, 'map live: still seven tiles after moving V', this._mapRecord());
         this._checkMapMatches('tiles follow the snapshot after moving V');
         await this._checkFloorAfterRedraw('after moving V (4/3)');
+        await this._checkActiveCues('live redraw after moving V');
         this._checkFocus('focus stays on the same workspace (P) across the redraw', focusBefore);
+        this._checkFocusRing('P focused after the live redraw', focusBefore);
 
         // (f) Window change while open: S joins R; GNOME removes S's emptied workspace.
         windows.get('S').change_workspace(windows.get('R').get_workspace());
@@ -1345,6 +1664,7 @@ export default class IntegrationProbe extends Extension {
             Object.values(this._mapProblems()).every(list => list.length === 0)),
         'map lifecycle: tiles rebuilt for the current snapshot after re-enable', this._mapRecord());
         this._checkMapMatches('after re-enable');
+        await this._checkActiveCues('after re-enable');
         await this._focusMap();
         this._checkFocus('after re-enable: keyboard focus enters on active P', id('P'));
         await this._closeOverview();
@@ -2407,6 +2727,8 @@ export default class IntegrationProbe extends Extension {
         this._cleanup();
         this._report.passed = passed;
         this._report.productState = this._productState();
+        // Probe run time from enable(), for the session limit (SESSION_TIMEOUT in run.py).
+        this._report.elapsedSeconds = (GLib.get_monotonic_time() - this._startedAt) / 1000000;
         GLib.file_set_contents(`${runtime}/result.json`, JSON.stringify(this._report, null, 2));
     }
 

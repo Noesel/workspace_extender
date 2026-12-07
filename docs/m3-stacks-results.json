@@ -231,6 +231,81 @@
       "combo": "left",
       "expected": "R|P*|U|Q|S|T|V|_",
       "layout": "R|P*|U|Q|S|T|V|_"
+    },
+    {
+      "combo": "newTop",
+      "expected": "R|P*|U|Q|S|T|V|_",
+      "layout": "R|P*|U|Q|S|T|V|_"
+    },
+    {
+      "combo": "newTop",
+      "expected": "R|P*|U|Q|S|T|V|_",
+      "layout": "R|P*|U|Q|S|T|V|_"
+    },
+    {
+      "combo": "newTop",
+      "expected": "R|P*|U|Q|S|T|V|_",
+      "layout": "R|P*|U|Q|S|T|V|_"
+    },
+    {
+      "combo": "newColumnRight",
+      "expected": "R|P*|U|Q|S|T|V|_",
+      "layout": "R|P*|U|Q|S|T|V|_"
+    },
+    {
+      "combo": "newColumnRight",
+      "expected": "R|P*|U|Q|S|T|V|_",
+      "layout": "R|P*|U|Q|S|T|V|_"
+    },
+    {
+      "combo": "newColumnRight",
+      "expected": "R|P*|U|Q|S|T|V|_",
+      "layout": "R|P*|U|Q|S|T|V|_"
+    },
+    {
+      "combo": "newColumnLeft",
+      "expected": "RV|P|Q*|U|T|S|_",
+      "layout": "RV|P|Q*|U|T|S|_"
+    },
+    {
+      "combo": "left",
+      "expected": "RV|P*|Q|U|T|S|_",
+      "layout": "RV|P*|Q|U|T|S|_"
+    },
+    {
+      "combo": "right",
+      "expected": "RV|P|Q*|U|T|S|_",
+      "layout": "RV|P|Q*|U|T|S|_"
+    },
+    {
+      "combo": "right",
+      "expected": "RV|P|Q|U|T*|S|_",
+      "layout": "RV|P|Q|U|T*|S|_"
+    },
+    {
+      "combo": "left",
+      "expected": "RV|P|Q*|U|T|S|_",
+      "layout": "RV|P|Q*|U|T|S|_"
+    },
+    {
+      "combo": "left",
+      "expected": "RV|P*|Q|U|T|S|_",
+      "layout": "RV|P*|Q|U|T|S|_"
+    },
+    {
+      "combo": "left",
+      "expected": "RV*|P|Q|U|T|S|_",
+      "layout": "RV*|P|Q|U|T|S|_"
+    },
+    {
+      "combo": "newColumnLeft",
+      "expected": "V*|R|P|Q|U|T|S|_",
+      "layout": "V*|R|P|Q|U|T|S|_"
+    },
+    {
+      "combo": "newColumnLeft",
+      "expected": "V*|R|P|Q|U|T|S|_",
+      "layout": "V*|R|P|Q|U|T|S|_"
     }
   ],
   "checks": [
@@ -708,18 +783,372 @@
       "detail": "R|P*|U|Q|S|T|V|_"
     },
     {
+      "name": "newTop -> R|P*|U|Q|S|T|V|_",
+      "passed": true,
+      "detail": "R|P*|U|Q|S|T|V|_"
+    },
+    {
+      "name": "newTop: repeated press 1 reaches the binding with P",
+      "passed": true,
+      "detail": 1
+    },
+    {
+      "name": "newTop: repeated press 1 preserves window focus",
+      "passed": true
+    },
+    {
+      "name": "newTop -> R|P*|U|Q|S|T|V|_",
+      "passed": true,
+      "detail": "R|P*|U|Q|S|T|V|_"
+    },
+    {
+      "name": "newTop: repeated press 2 reaches the binding with P",
+      "passed": true,
+      "detail": 2
+    },
+    {
+      "name": "newTop: repeated press 2 preserves window focus",
+      "passed": true
+    },
+    {
+      "name": "newTop -> R|P*|U|Q|S|T|V|_",
+      "passed": true,
+      "detail": "R|P*|U|Q|S|T|V|_"
+    },
+    {
+      "name": "newTop: repeated press 3 reaches the binding with P",
+      "passed": true,
+      "detail": 3
+    },
+    {
+      "name": "newTop: repeated press 3 preserves window focus",
+      "passed": true
+    },
+    {
+      "name": "newColumnRight -> R|P*|U|Q|S|T|V|_",
+      "passed": true,
+      "detail": "R|P*|U|Q|S|T|V|_"
+    },
+    {
+      "name": "newColumnRight: repeated press 1 reaches the binding with P",
+      "passed": true,
+      "detail": 1
+    },
+    {
+      "name": "newColumnRight: repeated press 1 preserves window focus",
+      "passed": true
+    },
+    {
+      "name": "newColumnRight -> R|P*|U|Q|S|T|V|_",
+      "passed": true,
+      "detail": "R|P*|U|Q|S|T|V|_"
+    },
+    {
+      "name": "newColumnRight: repeated press 2 reaches the binding with P",
+      "passed": true,
+      "detail": 2
+    },
+    {
+      "name": "newColumnRight: repeated press 2 preserves window focus",
+      "passed": true
+    },
+    {
+      "name": "newColumnRight -> R|P*|U|Q|S|T|V|_",
+      "passed": true,
+      "detail": "R|P*|U|Q|S|T|V|_"
+    },
+    {
+      "name": "newColumnRight: repeated press 3 reaches the binding with P",
+      "passed": true,
+      "detail": 3
+    },
+    {
+      "name": "newColumnRight: repeated press 3 preserves window focus",
+      "passed": true
+    },
+    {
+      "name": "Q8 shortcut: the accelerator normaliser folds aliases, order and case",
+      "passed": true,
+      "detail": "<control><shift><super>left"
+    },
+    {
+      "name": "Q8 shortcut: the keybinding schemas of Mutter and the Shell are installed and scanned",
+      "passed": true,
+      "detail": {
+        "present": [
+          "org.gnome.desktop.wm.keybindings",
+          "org.gnome.mutter.keybindings",
+          "org.gnome.mutter.wayland.keybindings",
+          "org.gnome.shell.keybindings",
+          "org.gnome.settings-daemon.plugins.media-keys"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "name": "Q8 shortcut: no installed schema default uses <Super><Control><Shift>Left",
+      "passed": true,
+      "detail": {
+        "wanted": "<control><shift><super>left",
+        "present": [
+          "org.gnome.desktop.wm.keybindings",
+          "org.gnome.mutter.keybindings",
+          "org.gnome.mutter.wayland.keybindings",
+          "org.gnome.shell.keybindings",
+          "org.gnome.settings-daemon.plugins.media-keys"
+        ],
+        "missing": [],
+        "scannedSchemas": 170,
+        "clashes": []
+      }
+    },
+    {
+      "name": "Q8 shortcut: the scan finds the product default in exactly move-to-new-column-left (positive control)",
+      "passed": true,
+      "detail": [
+        "org.gnome.shell.extensions.workspace-extender::move-to-new-column-left"
+      ]
+    },
+    {
+      "name": "Q8 start: stacks R / P / U,Q / S,T,V, native R|P*|U|Q|S|T|V|_",
+      "passed": true,
+      "detail": {
+        "stacks": "R / P / U,Q / S,T,V",
+        "layout": "R|P*|U|Q|S|T|V|_"
+      }
+    },
+    {
+      "name": "native order equals the model: Q8 start",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "name": "Q8 setup: T joins Q, GNOME removes T's emptied workspace",
+      "passed": true,
+      "detail": "R|P*|U|QT|S|V|_"
+    },
+    {
+      "name": "Q8 setup: V joins R, GNOME removes V's emptied workspace",
+      "passed": true,
+      "detail": "RV|P*|U|QT|S|_"
+    },
+    {
+      "name": "Q8 setup: stacks RV / P / U,QT / S, native RV|P*|U|QT|S|_",
+      "passed": true,
+      "detail": {
+        "stacks": "RV / P / U,QT / S",
+        "layout": "RV|P*|U|QT|S|_"
+      }
+    },
+    {
+      "name": "native order equals the model: Q8 setup",
+      "passed": true,
+      "detail": 6
+    },
+    {
+      "name": "Q8 setup: keys reach Q's workspace (top of U,QT)",
+      "passed": true,
+      "detail": "RV|P|U|QT*|S|_"
+    },
+    {
+      "name": "Q still focused",
+      "passed": true,
+      "detail": "Q"
+    },
+    {
+      "name": "newColumnLeft -> RV|P|Q*|U|T|S|_",
+      "passed": true,
+      "detail": "RV|P|Q*|U|T|S|_"
+    },
+    {
+      "name": "Q8 middle stack: window and focus follow Q onto the new, active workspace",
+      "passed": true,
+      "detail": {
+        "focus": "Q"
+      }
+    },
+    {
+      "name": "Q8 middle stack: the source workspace keeps T (same object)",
+      "passed": true
+    },
+    {
+      "name": "Q8 middle stack: stacks RV / P / Q / U,T / S, native RV|P|Q*|U|T|S|_",
+      "passed": true,
+      "detail": {
+        "stacks": "RV / P / Q / U,T / S",
+        "layout": "RV|P|Q*|U|T|S|_"
+      }
+    },
+    {
+      "name": "native order equals the model: Q8 middle stack",
+      "passed": true,
+      "detail": 7
+    },
+    {
+      "name": "left -> RV|P*|Q|U|T|S|_",
+      "passed": true,
+      "detail": "RV|P*|Q|U|T|S|_"
+    },
+    {
+      "name": "right -> RV|P|Q*|U|T|S|_",
+      "passed": true,
+      "detail": "RV|P|Q*|U|T|S|_"
+    },
+    {
+      "name": "right -> RV|P|Q|U|T*|S|_",
+      "passed": true,
+      "detail": "RV|P|Q|U|T*|S|_"
+    },
+    {
+      "name": "left -> RV|P|Q*|U|T|S|_",
+      "passed": true,
+      "detail": "RV|P|Q*|U|T|S|_"
+    },
+    {
+      "name": "left -> RV|P*|Q|U|T|S|_",
+      "passed": true,
+      "detail": "RV|P*|Q|U|T|S|_"
+    },
+    {
+      "name": "left -> RV*|P|Q|U|T|S|_",
+      "passed": true,
+      "detail": "RV*|P|Q|U|T|S|_"
+    },
+    {
+      "name": "V still focused",
+      "passed": true,
+      "detail": "V"
+    },
+    {
+      "name": "newColumnLeft -> V*|R|P|Q|U|T|S|_",
+      "passed": true,
+      "detail": "V*|R|P|Q|U|T|S|_"
+    },
+    {
+      "name": "Q8 first stack: the new workspace is at native index 0, the new-stack slot stays last",
+      "passed": true,
+      "detail": {
+        "activeIndex": 0,
+        "order": [
+          "workspace-16",
+          "workspace-7",
+          "workspace-14",
+          "workspace-15",
+          "workspace-4",
+          "workspace-11",
+          "workspace-6",
+          "workspace-10"
+        ],
+        "active": "workspace-16",
+        "slot": "workspace-10"
+      }
+    },
+    {
+      "name": "Q8 first stack: focus follows V, R keeps its workspace (same object)",
+      "passed": true,
+      "detail": {
+        "focus": "V"
+      }
+    },
+    {
+      "name": "Q8 first stack: stacks V / R / P / Q / U,T / S, native V*|R|P|Q|U|T|S|_",
+      "passed": true,
+      "detail": {
+        "stacks": "V / R / P / Q / U,T / S",
+        "layout": "V*|R|P|Q|U|T|S|_"
+      }
+    },
+    {
+      "name": "native order equals the model: Q8 first stack",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "name": "newColumnLeft -> V*|R|P|Q|U|T|S|_",
+      "passed": true,
+      "detail": "V*|R|P|Q|U|T|S|_"
+    },
+    {
+      "name": "Q8 single-workspace stack: V moves onto a new workspace at index 0, GNOME removes the emptied one, no extra workspace",
+      "passed": true,
+      "detail": {
+        "count": 8,
+        "now": 8,
+        "active": 0
+      }
+    },
+    {
+      "name": "Q8 single-workspace stack, stack count unchanged: stacks V / R / P / Q / U,T / S, native V*|R|P|Q|U|T|S|_",
+      "passed": true,
+      "detail": {
+        "stacks": "V / R / P / Q / U,T / S",
+        "layout": "V*|R|P|Q|U|T|S|_"
+      }
+    },
+    {
+      "name": "native order equals the model: Q8 single-workspace stack, stack count unchanged",
+      "passed": true,
+      "detail": 8
+    },
+    {
+      "name": "Q8 all workspaces: V is on all workspaces (Meta.Window.stick) and focused",
+      "passed": true
+    },
+    {
+      "name": "Q8 all workspaces: the shortcut reaches the binding with V and changes nothing",
+      "passed": true,
+      "detail": {
+        "calls": 1,
+        "count": 8,
+        "active": 0
+      }
+    },
+    {
+      "name": "Q8 all workspaces: after unstick V is back on its own workspace",
+      "passed": true,
+      "detail": "V*|R|P|Q|U|T|S|_"
+    },
+    {
+      "name": "Q8 end: stacks V / R / P / Q / U,T / S, native V*|R|P|Q|U|T|S|_",
+      "passed": true,
+      "detail": {
+        "stacks": "V / R / P / Q / U,T / S",
+        "layout": "V*|R|P|Q|U|T|S|_"
+      }
+    },
+    {
+      "name": "native order equals the model: Q8 end",
+      "passed": true,
+      "detail": 8
+    },
+    {
       "name": "all probe windows still exist",
       "passed": true
     }
   ],
   "mode": "stacks",
   "start": "PQRSTUV*|_",
+  "q8Shortcut": {
+    "wanted": "<control><shift><super>left",
+    "present": [
+      "org.gnome.desktop.wm.keybindings",
+      "org.gnome.mutter.keybindings",
+      "org.gnome.mutter.wayland.keybindings",
+      "org.gnome.shell.keybindings",
+      "org.gnome.settings-daemon.plugins.media-keys"
+    ],
+    "missing": [],
+    "scannedSchemas": 170,
+    "clashes": []
+  },
+  "q8Seconds": 11.240784,
   "passed": true,
   "productState": 1,
+  "elapsedSeconds": 52.567348,
   "clientAliveAtCompletion": true,
   "productLog": [],
   "runtime": {
-    "completedUtc": "2026-12-06T11:05:27.013952+00:00",
+    "completedUtc": "2026-12-07T00:14:49.508725+00:00",
     "shell": "GNOME Shell 51.0",
     "gjs": "gjs 1.90.0",
     "packages": [
@@ -736,8 +1165,8 @@
     "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
     "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
     "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
-    "build/workspace-extender@local.invalid.shell-extension.zip": "07b916a0ccb8bbf553acf5c6b66f6b189e6a9e0a00ed2246b36e3ae9aa089ff3",
-    "experiments/m2-integration/extension/extension.js": "70dba61f2d1d823e4b178dc859462b43b9e7f83047ee76a64bfdb3232e69d30f",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "0129bbf550df59e1f7b98fd84fa6b4fcdbbe350bf99e7021195492225529ab52",
+    "experiments/m2-integration/extension/extension.js": "ad463a5cfe9d51e8651139b3b3c14e6f4ef14044a7c476329d4cf9e2291bf16d",
     "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
   },
   "screenshotFiles": {

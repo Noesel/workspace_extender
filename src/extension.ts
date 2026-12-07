@@ -62,6 +62,8 @@ export default class WorkspaceExtender extends Extension {
             keybindings.enable((direction, window, time) => binding.navigate(direction, window, time));
             keybindings.addOwn('move-to-new-column-right', settings,
                 (window, time) => binding.moveToNewColumnRight(window, time));
+            keybindings.addOwn('move-to-new-column-left', settings,
+                (window, time) => binding.moveToNewColumnLeft(window, time));
             keybindings.addOwn('move-to-new-workspace-top', settings,
                 (window, time) => binding.moveToNewTop(window, time));
             keybindings.addOwn('move-column-left', settings, () => binding.moveActiveColumn('left'), false);

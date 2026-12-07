@@ -30,7 +30,7 @@ M3-P5-Variante (Kacheln der Stapelkarte): `python3 experiments/m2-integration/ru
 
 Zweimal Super nutzt dieser Lauf nicht. Ob ein zweites Super auf die zweite Stufe schaltet, ist GNOMEs eigene Regel und kein Verhalten der Extension (Overlay-Key-Handler in `overviewControls.js`, GNOME 51.1): Mit eingeschalteten St-Animationen schaltet Super nur, solange der Öffnungsübergang läuft; mit ausgeschalteten nur, wenn die Übersicht sichtbar ist und der zweite Druck innerhalb von `Overview.ANIMATION_TIME` nach dem ersten kommt. Im `--map`-Lauf (Animationen aus, VM, 2026-12-05) erreichte der doppelte Druck des Probe-Helpers die zweite Stufe nicht; die Ursache ist nicht weiter untersucht (vermutlich Timing unter Last). `--overview` prüft diesen Einstieg mit und ohne erzwungene Animationen. Geprüft werden:
 
-- Kacheln: Spalte und Zeile je Desktop wie im Snapshot, gemeinsamer Boden (Layout, Zuteilung der Kachel-Actors und Bühnenposition), x wächst mit dem Stapel, y fällt mit der Zeile – beim ersten Einstieg, nach den Live-Änderungen und nach der Teilung des hohen Stapels; Nummer und Bezeichnung (`Stack c of n, workspace r of m`), Klasse `active` nur auf der aktiven Kachel, ein Symbol je App in der Symbolzeile (erwartete Anzahl über GNOMEs `Shell.WindowTracker` aus den Fenstern von `windowsOf` berechnet).
+- Kacheln: Spalte und Zeile je Desktop wie im Snapshot, gemeinsamer Boden (Layout, Zuteilung der Kachel-Actors und Bühnenposition), x wächst mit dem Stapel, y fällt mit der Zeile – beim ersten Einstieg, nach den Live-Änderungen und nach der Teilung des hohen Stapels; Nummer und Bezeichnung (`Stack c of n, workspace r of m`, auf der aktiven Kachel mit dem Zusatz `, current`), Klasse `active` und Aktiv-Balken nur auf der aktiven Kachel, ein Symbol je App in der Symbolzeile (erwartete Anzahl über GNOMEs `Shell.WindowTracker` aus den Fenstern von `windowsOf` berechnet).
 - Tastatur: Pfeiltasten nach `neighbourTile` auf 4/2/1 einschließlich der Ränder (rechts, links, oben, Basis), nach jedem Schritt vollständig sichtbare Kachel (über die Scroll-Adjustments und zusätzlich über die Bühnenposition gegen die ScrollView); Return wählt den Desktop und schließt die Übersicht.
 - Scrollen: Jeder Einstieg beginnt am Boden und zeigt die aktive Kachel, auch beim Wiedereinstieg in einer späteren Übersichtssitzung. Ein Stapel aus sechs Desktops ist höher als der 800×600-Bildschirm; Hochlaufen bis zum Rand, Suche per `z` (die Karte ist währenddessen nicht gemappt, Stufe zwei und Karte als Inhalt bleiben) und zurück per Escape behalten die Scrollposition. Ein Neuzeichnen während des Überlaufs behält den Abstand zum Boden; dass dafür Platz bleibt und der Inhalt nach der Teilung noch überläuft, sind Vorbedingungen, deren Verletzung den Lauf scheitern lässt.
 - Live-Aktualisierung bei geöffneter Karte: Verschieben per Anbindung, ein Fensterwechsel, nach dem GNOME den geleerten Desktop entfernt (S zu R), und ein Fensterwechsel zwischen zwei Desktops, die beide belegt bleiben (S von R zu Q). Beim letzten ändert sich der Snapshot nicht; das Neuzeichnen kommt nur über die Fenstermeldungen der Anbindung (`subscribeWindows`). Weil alle Fenster zu einer App gehören, zeigen die Symbolzahlen das nicht; geprüft wird stattdessen, dass Qs Kachel-Button ein neues Objekt ist (nur Identitätsvergleich), nachdem eine Kontrollpause ohne Änderung kein Neuzeichnen ausgelöst hat, sowie `windowsOf` für beide Desktops. Fokus bleibt beim selben Desktop.
@@ -72,3 +72,80 @@ Animationen den Kachelfokus auch nach vollständigem Unmapping der Suchansicht
 und weiterer Wartezeit. Das reproduziert den späten Fokus-Reset aus
 `SearchController.vfunc_unmap()`, den der animationslose `--map`-Lauf nicht
 nachweist. Vor der Korrektur: Fokus und Bühnenfokus `null`, Prüfung fehlgeschlagen.
+
+### Nacharbeit Q7 und Q8 (2026-12-07)
+
+Entscheidungen Q7 und Q8 im [M3-Plan](../../docs/m3-plan.md#entscheidungen-und-offene-punkte). Erwartungen
+berechnet der Probe-Helper aus dem Snapshot (aktive ID) oder trägt sie fest ein, nicht
+aus dem Produkt.
+
+`--map` (Q7, aktiver Desktop gegen Tastaturfokus):
+
+- Bezeichnung: Nur die aktive Kachel endet auf `, current`; die übrigen Bezeichnungen
+  bleiben `Stack c of n, workspace r of m`. Das gilt in jeder Prüfung, die Kacheln
+  mit dem Snapshot vergleicht, auch in `--reorder`.
+- Aktiv-Balken: Genau die aktive Kachel hat im Kindbaum ihres Buttons genau ein
+  `St.Widget` mit der Klasse `workspace-extender-tile-active-bar`, keine andere Kachel
+  hat eines. Als eigener Aspekt (`activeBar`) in jedem Kachelvergleich, also auch nach
+  der Aktivierung von P, nach jedem Neuzeichnen und nach dem Wiedereinschalten.
+- Keine Verschiebung: Die Symbolzeile (`workspace-extender-tile-icons`) liegt in
+  aktiven und inaktiven Kacheln gleicher Größe auf derselben Höhe (Summe der
+  Zuteilungen bis zum Button, ±1 px). Geprüft beim ersten Einstieg (Q aktiv), beim
+  Wiedereinstieg (P aktiv), nach dem Neuzeichnen durch das Verschieben von V und nach
+  dem Wiedereinschalten.
+- Fokusring: Am aufgelösten Theme-Knoten (`get_theme_node()`) des inneren Kastens
+  (`workspace-extender-tile-content`) der fokussierten Kachel ist die
+  Hintergrundfarbe nicht voll transparent (`get_background_color().alpha > 0`) und
+  `get_box_shadow()` ein Schatten mit `inset`, Breite (`spread`) und Deckkraft größer
+  null; die inneren Kästen der übrigen Kacheln haben keinen Schatten. St zeichnet einen
+  inneren Schatten nur über einem Hintergrund, der nicht voll transparent ist. Geprüft
+  mit Fokus auf der aktiven Kachel Q, mit Fokus auf T bei aktivem Q (dann zusätzlich
+  Bezeichnung, Klasse und Balken weiter auf Q) und nach dem Neuzeichnen mit Fokus auf P.
+- Aufnahmen: `screenshots.mapActiveFocused` (aktive Kachel fokussiert) und
+  `screenshots.mapActiveAndFocusDiffer` (Q aktiv, T fokussiert) zeigen den sichtbaren
+  Teil der Karte als Base64-PNG. Sie sind Anschauung, keine Prüfung.
+
+`--stacks` (Q8, neuer Stapel links per Super+Ctrl+Shift+Links): Dieser Modus drückt
+schon „neue Spalte rechts“ und baut 4/2/1 mit sieben Fenstern auf, sodass mittlere und
+erste Stapel ohne eigenen Aufbau zur Verfügung stehen; `--map` bleibt so kürzer. Der
+Abschnitt beginnt nach den wiederholten Tastendrücken bei `R / P / U,Q / S,T,V` (P aktiv).
+
+- Kürzel frei: Der Probe-Helper liest die Standardwerte aller installierten,
+  nicht verschiebbaren Schemas (Schlüssel vom Typ `as` oder `s`), ausgenommen das des
+  Produkts, und vergleicht sie nach Normalisierung (Modifikator-Aliasse wie
+  `<Primary>`/`<Control>`/`<Ctrl>` und `<Mod4>`/`<Super>`, beliebige Reihenfolge,
+  Groß-/Kleinschreibung) mit `<Super><Control><Shift>Left`. Die Schemas von Mutter und
+  Shell (`org.gnome.desktop.wm.keybindings`, `org.gnome.mutter.keybindings`,
+  `org.gnome.mutter.wayland.keybindings`, `org.gnome.shell.keybindings`) müssen
+  vorhanden sein; ob `org.gnome.settings-daemon.plugins.media-keys` vorhanden ist,
+  steht im Bericht (`q8Shortcut`). Gegenproben: Der Normalisierer setzt verschiedene
+  Schreibweisen gleich, und derselbe Suchlauf findet im Produktschema genau
+  `move-to-new-column-left`. Geprüft werden nur Standardwerte, keine Benutzerwerte.
+- Aufbau: T wechselt per `change_workspace()` zu Q, V zu R; GNOME entfernt die
+  geleerten Desktops (`RV / P / U,QT / S`).
+- Mittlerer Stapel: Aus Q (oben in `U,QT`) entsteht direkt links ein neuer Stapel;
+  Fenster und Fokus folgen, der Quelldesktop behält T als dasselbe `Meta.Workspace`-Objekt.
+- Navigation mit dem Standardmodus (letzte Position): links, rechts zurück in den
+  neuen Stapel, rechts nach `U,T` (dort T, der zuletzt aktive Desktop), links zurück.
+- Erster Stapel: Aus V in `RV` liegt der neue Desktop an nativer Position 0
+  (`get_active_workspace_index() === 0`), die Neue-Stapel-Lücke bleibt letzter Eintrag
+  von `nativeOrder`; R behält seinen Desktop.
+- Einziger Desktop: V allein in einem Stapel aus einem Desktop. Der neue Desktop
+  entsteht an Position 0, GNOME entfernt den geleerten (erwartet, wie bei „rechts“);
+  Stapelzahl und Desktopzahl bleiben gleich. Weil die native Anordnung gleich aussieht,
+  ist das neue `Meta.Workspace`-Objekt von V der Nachweis.
+- Nach jedem Schritt: native Reihenfolge gleich dem Modell nach GNOMEs Aufräumen und dem
+  Abgleich (`_checkModel`, fest eingetragene Stapel und Anordnung, kein zusätzlicher Desktop).
+- Fenster auf allen Desktops: V wird per `Meta.Window.stick()` auf alle Desktops gelegt.
+  Das Kürzel erreicht die Anbindung mit V (vorübergehende Methoden-Hülle, im `finally`
+  entfernt) und ändert nichts. Danach `unstick()`; V liegt wieder auf seinem Desktop.
+
+Der Bericht enthält `q8Seconds` (Dauer dieses Abschnitts) und in allen Modi
+`elapsedSeconds` (Laufzeit des Probe-Helpers), um den Abstand zur Sitzungsgrenze von
+90 s zu sehen.
+
+Nicht abgedeckt: das Aussehen über die beiden Aufnahmen hinaus (Farben, Abstände,
+Kontrast, Lage von Ring und Balken), das Design mit hohem Kontrast, Bildschirmleser
+(der Zusatz `, current` ist nur als `accessible_name` geprüft), echte Hardware und
+Skalierung, Hover- und Druckzustände mit Fokus (kein Zeiger, siehe P4) sowie vom
+Benutzer geänderte Kürzel anderer Programme oder Erweiterungen.

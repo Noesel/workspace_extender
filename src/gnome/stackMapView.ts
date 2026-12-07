@@ -542,17 +542,18 @@ export class StackMapView {
         this.#canvas.set_size(layout.width, layout.height);
         for (const tile of layout.tiles) {
             const id = tile.workspaceId;
-            const button = this.#tile(layout, id, iconSize);
+            const active = id === this.#activeId;
+            const button = this.#tile(layout, id, iconSize, active);
             button.set_position(tile.x, tile.y);
             button.set_size(tile.width, tile.height);
-            if (id === this.#activeId)
+            if (active)
                 button.add_style_class_name('active');
             this.#canvas.add_child(button);
             this.#tiles.set(id, button);
         }
     }
 
-    #tile(layout: StackMapLayout, id: string, iconSize: number): St.Button {
+    #tile(layout: StackMapLayout, id: string, iconSize: number, active: boolean): St.Button {
         const label = tileLabel(layout, id);
         const button = new St.Button({
             style_class: 'workspace-extender-tile',
@@ -560,18 +561,41 @@ export class StackMapView {
             reactive: true,
             track_hover: true,
             clip_to_allocation: true,
-            accessible_name: label.accessible,
+            // Q7: the active state must not rely on the border colour alone.
+            accessible_name: active ? `${label.accessible}, current` : label.accessible,
         });
-        const content = new St.BoxLayout({
-            orientation: Clutter.Orientation.VERTICAL,
+        // Carries the focus ring (stylesheet.css, Q7), so the ring keeps a gap to
+        // the tile's border. A bin layout overlays its children: the number (and
+        // the active bar) sit in the top-left corner, the icons are centred on the
+        // whole tile, independent of the number and of whether the bar is shown.
+        const content = new St.Widget({
+            style_class: 'workspace-extender-tile-content',
+            layout_manager: new Clutter.BinLayout(),
             x_expand: true,
             y_expand: true,
         });
-        content.add_child(new St.Label({
+        // BinLayout honours a child's alignment only when the child expands;
+        // otherwise it centres it (observed in the VM, 2026-12-07).
+        const corner = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            x_align: Clutter.ActorAlign.START,
+            y_align: Clutter.ActorAlign.START,
+            x_expand: true,
+            y_expand: true,
+        });
+        corner.add_child(new St.Label({
             text: label.short,
             style_class: 'workspace-extender-tile-number',
             x_align: Clutter.ActorAlign.START,
         }));
+        // Q7: a shape cue for the active workspace, only on the active tile.
+        if (active) {
+            corner.add_child(new St.Widget({
+                style_class: 'workspace-extender-tile-active-bar',
+                x_align: Clutter.ActorAlign.START,
+            }));
+        }
+        content.add_child(corner);
         content.add_child(this.#icons(id, iconSize));
         button.set_child(content);
         // St.Button also emits clicked for Return, KP_Enter, ISO_Enter and space while
@@ -604,6 +628,7 @@ export class StackMapView {
             style_class: 'workspace-extender-tile-icons',
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
+            x_expand: true,
             y_expand: true,
         });
         const tracker = Shell.WindowTracker.get_default();

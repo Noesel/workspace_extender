@@ -98,15 +98,16 @@
   "stateAfterReload": 1,
   "passed": true,
   "productState": 1,
+  "elapsedSeconds": 7.483987,
   "clientAliveAtCompletion": true,
   "productLog": [
-    "(gnome-shell:11935): GNOME Shell-CRITICAL **: 12:03:56.458: Extension workspace-extender@local.invalid: Error: M2_INIT_PROBE",
-    "  enable@file:///tmp/workspace-m2-integration-e3t2wqb6/data/gnome-shell/extensions/workspace-extender@local.invalid/extension.js:60:23"
+    "(gnome-shell:25073): GNOME Shell-CRITICAL **: 01:18:09.965: Extension workspace-extender@local.invalid: Error: M2_INIT_PROBE",
+    "  enable@file:///tmp/workspace-m2-integration-oir0tqfx/data/gnome-shell/extensions/workspace-extender@local.invalid/extension.js:60:23"
   ],
   "expectedFailureLogged": true,
   "unexpectedProductLog": [],
   "runtime": {
-    "completedUtc": "2026-12-06T11:04:03.325155+00:00",
+    "completedUtc": "2026-12-07T00:18:17.363455+00:00",
     "shell": "GNOME Shell 51.0",
     "gjs": "gjs 1.90.0",
     "packages": [
@@ -116,15 +117,15 @@
     "isolation": "private D-Bus without service activation; temporary XDG directories; keyfile settings; headless Wayland; software rendering requested",
     "sessionExitCode": 0,
     "mode": "failure",
-    "instrumentedEntrySha256": "1cf919dca81f3c5e6c3f7c8ae95c1b19a52c2299e7e27aa5c809c043e97addd0"
+    "instrumentedEntrySha256": "adc8696f87cd6d526ae7311f1ceabc39a958d94b3b49ff94ec1332010de5f356"
   },
   "sourceSha256": {
     "experiments/m2-integration/run.py": "7ae0dcbcffd743d24f2a7f3998fb816d9004a90e0b6252d8d91f26b6c502a284",
     "experiments/m2-native-dynamics/window.js": "75174e0540b2e597351e42c26c8406988e70f8cd67633db987d35cda9c386db6",
     "experiments/m2-integration/windows.js": "e85a7477294f4323e694a2db65d1b9a67f2975c0c45ada8eb8be6569d722d9eb",
     "experiments/m0/run.py": "e680f22afa28d122cc6f1cef83a01b53f7c86103bd1d1786e10e4112aebf02ee",
-    "build/workspace-extender@local.invalid.shell-extension.zip": "07b916a0ccb8bbf553acf5c6b66f6b189e6a9e0a00ed2246b36e3ae9aa089ff3",
-    "experiments/m2-integration/extension/extension.js": "70dba61f2d1d823e4b178dc859462b43b9e7f83047ee76a64bfdb3232e69d30f",
+    "build/workspace-extender@local.invalid.shell-extension.zip": "0129bbf550df59e1f7b98fd84fa6b4fcdbbe350bf99e7021195492225529ab52",
+    "experiments/m2-integration/extension/extension.js": "ad463a5cfe9d51e8651139b3b3c14e6f4ef14044a7c476329d4cf9e2291bf16d",
     "experiments/m2-integration/extension/metadata.json": "a6c991c08a765a9f892cc123ba6f6b682cd4c293fa0bc626727cfe7058f83012"
   }
 }
